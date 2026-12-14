@@ -64,7 +64,7 @@ if (dots.length) { const io = new IntersectionObserver(es => es.forEach(e => { i
   dots.forEach(d => { const s = $(d.hash); if (s) io.observe(s); }); }
 
 // motion design : chaque bloc s'anime une fois quand il entre à l'écran (classe .vu), rien n'est calculé au défilement
-const blocs = $$('.cat, .end, .page, .blk, .card');
+const blocs = $$('.cat, .sv, .end, .page, .blk, .card');
 const apparait = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vu'); apparait.unobserve(e.target); } }), { threshold: 0, rootMargin: '0px 0px -10% 0px' });
 // ce qui est déjà passé au-dessus de l'écran (retour arrière, rechargement plus bas) reste affiché, sans rejouer son apparition
 blocs.forEach(b => { if (b.getBoundingClientRect().bottom < 0) b.classList.add('vu'); else apparait.observe(b); });
@@ -367,4 +367,27 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
   // les hauteurs bougent quand les médias et les polices arrivent
   if ('ResizeObserver' in window) { let t; const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(regler, 120); }); blocs.forEach(b => ro.observe(b)); }
   regler();
+})();
+
+// visite du salon (accueil, 14/12) : le cadre de la démo automatique entre en parallaxe, comme celui du film. Il monte
+// moins vite que la page, arrive penché et plus petit, puis se redresse ; l'image se pose plus lentement que lui. Penché
+// seulement pendant l'entrée : à plat, le cadre arrondi n'est pas redécoupé à chaque image (même mesure que le film)
+(() => {
+  const sec = document.querySelector('.sv'), k = sec && sec.querySelector('.sv-k'), v = k && k.querySelector('video');
+  if (!k || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const borne = x => x < 0 ? 0 : x > 1 ? 1 : x;
+  const ecrits = {}, ecrire = (el, p, x) => { const c = (el === k ? 'k' : 'v') + p; if (ecrits[c] === x) return; ecrits[c] = x; el.style.setProperty(p, x); };
+  let att = false;
+  const maj = () => { att = false;
+    const r = k.getBoundingClientRect(), H = innerHeight;
+    if (r.top > H * 1.2 || r.bottom < -H * .2) return;
+    // 0 quand le haut du cadre touche le bas de l'écran, 1 quand il en a parcouru les deux tiers
+    const E = 1 - Math.pow(1 - borne((H - r.top) / (H * .66)), 3);
+    const y = ((1 - E) * 90).toFixed(1), z = (.86 + .14 * E).toFixed(4);
+    ecrire(k, 'transform', E < .999 ? `perspective(1600px) translate3d(0,${y}px,0) rotateX(${((1 - E) * 14).toFixed(2)}deg) scale(${z})` : 'none');
+    ecrire(k, 'opacity', (.3 + .7 * E).toFixed(3));
+    if (v) ecrire(v, 'transform', E < .999 ? `translate3d(0,${(-(1 - E) * 6).toFixed(2)}%,0) scale(${(1 + .14 * (1 - E)).toFixed(4)})` : 'none');
+  };
+  addEventListener('scroll', () => { if (!att) { att = true; requestAnimationFrame(maj); } }, { passive: true });
+  addEventListener('resize', maj); maj();
 })();

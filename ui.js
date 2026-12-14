@@ -216,6 +216,7 @@ for (const f of document.querySelectorAll('form.qr')) {
   const r = document.getElementById('relance'); if (!r) return;
   const S = sessionStorage, mail = r.dataset.mail, p = r.querySelector('.rl-p'), f = r.querySelector('.rl-f'), champ = f.querySelector('input');
   const c = r.querySelector('.rl-c'), v = r.querySelector('.rl-v video'), html = document.documentElement;
+  const doigt = matchMedia('(pointer: coarse)').matches;
   if (localStorage.getItem('rl-fait')) return;
   r.hidden = false;
   let avant = null;
@@ -223,7 +224,8 @@ for (const f of document.querySelectorAll('form.qr')) {
     avant = document.activeElement; r.classList.remove('reduit'); r.classList.add('ouvert'); html.classList.add('rl-ouvert');
     p.setAttribute('aria-expanded', 'true'); S.setItem('rl-vue', '1');
     if (v && !v.src && v.dataset.src) v.src = v.dataset.src; if (v) v.play().catch(() => {});
-    setTimeout(() => champ.focus({ preventScroll: true }), auto ? 700 : 350); return true; };
+    // 14/12 (Teddy : « faut pas ennuyer le client ») : au doigt, pas de clavier qui surgit tout seul ; au clavier, le champ reste prêt
+    if (!doigt) setTimeout(() => champ.focus({ preventScroll: true }), auto ? 700 : 350); return true; };
   const fermer = () => { if (!r.classList.contains('ouvert')) return; r.classList.remove('ouvert'); r.classList.add('reduit'); html.classList.remove('rl-ouvert');
     p.setAttribute('aria-expanded', 'false'); if (v) v.pause(); if (avant && avant.focus && avant !== document.body) avant.focus({ preventScroll: true }); };
   if (S.getItem('rl-vue')) r.classList.add('reduit');
@@ -238,11 +240,23 @@ for (const f of document.querySelectorAll('form.qr')) {
     location.href = `mailto:${mail}?subject=${encodeURIComponent('Maquette d’essai gratuite')}&body=${encodeURIComponent('Mon projet : ' + q + '\n\n(Page : ' + document.title + ')')}`;
     r.classList.add('envoye'); localStorage.setItem('rl-fait', '1'); });
   // déclenchement : à la moitié de la page (au milieu du défilement), au plus tôt 8 s après l'arrivée, une fois par visite
-  const t0 = performance.now(); let att = false;
-  addEventListener('scroll', () => { if (att || S.getItem('rl-vue')) return; att = true; requestAnimationFrame(() => { att = false;
+  // 14/12 : jamais au milieu d'un geste (la page se figeait sous le doigt) : elle attend que le doigt soit levé et que la page
+  // soit immobile depuis 450 ms ; un glissé sur le fond flouté la range en pastille et le défilement continue
+  const t0 = performance.now(); let calme = 0, pose = false;
+  addEventListener('touchstart', () => { pose = true; clearTimeout(calme); }, { passive: true });
+  addEventListener('touchend', () => { pose = false; }, { passive: true });
+  const essayer = () => { if (S.getItem('rl-vue') || pose) return;
     if (performance.now() - t0 < 8000 || html.classList.contains('fin-vue')) return;
-    const mi = (html.scrollHeight - innerHeight) * .45;
-    if (scrollY > mi) ouvrir(true); }); }, { passive: true });
+    if (scrollY > (html.scrollHeight - innerHeight) * .45) ouvrir(true); };
+  // la pastille, au doigt, s'efface pendant le défilement (elle masquait des boutons) et revient dès que la page s'arrête
+  let range = 0;
+  addEventListener('scroll', () => {
+    if (doigt && r.classList.contains('reduit')) { r.classList.add('rl-file'); clearTimeout(range); range = setTimeout(() => r.classList.remove('rl-file'), 900); }
+    if (S.getItem('rl-vue')) return; clearTimeout(calme); calme = setTimeout(essayer, 450); }, { passive: true });
+  // sur téléphone la fenêtre couvre presque tout l'écran : un glissé franc, sur le fond comme sur la fenêtre, la range
+  let y0 = null;
+  r.addEventListener('touchstart', e => { y0 = r.classList.contains('ouvert') && e.target !== champ ? e.touches[0].clientY : null; }, { passive: true });
+  r.addEventListener('touchmove', e => { if (y0 !== null && Math.abs(e.touches[0].clientY - y0) > 40) { y0 = null; fermer(); } }, { passive: true });
   new MutationObserver(() => { if (html.classList.contains('essai-ouvert')) fermer(); }).observe(html, { attributes: true, attributeFilter: ['class'] });
 })();
 

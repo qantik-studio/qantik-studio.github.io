@@ -1315,3 +1315,30 @@ html.pile main>.pile-cache{visibility:hidden}
 
 /* choix du formulaire de demande : la petite main au survol, comme sur les autres boutons (Teddy, 14/12) */
 .qr-t label,.qr-t span,.dm-x label,.dm-x span{cursor:pointer}
+
+/* visite du salon (accueil, 14/12, Teddy : « la mettre plus en avant, qu'elle arrive vite, avec une démo automatique ») :
+   juste après l'en-tête, elle monte par-dessus lui (empilement) ; démo en boucle à droite, les deux visites à gauche */
+.sv{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.9fr);gap:clamp(24px,4vw,64px);align-items:center;
+  padding:calc(var(--hh) + 24px) var(--pad) 48px;background:#030206;color:#fff;overflow:hidden}
+.sv h2{font-size:clamp(34px,3.6vw,64px);font-weight:700;letter-spacing:-.05em;line-height:.98}
+.sv p.l{font-size:clamp(16px,1.3vw,19px);color:#a3a3a3;margin:18px 0 26px;max-width:34ch}
+.sv-ch{display:grid;gap:12px;max-width:440px}
+.sv-c{display:block;padding:18px 20px;border:1px solid rgba(255,255,255,.16);border-radius:20px;background:rgba(255,255,255,.04);cursor:pointer;
+  transition:transform .45s var(--ease),background .3s,border-color .3s}
+.sv-c b{display:block;font-size:19px;font-weight:650;letter-spacing:-.02em}
+.sv-c small{display:block;margin-top:6px;font-size:14.5px;line-height:1.45;color:#a3a3a3}
+.sv-c:first-child{background:#fff;border-color:#fff;color:#000}.sv-c:first-child small{color:#555}
+.sv-c:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.09)}
+.sv-c:first-child:hover{background:#eeff1f;border-color:#eeff1f}
+.sv-k{position:relative;display:block;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#141210;cursor:pointer;transform-origin:50% 100%;
+  box-shadow:0 40px 120px -40px rgba(63,123,255,.35),0 30px 80px -30px rgba(0,0,0,.8)}
+.sv-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
+.sv-l{position:absolute;left:18px;bottom:16px;padding:7px 12px;border-radius:12px;background:rgba(10,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:13px;font-weight:600;color:#fff}
+@media (max-width:900px){
+  .sv{grid-template-columns:1fr;align-content:center;gap:22px;padding:calc(var(--hh) + 16px) var(--pad) 36px}
+  .sv-k{order:1;aspect-ratio:4/5;max-height:56svh;width:100%}.sv-tx{order:2}
+  .sv p.l{margin:10px 0 16px}.sv-ch{max-width:none}.sv-c{padding:14px 16px}
+}
+/* 14/12, Teddy : « faut pas ennuyer le client » ; au doigt, la pastille de la maquette d'essai s'efface pendant le défilement */
+.relance.reduit.rl-file .rl-p{opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .18s,transform .25s}
