@@ -1292,9 +1292,11 @@ html.rl-ouvert{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.fd-s{height:100svh}}
 
 /* sections empilées (site.js, « sections empilées ») : ordinateur seulement. Seuls opacité et transformation changent à
-   chaque image (rien à repeindre) ; l'ombre de la carte qui monte est fixe */
+   chaque image (rien à repeindre) ; l'ombre de la carte qui monte est fixe.
+   Le sélecteur collant porte les mêmes :not() que la règle « relative » : sinon celle-ci l'emportait, et le top négatif
+   d'un bloc haut (diapositives, top -1030 px) le décalait d'un écran, laissant un écran vide derrière lui (Teddy, 14/12) */
 html.pile main>:not(script):not(.ancre){position:relative;z-index:var(--pile-z,auto)}
-html.pile main>.pile-pose{position:sticky;top:var(--pile-h,0);transform:scale(calc(1 - .06 * var(--pile-c,0)));
+html.pile main>.pile-pose:not(script):not(.ancre){position:sticky;top:var(--pile-h,0);transform:scale(calc(1 - .06 * var(--pile-c,0)));
   opacity:calc(1 - var(--pile-c,0) * var(--pile-c,0));border-radius:calc(28px * var(--pile-c,0));will-change:transform,opacity}
 html.pile main>.pile-monte{border-top-left-radius:max(calc(28px * (1 - var(--pile-a,1))),calc(28px * var(--pile-c,0)));
   border-top-right-radius:max(calc(28px * (1 - var(--pile-a,1))),calc(28px * var(--pile-c,0)));box-shadow:0 -30px 70px -40px rgba(3,2,6,.45)}
@@ -1310,3 +1312,6 @@ html.pile main>.pile-cache{visibility:hidden}
    apparaissait, le titre passait sur cinq lignes, puis tout se resserrait à la fin. Seul le texte monte, dans sa colonne */
 .relance:not(.ouvert) .rl-c>.rl-v,.relance:not(.ouvert) .rl-c>.rl-d{transform:none}
 .rl-c{overflow-x:hidden}
+
+/* choix du formulaire de demande : la petite main au survol, comme sur les autres boutons (Teddy, 14/12) */
+.qr-t label,.qr-t span,.dm-x label,.dm-x span{cursor:pointer}

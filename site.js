@@ -219,7 +219,7 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
   const sec = document.querySelector('.fd'); if (!sec) return;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const s = sec.querySelector('.fd-s'), c = sec.querySelector('.fd-c'), v = sec.querySelector('.fd-v'), o = sec.querySelector('.fd-o'),
-    bas = sec.querySelector('.fd-b'), barre = sec.querySelector('.fd-p i'), blocs = [...sec.querySelectorAll('.fd-t')];
+    bas = sec.querySelector('.fd-b'), barre = sec.querySelector('.fd-p i'), blocs = [...sec.querySelectorAll('.fd-t')], k = sec.querySelector('.fd-k');
   if (calme || !v) return;
   const IPS = 30, ARRET = 20.9;   // film rendu dans Unreal à 30 images par seconde, 21 s : on s'arrête quelques images avant la fin (« ended » ferait revenir au début)
   // défilement (0 à 1) → secondes de film ; les paliers presque plats sont ceux où une phrase se lit
@@ -259,6 +259,11 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
   const reveiller = () => { if (reveil || !charge) return; const r = v.play(); if (r) r.then(() => { reveil = true; v.pause(); }).catch(() => {}); };
   addEventListener('touchend', reveiller, { passive: true }); addEventListener('pointerup', reveiller, { passive: true });
 
+  // la souris (ordinateur) décale un peu l'image dans le cadre, comme à travers une fenêtre ; le cadre centré
+  // (ordinateur) garde son décalage de centrage dans la transformation écrite ici
+  let mx = 0, my = 0, sx = 0, sy = 0;
+  const centre = matchMedia('(min-width: 768px)');
+  if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   let ok = false, id = 0, suivi = 0, premier = true, tPrec = 0;
   const image = now => {
     if (!ok) return; id = requestAnimationFrame(image);
@@ -272,7 +277,20 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
     if (v.readyState >= 1 && !v.seeking && Math.abs(v.currentTime - cible) > .02) v.currentTime = cible;
     // l'image figée de la fin se rapproche encore un peu (2,5 % au plus), le bas se fond dans la suite de la page
     const fin = doux(borne((p - .93) / .07)), sortie = borne((fait - course) / H);
-    ecrire(v, 'transform', `scale(${(1 + .02 * fin + .005 * sortie).toFixed(4)})`);
+    // entrée et sortie du cadre (14/12, Teddy : « le cadre de l'image qui apparaît en parallaxe ») : il monte moins vite
+    // que la page, penché en arrière, plus petit et à demi éteint, puis se redresse en arrivant ; l'image, agrandie à
+    // l'intérieur, se pose plus lentement que lui (profondeur). À la fin, il recule, monte et s'assombrit. Calé sur le
+    // défilement lui-même, sans retard ; seule la souris est lissée. Une fois arrivé, le cadre reste à plat (sans
+    // perspective) : penché, ses coins arrondis seraient redécoupés à chaque image du film (mesuré : 432 images
+    // affichées en 6 s au lieu de 1 040).
+    const E = 1 - Math.pow(1 - borne(1 + fait / H), 3), S = doux(sortie);
+    const lis = 1 - Math.pow(1 - .07, dt / 16.7); sx += (mx - sx) * lis; sy += (my - sy) * lis;
+    if (Math.abs(mx - sx) < 2e-3) sx = mx; if (Math.abs(my - sy) < 2e-3) sy = my;
+    const base = centre.matches ? 'translate(-50%,-50%) ' : '', y = ((1 - E) * 120 - S * 70).toFixed(1), z = (.8 + .2 * E - .08 * S).toFixed(4);
+    ecrire(k, 'transform', E < .999 ? `${base}perspective(1800px) translate3d(0,${y}px,0) rotateX(${((1 - E) * 16).toFixed(2)}deg) scale(${z})`
+      : `${base}translate3d(0,${y}px,0) scale(${z})`);
+    ecrire(k, 'opacity', ((.25 + .75 * E) * (1 - .55 * S)).toFixed(3));
+    ecrire(v, 'transform', `translate3d(${(-sx * .9).toFixed(2)}%,${(-(1 - E) * 5 - sy * .7).toFixed(2)}%,0) scale(${(1.025 + .02 * fin + .005 * sortie + .16 * (1 - E)).toFixed(4)})`);
     ecrire(o, 'opacity', courbe(VOILE, p).toFixed(3));
     ecrire(bas, 'opacity', doux(borne((fait - (course - H * .6)) / (H * .6))).toFixed(3));
     ecrire(barre, 'transform', `scaleX(${p.toFixed(4)})`);
