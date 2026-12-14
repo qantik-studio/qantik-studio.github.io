@@ -1,0 +1,29 @@
+{
+  "arret": "fenetre",
+  "etage": 24,
+  "outil": "flow",
+  "source": "flow_fenetre_bleue_a.jpg",
+  "sha256_source": "11cc3692621fa2d44d5f7f425f5ade1a56217ea3ec6f3bc4175d9025b698bd0a",
+  "taille_source": [
+    1264,
+    848
+  ],
+  "guide": "guides/bleue/guide_fenetre.png",
+  "moment": "bleue",
+  "reference_recalage": "coucher",
+  "recalage": {
+    "zoom": 0.994,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  "recouvrement": {
+    "avant": [
+      0.877,
+      0.889
+    ],
+    "3d_retrouvee": 0.885,
+    "photo_retrouvee": 0.888,
+    "seuil": 0.7
+  },
+  "date": "2026-12-08T10:12:32"
+}

@@ -1,0 +1,29 @@
+{
+  "arret": "bain",
+  "etage": 24,
+  "outil": "flow",
+  "source": "flow_bain_bleue_b.jpg",
+  "sha256_source": "7a4009d46c9f60cd415d33d16ba7fe5318520514f321aee8e8704e7c19fb2642",
+  "taille_source": [
+    1264,
+    848
+  ],
+  "guide": "guides/bleue/guide_bain.png",
+  "moment": "bleue",
+  "reference_recalage": "coucher",
+  "recalage": {
+    "zoom": 1.0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  "recouvrement": {
+    "avant": [
+      0.984,
+      0.99
+    ],
+    "3d_retrouvee": 0.984,
+    "photo_retrouvee": 0.99,
+    "seuil": 0.7
+  },
+  "date": "2026-12-08T10:11:27"
+}

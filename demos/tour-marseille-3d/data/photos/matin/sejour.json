@@ -1,0 +1,29 @@
+{
+  "arret": "sejour",
+  "etage": 24,
+  "outil": "flow",
+  "source": "flow_sejour_matin_a.jpg",
+  "sha256_source": "9bdd2648e955f74c440e7ef6ed91870cd740f82608b5fc70b5da8ac235c5e821",
+  "taille_source": [
+    1264,
+    848
+  ],
+  "guide": "guides/matin/guide_sejour.png",
+  "moment": "matin",
+  "reference_recalage": "coucher",
+  "recalage": {
+    "zoom": 1.0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  "recouvrement": {
+    "avant": [
+      0.996,
+      0.998
+    ],
+    "3d_retrouvee": 0.996,
+    "photo_retrouvee": 0.998,
+    "seuil": 0.7
+  },
+  "date": "2026-12-08T10:09:14"
+}

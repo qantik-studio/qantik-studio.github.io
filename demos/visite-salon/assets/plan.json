@@ -1,0 +1,269 @@
+{
+ "nom": "Salon de démonstration",
+ "note": "Plan fictif pour l'essai « visite sur plan » (13/12/2026). Mètres ; origine au coin intérieur sud-ouest, x vers l'est, y vers le nord, z vers le haut. rot = direction vers laquelle le meuble regarde, en degrés (0 = nord, 90 = est).",
+ "piece": {
+  "largeur": 6.0,
+  "profondeur": 4.6,
+  "hauteur": 2.65,
+  "epaisseur_murs": 0.2
+ },
+ "ouvertures": [
+  {
+   "id": "baie",
+   "mur": "sud",
+   "de": 1.0,
+   "a": 4.8,
+   "allege": 0.0,
+   "hauteur": 2.35,
+   "type": "baie vitrée coulissante"
+  },
+  {
+   "id": "fenetre_est",
+   "mur": "est",
+   "de": 1.1,
+   "a": 2.5,
+   "allege": 0.9,
+   "hauteur": 1.35,
+   "type": "fenêtre"
+  },
+  {
+   "id": "porte",
+   "mur": "ouest",
+   "de": 3.4,
+   "a": 4.3,
+   "allege": 0.0,
+   "hauteur": 2.1,
+   "type": "porte"
+  }
+ ],
+ "mobilier": [
+  {
+   "id": "meuble_tv",
+   "x": 3.4,
+   "y": 4.38,
+   "l": 2.2,
+   "p": 0.42,
+   "h": 0.48,
+   "rot": 180
+  },
+  {
+   "id": "canape",
+   "x": 3.4,
+   "y": 1.95,
+   "l": 2.4,
+   "p": 0.95,
+   "h": 0.8,
+   "rot": 0
+  },
+  {
+   "id": "table_basse",
+   "x": 3.4,
+   "y": 3.12,
+   "l": 1.2,
+   "p": 0.6,
+   "h": 0.36
+  },
+  {
+   "id": "tapis",
+   "x": 3.4,
+   "y": 3.05,
+   "l": 2.2,
+   "p": 2.2,
+   "h": 0.009,
+   "d": 2.2,
+   "forme": "rond",
+   "note": "tapis rond à cercles ocre"
+  },
+  {
+   "id": "fauteuil",
+   "x": 5.15,
+   "y": 2.7,
+   "l": 0.8,
+   "p": 0.85,
+   "h": 0.8,
+   "rot": 270
+  },
+  {
+   "id": "lampadaire",
+   "x": 4.85,
+   "y": 1.75,
+   "h": 1.65
+  },
+  {
+   "id": "suspension_anneau",
+   "x": 3.4,
+   "y": 3.12,
+   "h": 2.15
+  },
+  {
+   "id": "table_repas",
+   "x": 1.15,
+   "y": 1.6,
+   "d": 1.0,
+   "h": 0.75,
+   "chaises": 3
+  },
+  {
+   "id": "suspension_repas",
+   "x": 1.15,
+   "y": 1.6,
+   "h": 1.75,
+   "note": "lustre Space Age à branches colorées"
+  },
+  {
+   "id": "buffet",
+   "x": 5.77,
+   "y": 3.95,
+   "l": 1.2,
+   "p": 0.44,
+   "h": 0.8,
+   "rot": 270
+  },
+  {
+   "id": "plante",
+   "x": 5.4,
+   "y": 0.68,
+   "h": 0.95
+  },
+  {
+   "id": "tableau",
+   "mur": "est",
+   "y": 3.95,
+   "z": 1.65,
+   "l": 1.15,
+   "h": 0.8
+  },
+  {
+   "id": "tableau_repas",
+   "mur": "ouest",
+   "y": 1.6,
+   "z": 1.55,
+   "l": 1.2,
+   "h": 0.8
+  },
+  {
+   "id": "fauteuil_oeuf",
+   "x": 1.75,
+   "y": 3.98,
+   "l": 0.84,
+   "p": 0.91,
+   "h": 1.04,
+   "rot": 140,
+   "note": "fauteuil œuf, cuir cognac"
+  },
+  {
+   "id": "gueridon",
+   "x": 5.2,
+   "y": 3.37,
+   "d": 0.51,
+   "h": 0.52,
+   "note": "guéridon tulipe laqué blanc"
+  },
+  {
+   "id": "pouf",
+   "x": 4.38,
+   "y": 2.8,
+   "d": 0.65,
+   "h": 0.25,
+   "note": "pouf de velours orange, plaid"
+  },
+  {
+   "id": "plante_baie",
+   "x": 0.42,
+   "y": 0.42,
+   "d": 0.6,
+   "h": 1.45,
+   "note": "grande plante verte dans l'angle de la baie"
+  }
+ ],
+ "visite": {
+  "hauteur_yeux": 1.6,
+  "points": [
+   {
+    "nom": "Entrée",
+    "x": 0.6,
+    "y": 3.85,
+    "regard": 118
+   },
+   {
+    "nom": "Salon",
+    "x": 5.15,
+    "y": 4.2,
+    "regard": 235
+   },
+   {
+    "nom": "Coin repas",
+    "x": 2.6,
+    "y": 4.05,
+    "regard": 211
+   },
+   {
+    "nom": "Vue sur la baie",
+    "x": 4.9,
+    "y": 4.1,
+    "regard": 208
+   },
+   {
+    "nom": "Coin lecture",
+    "x": 2.0,
+    "y": 2.75,
+    "regard": 84
+   }
+  ]
+ },
+ "exterieur": {
+  "balcon": {
+   "note": "balcon filant devant la baie, dalles claires",
+   "profondeur": 2.0,
+   "debord_lateral": 1.0,
+   "garde_corps": {
+    "hauteur": 1.06,
+    "type": "lisses et montants métal noir"
+   }
+  },
+  "mer": {
+   "altitude_sous_le_salon": 25
+  }
+ },
+ "deco": [
+  {
+   "id": "lampe_champignon",
+   "sur": "gueridon",
+   "note": "lampe champignon en verre opalin"
+  },
+  {
+   "id": "platine",
+   "x": 5.77,
+   "y": 3.99,
+   "rot": 270,
+   "note": "platine vinyle en noyer sur le buffet"
+  },
+  {
+   "id": "lustre",
+   "retourner": true,
+   "note": "le modèle arrive tête en bas"
+  },
+  {
+   "id": "appliques",
+   "mur": "nord",
+   "x": [
+    2.3,
+    4.5
+   ],
+   "z": 1.42,
+   "note": "appliques globe opalin et laiton"
+  },
+  {
+   "id": "succulente",
+   "x": 1.15,
+   "y": 1.6,
+   "h": 0.24,
+   "note": "succulente au centre de la table à manger"
+  },
+  {
+   "id": "lueurs",
+   "force": 2.5,
+   "note": "puissance des lampes allumées (la couleur affichée est fixée à part, mesurée sur le rendu de contrôle)"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Villa Solenne, pilotage en 3D</title>
+<meta name="claude:search" content="Maquette 3D interactive d'une villa de location saisonnière avec piscine. Trois lectures : les 52 semaines de réservations par canal de vente, l'énergie d'une journée d'été avec le soleil qui tourne et la nuit qui tombe, et les interventions : ce qui bloque la prochaine arrivée, tickets assignés, échéances et historique, avec trois rôles (gestionnaire, technicien, prestataire). Tableau de bord clair aux tons sable et turquoise, proche d'un outil de conciergerie ou de gestion locative.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>:root{--accent:#0f8b8d;--sky1:#d9ebf7;--sky2:#f7eddd}</style>
+</head>
+<body>
+<canvas id="c" aria-label="Maquette 3D de la villa"></canvas>
+<div class="loading">Chargement de la villa…</div>
+<div class="hud">
+  <div class="top">
+    <div class="brand glass"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V9h9v11M14 13h5v7M3 9h13"/><path d="M8 13h3v3H8z"/></svg></div><div><b>Villa Solenne</b><span>Pilotage de la location · données fictives</span></div></div>
+    <div class="modes glass" id="modes"></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="dock">
+    <section class="sheet glass" data-mob-open><button class="grab" aria-expanded="true" aria-controls="side"><span class="ttl"></span><span class="legend" id="legend"></span></button><aside class="side" id="side" aria-live="polite"></aside></section>
+    <div class="tl glass" id="tl"></div>
+  </div>
+  <div class="foot">Glisser pour tourner · clic droit pour déplacer · molette pour zoomer</div>
+</div>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

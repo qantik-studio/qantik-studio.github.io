@@ -1,0 +1,29 @@
+{
+  "arret": "fenetre",
+  "etage": 24,
+  "outil": "flow",
+  "source": "flow_fenetre_matin_a.jpg",
+  "sha256_source": "1af2f255a529b13b085c15ea6273f183a13fa3ff85d1bf7b0b110f29cad70c19",
+  "taille_source": [
+    1264,
+    848
+  ],
+  "guide": "guides/matin/guide_fenetre.png",
+  "moment": "matin",
+  "reference_recalage": "coucher",
+  "recalage": {
+    "zoom": 1.0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  "recouvrement": {
+    "avant": [
+      0.95,
+      0.984
+    ],
+    "3d_retrouvee": 0.95,
+    "photo_retrouvee": 0.984,
+    "seuil": 0.7
+  },
+  "date": "2026-12-08T10:11:59"
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forma — Maquettes interactives</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="stage">
+<canvas id="view" aria-label="Maquette 3D interactive. Glissez pour tourner, pincez pour zoomer."></canvas>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M2 10 20 1l18 9-18 9zM2 15l18 9 18-9v7l-18 9-18-9zM2 27l14 7v6L2 33z"/></svg>Forma</div>
+<nav class="glass" aria-label="Choisir la maquette"><button id="villa" data-icon="villa">Villa</button><button id="hub" data-icon="hub">Logistique</button></nav>
+<div class="tools"><button id="list" class="glass" data-icon="layers" aria-label="Points d’intérêt"></button><button class="glass" id="full" aria-label="Plein écran" data-icon="full"></button></div>
+</header>
+<section id="intro"><h1></h1><p id="desc"></p></section>
+<div id="marks"></div>
+<div id="zoom" class="glass"><button data-icon="plus" aria-label="Zoom avant" id="plus"></button><button data-icon="minus" aria-label="Zoom arrière" id="minus"></button></div>
+<aside id="panel" class="glass" hidden><button id="close" aria-label="Fermer" data-icon="close"></button><div id="info" aria-live="polite"></div></aside>
+<div id="dock" class="glass">
+<button id="action"></button><button id="light"></button><button id="spin"></button><i></i><button id="home" data-icon="home" aria-label="Vue initiale"></button>
+</div>
+<div id="hint"></div>
+<div id="loading" role="status">Préparation de la maquette…</div>
+</main>
+<script type="module" src="main.js"></script>
+</body></html>

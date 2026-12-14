@@ -1,0 +1,16 @@
+[
+  {"url": "Engine/Config/StagedBuild_VisiteSalon.ini", "size": 3, "sha1": "57218c316b6921e2cd61027a2387edc31a2d9471", "br": 0},
+  {"url": "Engine/Content/Renderer/TessellationTable.bin", "size": 259568, "sha1": "3a3402ca2d3531ab8352c818ea1181288bd78c72", "br": 100032},
+  {"url": "Engine/GlobalShaderCache-SP_WEBGPU_ES3_1_DEFERRED.bin", "size": 844340, "sha1": "53c4dd9ed2a6757c9360bd8cb2ac17a230db7ebc", "br": 102175, "tier": "deferred"},
+  {"url": "VisiteSalon/Binaries/Wasm/VisiteSalon-Wasm-Shipping.js", "size": 278092, "sha1": "cceacf7933c19f26b8a0b9186925ea929fc02168", "br": 55401},
+  {"url": "VisiteSalon/Binaries/Wasm/VisiteSalon-Wasm-Shipping.wasm", "size": 138699660, "sha1": "4b7b0bd7f117d1bfa9a1cca90922ab0fbda86612", "br": 25506017, "code": "d4db272462c4389f0b4d926f2807a40e9fbb54a9", "parts": [{"url": "VisiteSalon/Binaries/Wasm/VisiteSalon-Wasm-Shipping.wasm.part0", "size": 47185920, "sha1": "5150eedbf96a845937d2ac9102276c9bb8ac707e"}, {"url": "VisiteSalon/Binaries/Wasm/VisiteSalon-Wasm-Shipping.wasm.part1", "size": 47185920, "sha1": "bcf5c98bb46824a849cf9d9dfde9a207cb621445"}, {"url": "VisiteSalon/Binaries/Wasm/VisiteSalon-Wasm-Shipping.wasm.part2", "size": 44327820, "sha1": "129017a143ff393dd17c3100398acf05088a7cde"}]},
+  {"url": "VisiteSalon/Content/Paks/VisiteSalon-Wasm.pak", "size": 9218700, "sha1": "b16f450b867e0e1359079fc4aa45631800e9e205", "br": 0},
+  {"url": "VisiteSalon/Content/Paks/VisiteSalon-Wasm.ucas", "size": 51283008, "sha1": "150ced092f243b0c55caa4057a2568a22c5dc1bf", "br": 0, "parts": [{"url": "VisiteSalon/Content/Paks/VisiteSalon-Wasm.ucas.part0", "size": 47185920, "sha1": "df6ac944ba29a400a172acd8dc476aa7ffe8b5ec"}, {"url": "VisiteSalon/Content/Paks/VisiteSalon-Wasm.ucas.part1", "size": 4097088, "sha1": "d6c9329896fb1aa4212723cde1b7730d9028b2a3"}]},
+  {"url": "VisiteSalon/Content/Paks/VisiteSalon-Wasm.utoc", "size": 119532, "sha1": "31e63aa388e5a9de9fc9670282e5d81e44e281a1", "br": 59960},
+  {"url": "VisiteSalon/Content/Paks/global.ucas", "size": 16, "sha1": "e129f27c5103bc5cc44bcdf0a15e160d445066ff", "br": 0},
+  {"url": "VisiteSalon/Content/Paks/global.utoc", "size": 206, "sha1": "feefe947075479c18ecefc4229e5e36a5e043313", "br": 0},
+  {"url": "VisiteSalon/Content/ShaderArchive-Global-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.ushaderbytecode", "size": 5672160, "sha1": "ea5c785b018ebaada5a4a4a163ade93128958a62", "br": 2790388, "tier": "deferred"},
+  {"url": "VisiteSalon/Content/ShaderArchive-VisiteSalon-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.ushaderbytecode", "size": 2380406, "sha1": "9b392505423eac0d5196f38fdf32744b9c1e9b37", "br": 1350179, "tier": "deferred"},
+  {"url": "VisiteSalon/Content/ShaderTypeInfo-Global-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.stinfo", "size": 23192, "sha1": "43f5719d1293114c0ae7f8672e46ced6453358ce", "br": 7330, "tier": "deferred"},
+  {"url": "VisiteSalon/Content/ShaderTypeInfo-VisiteSalon-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.stinfo", "size": 9332, "sha1": "a909005c0870039202041ba03675b1414414ae79", "br": 1244, "tier": "deferred"}
+]

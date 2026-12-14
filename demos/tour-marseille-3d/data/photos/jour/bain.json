@@ -1,0 +1,29 @@
+{
+  "arret": "bain",
+  "etage": 24,
+  "outil": "flow",
+  "source": "flow_bain_jour_a.jpg",
+  "sha256_source": "88021d21f1e70c652d79b1f90f30ed56b69e500d70f7ee3d4f626d53f8b43a69",
+  "taille_source": [
+    1264,
+    848
+  ],
+  "guide": "guides/jour/guide_bain.png",
+  "moment": "jour",
+  "reference_recalage": "coucher",
+  "recalage": {
+    "zoom": 1.0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  "recouvrement": {
+    "avant": [
+      0.983,
+      0.994
+    ],
+    "3d_retrouvee": 0.983,
+    "photo_retrouvee": 0.994,
+    "seuil": 0.7
+  },
+  "date": "2026-12-08T10:11:11"
+}

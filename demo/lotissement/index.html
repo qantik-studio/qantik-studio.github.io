@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domaine des Oliviers · démo · Qantik</title><meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=4ca101a0"></head>
+<body class="demo"><header class="dbar"><a class="logo" href="/">Qantik</a><span class="dt">Domaine des Oliviers</span>
+<a class="btn sm" href="/" id="fermer">Fermer</a></header>
+<main class="dframe"><img src="/media/lotissement_d.webp" alt="" class="dposter"><p class="dload">Chargement de la démo</p>
+<iframe src="/demos/dashboards-3d/lotissement/" title="Domaine des Oliviers" allow="fullscreen; autoplay; xr-spatial-tracking" allowfullscreen></iframe></main>
+<script>const f=document.querySelector('iframe');f.addEventListener('load',()=>setTimeout(()=>document.body.classList.add('pret'),400));
+document.getElementById('fermer').addEventListener('click',e=>{if(document.referrer.startsWith(location.origin)&&history.length>1){e.preventDefault();history.back();}});</script>
+</body></html>

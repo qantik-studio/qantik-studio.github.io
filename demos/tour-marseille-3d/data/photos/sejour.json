@@ -1,0 +1,27 @@
+{
+  "arret": "sejour",
+  "etage": 24,
+  "outil": "flow",
+  "source": "flow_sejour_deco_a.jpg",
+  "sha256_source": "3530352e466da1aef4eb0c3ac6f6e02b8efd5835946afe99e463d0201fe6d22a",
+  "taille_source": [
+    1264,
+    848
+  ],
+  "guide": "guides/guide_sejour.png",
+  "recalage": {
+    "zoom": 0.992,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  "recouvrement": {
+    "avant": [
+      0.778,
+      0.757
+    ],
+    "3d_retrouvee": 0.791,
+    "photo_retrouvee": 0.754,
+    "seuil": 0.7
+  },
+  "date": "2026-12-08T08:41:50"
+}

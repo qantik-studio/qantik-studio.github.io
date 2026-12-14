@@ -1,0 +1,29 @@
+{
+  "arret": "tour",
+  "etage": 24,
+  "outil": "flow",
+  "source": "flow_tour_bleue_a.jpg",
+  "sha256_source": "d9030054d8fb45345c3d41ba2df99a043f43de834a12477e96baee701ce52e20",
+  "taille_source": [
+    1264,
+    848
+  ],
+  "guide": "guides/bleue/guide_tour.png",
+  "moment": "bleue",
+  "reference_recalage": "guide",
+  "recalage": {
+    "zoom": 1.0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  "recouvrement": {
+    "avant": [
+      0.88,
+      0.755
+    ],
+    "3d_retrouvee": 0.88,
+    "photo_retrouvee": 0.755,
+    "seuil": 0.7
+  },
+  "date": "2026-12-08T09:40:47"
+}

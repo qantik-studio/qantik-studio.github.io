@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garage Horizon, atelier en 3D</title>
+<meta name="claude:search" content="Maquette 3D interactive d'un garage automobile à six ponts : les voitures arrivent, montent sur les ponts, attendent une pièce puis attendent leur client. Une frise rejoue la journée ; on clique une voiture, un pont ou un mécanicien pour voir sa fiche, prévenir le client ou proposer un créneau libre. Tableau de bord clair aux couleurs orange et noir, proche d'un logiciel de gestion d'atelier.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>:root{--accent:#ff6a2b;--sky1:#e6eef8;--sky2:#f4efe6}</style>
+</head>
+<body>
+<canvas id="c" aria-label="Maquette 3D de l'atelier"></canvas>
+<div class="loading">Chargement de l’atelier…</div>
+<div class="hud">
+  <div class="top">
+    <div class="brand glass"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v4H3z"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg></div><div><b>Garage Horizon</b><span>Atelier · 6 ponts · données fictives</span></div></div>
+    <div class="modes glass" id="modes"></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="dock">
+    <section class="sheet glass"><button class="grab" aria-expanded="true" aria-controls="side"><span class="ttl"></span><span class="legend" id="legend"></span></button><aside class="side" id="side" aria-live="polite"></aside></section>
+    <div class="tl glass" id="tl"></div>
+  </div>
+  <div class="foot">Glisser pour tourner · clic droit pour déplacer · molette pour zoomer</div>
+</div>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "arret": "sejour",
+  "etage": 24,
+  "outil": "flow",
+  "source": "flow_sejour_bleue_b.jpg",
+  "sha256_source": "21c9747174eb905d646db0c0f5e5840c0249a428e34263614cb5cbc49863b241",
+  "taille_source": [
+    1264,
+    848
+  ],
+  "guide": "guides/bleue/guide_sejour.png",
+  "moment": "bleue",
+  "reference_recalage": "coucher",
+  "recalage": {
+    "zoom": 1.0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  "recouvrement": {
+    "avant": [
+      0.987,
+      0.989
+    ],
+    "3d_retrouvee": 0.987,
+    "photo_retrouvee": 0.989,
+    "seuil": 0.7
+  },
+  "date": "2026-12-08T10:09:37"
+}

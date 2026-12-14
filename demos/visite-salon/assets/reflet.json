@@ -1,0 +1,21 @@
+{
+ "note": "repère du plan (x est, y nord, z haut), mètres",
+ "centre": [
+  3.4,
+  4.25,
+  1.365
+ ],
+ "ecran": {
+  "x0": 2.675,
+  "x1": 4.125,
+  "z0": 0.95,
+  "z1": 1.78,
+  "y": 4.55,
+  "bord": 0.012
+ },
+ "piece": {
+  "largeur": 6.0,
+  "profondeur": 4.6,
+  "hauteur": 2.65
+ }
+}

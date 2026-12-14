@@ -1,0 +1,29 @@
+{
+  "arret": "tour",
+  "etage": 24,
+  "outil": "flow",
+  "source": "flow_tour_jour_a.jpg",
+  "sha256_source": "ebf23206cdc35b0d3793656696e4dc34280c216bb49c00b7190f62b13c5151fd",
+  "taille_source": [
+    1264,
+    848
+  ],
+  "guide": "guides/jour/guide_tour.png",
+  "moment": "jour",
+  "reference_recalage": "guide",
+  "recalage": {
+    "zoom": 1.0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  "recouvrement": {
+    "avant": [
+      0.912,
+      0.819
+    ],
+    "3d_retrouvee": 0.912,
+    "photo_retrouvee": 0.819,
+    "seuil": 0.7
+  },
+  "date": "2026-12-08T09:40:37"
+}
