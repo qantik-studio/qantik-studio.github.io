@@ -12,8 +12,9 @@
   if (!gl) return;
   const par = gl.getExtension('KHR_parallel_shader_compile');
   const demarrer = () => {
+  const derivees = !!gl.getExtension('OES_standard_derivatives');
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-  const fs = `precision mediump float;
+  const fs = (derivees ? '#extension GL_OES_standard_derivatives : enable\n' : '#define fwidth(x) (.012)\n') + `precision mediump float;
 uniform vec2 r;uniform float t,s,g;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -37,7 +38,15 @@ void main(){
    vec2 c=o+.15+.7*vec2(h(gi+o+3.1),h(gi+o+7.7));float d=length(gf-c),w=exp(-d*d*9.);
    if(h(gi+o)<.55)bl+=w;else ac+=w;}
   col=mix(col,vec3(.247,.482,1.),clamp(bl,0.,1.)*g);
-  col=mix(col,vec3(.616,.639,.682),clamp(ac,0.,1.)*g*.9);}
+  col=mix(col,vec3(.616,.639,.682),clamp(ac,0.,1.)*g*.9);
+  // lignes de niveau fines le long des plis : des détails nets qui défilent avec le fond
+  float lv=f*16.,ln=abs(fract(lv)-.5)/fwidth(lv);
+  col=mix(col,vec3(.55,.58,.64),(1.-clamp(ln,0.,1.))*.16);
+  // poussière de points bleu et acier, plus proche : elle défile plus vite que les plis (deux profondeurs)
+  vec2 dp=gl_FragCoord.xy/r.y*11.+vec2(0.,s*23.5),di=floor(dp),df=fract(dp);
+  float hz=h(di+11.3);
+  if(hz<.38){vec2 c=.2+.6*vec2(h(di+1.7),h(di+5.9));float d=length(df-c),pt=1.-smoothstep(.02,.065,d);
+   col=mix(col,hz<.12?vec3(.247,.482,1.):vec3(.5,.53,.6),pt*.4);}}
  col+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.018;    // grain fin
  gl_FragColor=vec4(col,1.);}`;
   const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };

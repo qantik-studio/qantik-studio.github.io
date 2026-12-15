@@ -1375,3 +1375,16 @@ html.pile main>.pile-cache{visibility:hidden}
 .flotte main>.cat>.md .media{box-shadow:0 34px 90px -40px rgba(20,30,60,.45)}
 .flotte .flt{will-change:translate}
 @media (prefers-reduced-motion:reduce){.flotte .flt{translate:none!important;will-change:auto}}
+/* 15/12 : visite 3D en blanc gris (plus de deuxième section noire), film du mas sur le fond animé : son cadre flotte */
+.flotte .sv{background:transparent;color:var(--ink)}
+.flotte .sv p.l{color:var(--mute)}
+.flotte .sv-c{border-color:rgba(11,11,20,.1);background:rgba(255,255,255,.6);box-shadow:0 16px 44px -30px rgba(20,30,60,.4)}
+.flotte .sv-c small{color:var(--mute)}
+.flotte .sv-c:first-child{background:#0b0b0e;border-color:#0b0b0e;color:#fff}
+.flotte .sv-c:first-child small{color:#b9bdc6}
+.flotte .sv-c:hover{border-color:rgba(11,11,20,.22);background:rgba(255,255,255,.9)}
+.flotte .sv-c:first-child:hover{background:#eeff1f;border-color:#eeff1f;color:#0b0b0b}
+.flotte .sv-c:first-child:hover small{color:#3a3a3a}
+.flotte .sv-k{box-shadow:0 34px 90px -40px rgba(20,30,60,.45)}
+.flotte .fd,.flotte .fd-c{background:transparent}
+.flotte .fd-k{box-shadow:0 40px 110px -45px rgba(20,30,60,.5)}

@@ -27,11 +27,22 @@ const charger = v => { const s = src(v); if (v.dataset.cur === s) return; v.data
 // à l'arrivée sur une page, l'affiche (première image de la vidéo) reste le temps que le haut de la page se pose,
 // puis la vidéo part de cette même image : le démarrage du décodeur ne tombe plus pendant l'animation d'arrivée
 const debut = performance.now();
+// défilement rapide (15/12, Teddy : « les vidéos s'affichent très vite et buggent entre elles ») : une vidéo ne démarre
+// qu'une fois bien à l'écran (un tiers au moins) et le défilement calmé ; pendant un défilement rapide, elles gardent leur
+// affiche au lieu de démarrer et s'arrêter dix fois par seconde (le décodeur saturait)
+let vitesse = 0, dernierY = scrollY, dernierT = performance.now(), calmeT = 0;
+const enAttente = new Set();
+const relancer = () => { calmeT = 0; enAttente.forEach(v => { enAttente.delete(v); if (v._vu) jouer(v); }); };
+addEventListener('scroll', () => { const t = performance.now(), dt = Math.max(16, t - dernierT);
+  vitesse = Math.abs(scrollY - dernierY) / dt * 1000 / innerHeight; dernierY = scrollY; dernierT = t;   // écrans par seconde
+  clearTimeout(calmeT); calmeT = setTimeout(() => { vitesse = 0; relancer(); }, 140); }, { passive: true });
 const jouer = v => { if (calme.matches && !v.closest('.hero')) return;
   const reste = 650 - (performance.now() - debut); if (reste > 0) { clearTimeout(v._j); v._j = setTimeout(() => { if (v._vu) jouer(v); }, reste); return; }
+  if (vitesse > 1.5 && !v.closest('.hero')) { enAttente.add(v); return; }
   const p = v.play(); if (p) p.catch(() => {}); };
-const proche = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { charger(e.target); proche.unobserve(e.target); } }), { rootMargin: '220% 0px' });
-const vue = new IntersectionObserver(es => es.forEach(e => { const v = e.target; v._vu = e.isIntersecting; if (e.isIntersecting) { charger(v); jouer(v); } else v.pause(); }), { threshold: 0, rootMargin: '15% 0px' });
+const proche = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { charger(e.target); proche.unobserve(e.target); } }), { rootMargin: '120% 0px' });
+const vue = new IntersectionObserver(es => es.forEach(e => { const v = e.target; v._vu = e.isIntersecting && e.intersectionRatio >= .33;
+  if (v._vu) { charger(v); jouer(v); } else { enAttente.delete(v); if (!e.isIntersecting || !v.paused) v.pause(); } }), { threshold: [0, .33] });
 $$('video[data-d]').forEach(v => { v.muted = true; v.playsInline = true; v.poster = src(v).replace('.mp4', '.webp'); proche.observe(v); vue.observe(v); });
 mobile.addEventListener('change', () => $$('video[data-cur]').forEach(v => { charger(v); if (v.getBoundingClientRect().top < innerHeight) jouer(v); }));
 document.addEventListener('visibilitychange', () => { if (document.hidden) $$('video').forEach(v => v.pause()); });
@@ -325,9 +336,9 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
   const main = document.querySelector('main'); if (!main || !document.querySelector('main > .nuit > .hero')) return;
   const actif = matchMedia('(min-width: 901px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)');
   const blocs = [...main.children].filter(x => !x.matches('script, .ancre'));
-  // accueil « qui flotte » (15/12) : seule l'ouverture s'empile (la visite monte sur l'en-tête) ; à partir du film, la page
+  // accueil « qui flotte » (15/12, Teddy : « au début, ça bug un petit peu ») : rien ne s'empile, la page
   // défile librement au-dessus du fond
-  const fin = document.body.classList.contains('flotte') ? blocs.findIndex(x => x.matches('.fd')) : blocs.findIndex(x => x.matches('.blk')), hors = i => i < 0 || i >= blocs.length || blocs[i].matches('.fd') || (fin >= 0 && i >= fin);
+  const fin = document.body.classList.contains('flotte') ? 0 : blocs.findIndex(x => x.matches('.blk')), hors = i => i < 0 || i >= blocs.length || blocs[i].matches('.fd') || (fin >= 0 && i >= fin);
   // posé (collant) : dans l'empilement et suivi d'un bloc qui l'est aussi ; « monte » : arrive par-dessus un bloc posé
   const pose = i => !hors(i) && !hors(i + 1), monte = i => i > 0 && pose(i - 1);
   const borne = x => x < 0 ? 0 : x > 1 ? 1 : x, doux = t => t * t * (3 - 2 * t);
