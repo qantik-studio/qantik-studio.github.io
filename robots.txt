@@ -3,4 +3,4 @@ Allow: /
 Disallow: /demos/
 Disallow: /demo/
 
-Sitemap: https://qantik-studio.github.io/sitemap.xml
+Sitemap: https://gravitik.fr/sitemap.xml
