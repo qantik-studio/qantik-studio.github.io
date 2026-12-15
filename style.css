@@ -1450,3 +1450,13 @@ main .on-dark p.l,main .dark p.l,main .hero.on-dark .in>p,main .fin-etapes span,
   @keyframes apparition-mobile{from{opacity:0;transform:translateY(8px)}}
 }
 
+/* 15/12, Teddy sur iPhone : « ça saccade » au défilement. Sur écran tactile, le fond animé est fixé à l'écran (flotte.js)
+   et les arrivées au défilement deviennent des animations lancées une fois (site.js, « entre ») : Safari les joue sans
+   attendre le JavaScript, qui suit toujours le doigt avec du retard. */
+.flotte-fixe #flotte-cadre{position:fixed;top:0;bottom:auto;height:100lvh;contain:strict}
+.flotte-fixe #flotte-fond{height:100lvh;will-change:auto}
+.entre{opacity:.2;transform:translate3d(0,40px,0) scale(.96)}
+.entre.entre-ok{opacity:1;transform:none;transition:opacity .7s var(--ease) var(--entre-d,0s),transform .9s var(--ease) var(--entre-d,0s)}
+@media (prefers-reduced-motion:reduce){.entre{opacity:1;transform:none}}
+/* boutons : la police du site (un <button> ne l’hérite pas tout seul) */
+button.btn{font-family:inherit}

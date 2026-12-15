@@ -1,0 +1,7 @@
+Polices des démos (fonts/demos.css), toutes sous licence SIL Open Font License 1.1 :
+
+- Plus Jakarta Sans : Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
+- Unbounded : Copyright 2022 The Unbounded Project Authors (https://github.com/w3f/unbounded)
+
+Texte complet de la licence SIL OFL 1.1 : voir LICENSE-Inter-OFL.txt (même licence) ou https://openfontlicense.org
+Fichiers obtenus depuis Google Fonts (sous-ensembles latin et latin-ext).

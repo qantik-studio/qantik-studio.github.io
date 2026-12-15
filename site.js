@@ -1,6 +1,20 @@
 // Gravitik : menu, vidéos (bon format selon l'écran, lecture seulement à l'écran), onglets, points de progression.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const mobile = matchMedia('(max-width: 820px)'), calme = matchMedia('(prefers-reduced-motion: reduce)');
+// Écran tactile (15/12, Teddy sur iPhone : « ça saccade ») : Safari défile sur un autre fil que le JavaScript, donc un
+// effet recalculé à chaque image du défilement arrive en retard sur le doigt. Là, les arrivées sont jouées une fois, en CSS,
+// quand l'élément entre à l'écran (classe « entre », style.css) ; on ne touche plus à rien pendant le geste.
+const tactile = matchMedia('(pointer: coarse)').matches;
+const entrer = (liste, pas = 0) => {
+  if (calme.matches || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+    const x = e.target; io.unobserve(x); x.classList.add('entre-ok');
+    setTimeout(() => { x.classList.remove('entre', 'entre-ok'); x.style.removeProperty('--entre-d'); }, 1800); }),
+    { rootMargin: '0px 0px -8% 0px' });
+  // une boîte « display: contents » (textes des sections sur téléphone) n'a ni place à l'écran ni rendu propre
+  liste = liste.filter(x => getComputedStyle(x).display !== 'contents');
+  liste.forEach((x, i) => { if (pas) x.style.setProperty('--entre-d', (i * pas) + 's'); x.classList.add('entre'); io.observe(x); });
+};
 
 // menu plein écran
 const burger = $('.burger');
@@ -218,6 +232,7 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
 (() => {
   const s = document.querySelector('.tarifs-a'); if (!s || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const grille = s.querySelector('.prix'), titre = s.querySelector('.ta-t'), cartes = [...s.querySelectorAll('.prix > .offre')];
+  if (tactile) { entrer([titre].filter(Boolean)); entrer(cartes, .08); return; }
   const doux = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
   s.classList.add('arrivee');
   let att = false;
@@ -240,6 +255,7 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const els = [...document.querySelectorAll('.cat .md, .cat .tx, .faq-t, .faq-l > .faq-q, .dm-t, form.dm, .end.cta > h2, .end.cta > p.l, .end.cta .fin-etapes li')];
   if (!els.length) return;
+  if (tactile) { entrer(els); return; }
   const doux = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
   els.forEach(x => x.classList.add('monte'));
   let att = false;
@@ -425,6 +441,7 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
 (() => {
   const sec = document.querySelector('.sv'), k = sec && sec.querySelector('.sv-k'), v = k && k.querySelector('video');
   if (!k || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (tactile) { entrer([k]); return; }
   const borne = x => x < 0 ? 0 : x > 1 ? 1 : x;
   const ecrits = {}, ecrire = (el, p, x) => { const c = (el === k ? 'k' : 'v') + p; if (ecrits[c] === x) return; ecrits[c] = x; el.style.setProperty(p, x); };
   let att = false;
