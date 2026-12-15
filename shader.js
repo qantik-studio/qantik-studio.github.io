@@ -1,5 +1,5 @@
-// Fonds animés des sections noires de Qantik ([data-shader]) : soie liquide violette, filaments jaune fluo, poussière
-// lumineuse. Écrit pour Qantik (inspiration seulement : les fonds « iridescent flow » et « silk current » de HorizonX).
+// Fonds animés des sections noires de Gravitik ([data-shader]) : soie liquide violette, filaments jaune fluo, poussière
+// lumineuse. Écrit pour Gravitik (inspiration seulement : les fonds « iridescent flow » et « silk current » de HorizonX).
 // Un seul contexte WebGL partagé, dessiné dans la section visible seulement, en basse définition, 30 i/s au plus ;
 // image fixe si l'utilisateur réduit les animations ; rien du tout sans WebGL (la section reste noire).
 // Compiler le programme d'un coup bloque le processeur graphique (~80 ms la première fois), ce qui figeait l'arrivée sur

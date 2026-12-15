@@ -1,4 +1,4 @@
-// Fond blanc animé de Qantik : plis de lumière blanc, argent et graphite très doux, grain fin, léger glissement au
+// Fond blanc animé de Gravitik : plis de lumière blanc, argent et graphite très doux, grain fin, léger glissement au
 // défilement. WebGL nu, sans dépendance. Rendu en basse définition (les dégradés n'ont pas besoin de plus), 30 i/s
 // au plus, arrêté quand aucune section blanche n'est à l'écran ou que l'onglet est caché. Image fixe si l'utilisateur
 // réduit les animations ; fond blanc simple sans WebGL.

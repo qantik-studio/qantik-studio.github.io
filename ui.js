@@ -1,4 +1,4 @@
-// Qantik : barre flottante (repère qui glisse sous le lien survolé, compacte au défilement), fenêtre « Essayer en direct »
+// Gravitik : barre flottante (repère qui glisse sous le lien survolé, compacte au défilement), fenêtre « Essayer en direct »
 // (toute démo /demo/<nom>/ s'ouvre par-dessus la page, sans la quitter), transitions douces. Sans dépendance.
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];

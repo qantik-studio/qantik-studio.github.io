@@ -1,4 +1,4 @@
-// Qantik : menu, vidéos (bon format selon l'écran, lecture seulement à l'écran), onglets, points de progression.
+// Gravitik : menu, vidéos (bon format selon l'écran, lecture seulement à l'écran), onglets, points de progression.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const mobile = matchMedia('(max-width: 820px)'), calme = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -9,7 +9,7 @@ const menu = on => { if (nav) nav.inert = !on; document.body.classList.toggle("m
 burger.addEventListener('click', () => menu(!document.body.classList.contains('menu')));
 $$('.nav a').forEach(a => a.addEventListener('click', () => menu(false)));
 addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
-// lien vers la page où l'on est déjà (le logo Qantik sur l'accueil, Tarifs sur la page des tarifs) : on remonte en
+// lien vers la page où l'on est déjà (le logo Gravitik sur l'accueil, Tarifs sur la page des tarifs) : on remonte en
 // douceur au lieu de recharger la page, ce qui rejouait toute l'arrivée comme un second clic
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href]');
@@ -144,7 +144,7 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
 // sections à onglets (13/12, Teddy : « quand au défilement les maquettes changent, une animation de toute la section ») :
 // une pastille glisse d'un onglet à l'autre en s'étirant ; la démo part en s'inclinant vers le haut et la suivante
 // arrive par le bas (l'inverse en remontant) ; le titre remonte mot à mot, le texte et les boutons suivent.
-// Écrit pour Qantik, HorizonX en inspiration seulement.
+// Écrit pour Gravitik, HorizonX en inspiration seulement.
 (() => {
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.cat .tabs').forEach(t => {
@@ -214,7 +214,7 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
 // ralentit avant un arrêt au lieu de piler. On ne demande une image que si c'est une autre image que celle à l'écran et
 // que la précédente est arrivée (un décodeur sollicité soixante fois par seconde n'affiche plus rien). Le film est
 // encodé pour ça : une image complète toutes les demi-secondes, aucune image qui dépend d'une image future.
-// Technique inspirée du composant « Stone House » (21st.dev) ; code écrit pour Qantik.
+// Technique inspirée du composant « Stone House » (21st.dev) ; code écrit pour Gravitik.
 (() => {
   const sec = document.querySelector('.fd'); if (!sec) return;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
