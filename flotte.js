@@ -151,7 +151,7 @@ void main(){
     }
     gl.uniform2f(uR, c.width, H * k);
     gl.uniform1f(uO, H * k + dedans * k - c.height);
-    if (!enGeste && (now - dernierTemps > 30 || bouge)) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
+    if (now - dernierTemps > 30 || bouge) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
     // Tactile : soie et poussière à la vitesse de la page (s = -Y/H), donc collées à elle entre deux dessins.
     gl.uniform1f(uS, fixe ? -Y / H : -(sy / H) * K); gl.uniform1f(uDV, fixe ? 12 : 24);
     gl.uniform1f(uF, (tel ? .17 : .26) * H * k);
@@ -162,18 +162,15 @@ void main(){
     if (bouge) id = requestAnimationFrame(image);
     else if (!calme) id = requestAnimationFrame(attendre);
   };
-  // Tactile, pendant le geste : la soie s'arrête de vivre (rien à redessiner, tout défile avec la page) ; une image par
-  // trame vérifie seulement s'il faut recentrer le canevas. Elle reprend 0,2 s après le geste.
-  let geste = 0, enGeste = false, verif = 0, redessiner = false;
-  const attendre = n2 => { id = 0; if (enGeste) return; if (mouvement || n2 - dernierTemps > 32) image(n2); else id = requestAnimationFrame(attendre); };
-  const lancer = () => { mouvement = true; if (!id && !enGeste) id = requestAnimationFrame(image); };
-  const verifier = n2 => { verif = 0; if (Math.abs(Math.round((scrollY - debord - haut0) * dpr) / dpr - pose) > H * .3) image(n2);
-    if (enGeste) verif = requestAnimationFrame(verifier); };
-  // (le temps de la soie est mis en pause aussi : elle reprend où elle s'était arrêtée, sans saut)
-  let pause = 0;
-  if (fixe) addEventListener('scroll', () => { if (!enGeste) { enGeste = true; pause = performance.now(); if (id) { cancelAnimationFrame(id); id = 0; } }
-    if (!verif) verif = requestAnimationFrame(verifier);
-    clearTimeout(geste); geste = setTimeout(() => { enGeste = false; t0 += performance.now() - pause; lancer(); }, 200); }, { passive: true });
+  // Tactile, pendant le geste (15/12, Teddy : « le shader derrière devient statique au scroll ») : la soie continue de
+  // vivre à 30 images par seconde ; le défilement lui-même ne demande pas de dessin (tout est collé à la page), seulement
+  // de vérifier à chaque trame s'il faut recentrer le canevas.
+  let verif = 0, redessiner = false;
+  const attendre = n2 => { id = 0; if (mouvement || n2 - dernierTemps > 32) image(n2); else id = requestAnimationFrame(attendre); };
+  const lancer = () => { mouvement = true; if (!id) id = requestAnimationFrame(image); };
+  const verifier = n2 => { verif = 0; if (Math.abs(Math.round((scrollY - debord - haut0) * dpr) / dpr - pose) <= H * .3) return;
+    if (id) { cancelAnimationFrame(id); id = 0; } image(n2); };
+  if (fixe) addEventListener('scroll', () => { if (!verif) verif = requestAnimationFrame(verifier); }, { passive: true });
   else addEventListener('scroll', lancer, { passive: true });
   // Redimensionner et redessiner dans la même image, y compris en rotation.
   let redimensionner = false;
