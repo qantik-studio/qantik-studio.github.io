@@ -1,0 +1,59 @@
+/* Visite 3D Ultra : habillage Gravitik de la page du moteur (copié par preparer_pages.py, chargé après le style du moteur).
+   Nuit, bleu #3F7BFF, police Inter du site ; le jaune fluo seulement sur les boutons d'action. */
+:root{--bg:#05070d;--panel:#0c1222;--text:#e8edf8;--muted:#9aa6c2;--accent:#3f7bff;--paint:#3f7bff;--done:#3f7bff;--line:#22304a;
+  --cover-top:#0b1430;--cover-bottom:#03050a;--title:#fff;--pill:rgba(10,14,28,.66);--gk-fluo:#eeff1f;--gk-bleu:#3f7bff;--gk-doux:#95b6ff;
+  --gk-font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{background:#03050a}
+body,button{font-family:var(--gk-font)}
+/* couverture : logo, titre, sous-titre, barre fine bleue, bouton d'entrée */
+#art{background:radial-gradient(120% 80% at 50% 0%,#14244f 0%,#0a1128 42%,#03050a 100%)}
+#art .title{top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;padding:0 24px}
+.gk-marque{display:flex;align-items:center;gap:10px;margin-bottom:clamp(18px,4cqh,36px);color:#fff;font:700 18px/1 var(--gk-font);letter-spacing:-.01em}
+.gk-marque svg{width:30px;height:34px}
+#art h1{font:800 clamp(30px,min(8cqh,7.4cqw),64px)/1.05 var(--gk-font);letter-spacing:-.03em;text-shadow:none;margin:0}
+.gk-sous{margin:12px 0 0;color:var(--gk-doux);font:500 clamp(14px,2.2cqh,17px)/1.4 var(--gk-font);text-align:center}
+#loader{width:min(360px,calc(100cqw - 48px));margin:clamp(26px,5cqh,44px) auto 0}
+.bar{height:4px;background:rgba(255,255,255,.12);border:0;border-radius:99px}
+.bar>div{background:linear-gradient(90deg,#3f7bff,#95b6ff);border-radius:99px}
+#progress-text{margin-top:12px;color:#c3cde6;font:500 13px/1.4 var(--gk-font)}
+#steps{display:none!important}
+.gk-entrer{display:none;margin:22px auto 0;padding:15px 30px;border:0;border-radius:999px;background:var(--gk-fluo);color:#0a0a0a;
+  font:700 16px/1 var(--gk-font);cursor:pointer;box-shadow:0 10px 30px rgba(238,255,31,.18)}
+.gk-pret .gk-entrer{display:inline-block}
+.gk-pret #loader .bar{display:none}
+.gk-pret #progress-text{display:none}
+#notice{background:rgba(63,123,255,.14);color:#dbe5ff;border:1px solid rgba(63,123,255,.35)}
+#cover.unsupported #error{background:#0c1222f5;border-color:var(--gk-bleu)}
+button.primary,a.button.primary{background:var(--gk-fluo);border-color:var(--gk-fluo);color:#0a0a0a}
+/* barre du haut pendant la visite : logo, aide, fermer */
+#gk-haut{position:fixed;left:0;right:0;top:0;z-index:30;display:none;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));pointer-events:none}
+#gk-haut>*{pointer-events:auto}
+.gk-visite #gk-haut{display:flex}
+.gk-logo{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;background:var(--pill);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);color:#fff;text-decoration:none;font:700 15px/1 var(--gk-font)}
+.gk-logo svg{width:20px;height:23px}
+.gk-droite{display:flex;gap:8px}
+#qk-aide-b,.gk-fermer{height:40px;border:0;border-radius:999px;cursor:pointer;font:600 14px/1 var(--gk-font)}
+#qk-aide-b{position:static;display:block;width:40px;padding:0;background:var(--pill);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.gk-fermer{padding:0 18px;background:#fff;color:#0a0a0a;text-decoration:none;display:inline-flex;align-items:center}
+/* points de vue : en bas, au pouce */
+#qk-pts{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:none;gap:4px;padding:5px;
+  border-radius:999px;background:var(--pill);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:600 14px/1 var(--gk-font);max-width:calc(100vw - 24px)}
+.gk-visite #qk-pts{display:flex}
+#qk-pts button{min-height:40px;border:0;border-radius:999px;padding:0 16px;background:transparent;color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
+#qk-pts button:hover{background:rgba(255,255,255,.12)}
+#qk-pts button[aria-pressed=true]{background:#fff;color:#0a0a0a}
+@media (max-width:640px){
+  #qk-pts{flex-wrap:wrap;justify-content:center;border-radius:24px;width:min(370px,calc(100vw - 20px));box-sizing:border-box;font-size:14px}
+  #qk-pts button{min-height:44px;padding:0 14px;flex:1 1 auto}
+}
+/* aide au premier lancement */
+#qk-aide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;display:none;width:min(340px,calc(100vw - 40px));box-sizing:border-box;padding:24px;
+  border-radius:22px;background:rgba(10,14,28,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;font:15px/1.5 var(--gk-font);
+  border:1px solid rgba(149,182,255,.18);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#qk-aide h2{margin:0 0 12px;font:700 19px/1.2 var(--gk-font);letter-spacing:-.01em}
+#qk-aide ul{margin:0 0 18px;padding:0;list-style:none}
+#qk-aide li{position:relative;margin:7px 0;padding-left:20px;color:#dbe3f5}
+#qk-aide li::before{content:'';position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--gk-bleu)}
+#qk-aide button{width:100%;min-height:46px;border:0;border-radius:999px;background:var(--gk-fluo);color:#0a0a0a;font:700 15px/1 var(--gk-font);cursor:pointer}

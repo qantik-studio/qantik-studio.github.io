@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "sets": [
+    {"name": "bc", "features": ["texture-compression-bc"], "only": ["VisiteSalon/Content/Paks/VisiteSalon-Wasm.pak", "VisiteSalon/Content/Paks/VisiteSalon-Wasm.ucas", "VisiteSalon/Content/Paks/VisiteSalon-Wasm.utoc"]},
+    {"name": "astc", "features": ["texture-compression-astc"], "folder": "ASTC", "files": ["VisiteSalon/Content/Paks/ASTC/VisiteSalon-Wasm_ASTC.pak", "VisiteSalon/Content/Paks/ASTC/VisiteSalon-Wasm_ASTC.ucas", "VisiteSalon/Content/Paks/ASTC/VisiteSalon-Wasm_ASTC.utoc"]}
+  ]
+}

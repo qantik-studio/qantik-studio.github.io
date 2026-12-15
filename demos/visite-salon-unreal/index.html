@@ -17,7 +17,7 @@
      first-visit GPU check picks a starting resolution), ue-native-build (an http or https link, a native build or a store
      page, offered on every card that says the game cannot run in this browser, on this GPU or on this device),
      ue-start-gate (auto|tap|focus|off: wasm-gate.js). -->
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Visite 3D Ultra, le salon</title><meta name="ue-project" content="VisiteSalon"><meta name="ue-game" content="VisiteSalon"><link rel="icon" href="data:,">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Visite 3D Ultra, le salon</title><meta name="ue-project" content="VisiteSalon"><meta name="ue-game" content="VisiteSalon">
 <!-- The name under a home-screen icon on iOS. Installing the game (a progressive web app: Add to Home Screen, Install in
      Chrome and Edge, then it opens without the browser's bars) is opt-in: with bInstallable UAT stages manifest.webmanifest
      (name, display mode, orientation, colours, icons, filled from the Install settings) and the icons, and adds the manifest
@@ -293,9 +293,14 @@ td:first-child{white-space:nowrap;color:var(--accent);width:1%}
 <!-- The packager's tags that come after staging (-WasmAddTextureSet's ue-texture-sets) go on the line after this marker:
      a page template needs exactly one, in its head (WasmPlatform.Automation.cs PlaceAtHeadMarker) -->
 <!--UE_HEAD_INJECT-->
+<meta name="ue-texture-sets" content="bc=texture-compression-bc;astc=texture-compression-astc">
 <meta name="ue-audio-thread" content="1">
 <meta name="ue-audio-thread-ios26" content="0">
 <meta name="ue-memory64" content="lowered">
+<meta name="ue-orientation" content="any">
+<meta name="theme-color" content="#03050a">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="gravitik-visite.css">
 </head>
 <body><canvas id="canvas" tabindex="0" aria-label="Visite 3D Ultra, le salon"></canvas><div id="status"></div>
 <div id="corner"><div id="hint" hidden><span id="hint-keys"></span><span class="sound" id="hint-sound" hidden data-i18n>Click or press a key for sound</span></div>
@@ -464,42 +469,8 @@ for (const level of ['log', 'warn', 'error']) {
   });
 })();
 </script>
-<style>
-#qk-pts{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:none;gap:4px;padding:5px;
-  border-radius:999px;background:rgba(18,16,14,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:500 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif}
-#qk-pts button,#qk-aide-b{border:0;border-radius:999px;padding:9px 13px;background:transparent;color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
-#qk-pts button:hover{background:rgba(255,255,255,.14)}#qk-pts button[aria-pressed=true]{background:#fff;color:#111}
-#qk-aide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;display:none;max-width:min(360px,86vw);padding:22px 24px;border-radius:18px;
-  background:rgba(18,16,14,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}
-#qk-aide h2{margin:0 0 10px;font-size:18px}#qk-aide ul{margin:0 0 16px;padding-left:18px}#qk-aide li{margin:4px 0}
-#qk-aide button{border:0;border-radius:999px;padding:10px 18px;background:#fff;color:#111;font:600 14px system-ui,sans-serif;cursor:pointer}
-#qk-aide-b{position:fixed;right:16px;top:16px;z-index:30;display:none;width:38px;height:38px;padding:0;background:rgba(18,16,14,.55);backdrop-filter:blur(14px);font:600 16px system-ui,sans-serif}
-@media (max-width:640px){#qk-pts{font-size:12px;max-width:96vw;overflow-x:auto}#qk-pts button{padding:8px 10px}}
-</style>
 <div id="qk-aide" role="dialog" aria-labelledby="qk-aide-t"><h2 id="qk-aide-t">Visitez librement</h2><ul id="qk-aide-l"></ul><button type="button" id="qk-aide-ok">C’est parti</button></div>
 <button type="button" id="qk-aide-b" aria-label="Comment se déplacer">?</button>
 <nav id="qk-pts" aria-label="Points de vue"><button type="button" data-k="1">Entrée</button><button type="button" data-k="2">Salon</button><button type="button" data-k="3">Coin repas</button><button type="button" data-k="4">Vue sur la baie</button><button type="button" data-k="5">Coin lecture</button></nav>
-<script>
-(() => {
-  const cv = document.getElementById('canvas'), pts = document.getElementById('qk-pts'), aide = document.getElementById('qk-aide'), ab = document.getElementById('qk-aide-b');
-  const doigt = matchMedia('(pointer: coarse)').matches;
-  document.getElementById('qk-aide-l').innerHTML = (doigt
-    ? ['Touchez le sol pour y aller', 'Glissez pour regarder autour', 'Ou choisissez un point de vue en bas']
-    : ['Cliquez au sol pour y aller', 'Glissez avec la souris pour regarder', 'Marchez avec Z Q S D ou les flèches', 'Ou choisissez un point de vue en bas']).map(t => '<li>' + t + '</li>').join('');
-  // les boutons envoient la touche du point de vue, tenue 200 ms : le pion lit l'état des touches à chaque image
-  const touche = k => { const o = { key: String(k), code: 'Digit' + k, keyCode: 48 + k, which: 48 + k, bubbles: true };
-    [cv, document].forEach(c => c.dispatchEvent(new KeyboardEvent('keydown', o)));
-    setTimeout(() => [cv, document].forEach(c => c.dispatchEvent(new KeyboardEvent('keyup', o))), 200); };
-  pts.querySelectorAll('button').forEach(b => b.addEventListener('click', e => { e.stopPropagation();
-    pts.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); touche(+b.dataset.k); cv.focus(); }));
-  const montrer = v => { aide.style.display = v ? 'block' : 'none'; };
-  document.getElementById('qk-aide-ok').addEventListener('click', () => { montrer(false); cv.focus(); });
-  ab.addEventListener('click', () => montrer(aide.style.display !== 'block'));
-  // l'interface apparaît quand la couverture du moteur s'est levée
-  const pret = () => { pts.style.display = 'flex'; ab.style.display = 'block'; if (!sessionStorage.qkAide) { sessionStorage.qkAide = 1; montrer(true); } };
-  const cover = document.getElementById('cover') || document.querySelector('.cover');
-  const t = setInterval(() => { const c = document.getElementById('cover') || document.querySelector('.cover');
-    if (!c || getComputedStyle(c).display === 'none' || c.hidden || +getComputedStyle(c).opacity < .05) { clearInterval(t); pret(); } }, 400);
-})();
-</script>
+<script src="gravitik-visite.js"></script>
 </body></html>
