@@ -55,10 +55,10 @@
   const haut = document.createElement('div'); haut.id = 'gk-haut';
   haut.innerHTML = '<a class="gk-logo" href="/" aria-label="Gravitik, accueil">' + CUBE + '<span>Gravitik</span></a><div class="gk-droite"></div>';
   const droite = haut.querySelector('.gk-droite');
-  // interrupteur : passe du jour au soir, lampes allumées (touche L du pion, fondu dans le moteur)
+  // Panneau de lumière et deux accès directs aux fenêtres.
   const lum = document.createElement('button'); lum.type = 'button'; lum.className = 'gk-lumiere';
-  lum.setAttribute('aria-label', 'Allumer ou éteindre les lumières');
-  lum.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Lumières</span>';
+  lum.setAttribute('aria-label', 'Régler l’heure et les lampes');
+  lum.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ambiance</span>';
   droite.appendChild(lum);
   droite.appendChild(ab);
   const fermer = document.createElement('a'); fermer.className = 'gk-fermer'; fermer.href = '/'; fermer.textContent = 'Fermer';
@@ -67,19 +67,89 @@
   document.body.appendChild(haut);
 
   $('qk-aide-l').innerHTML = (doigt
-    ? ['Glissez le doigt pour regarder autour de vous', 'Touchez un endroit pour vous y rendre', 'Touchez une lampe pour allumer ou éteindre', 'Ou choisissez un point de vue en bas']
-    : ['Glissez avec la souris pour regarder', 'Cliquez un endroit pour vous y rendre', 'Cliquez une lampe pour allumer ou éteindre', 'Ou marchez avec Z Q S D ou les flèches', 'Les points de vue sont en bas']).map((t) => '<li>' + t + '</li>').join('');
+    ? ['Glissez le doigt pour regarder autour de vous', 'Touchez un endroit pour vous y rendre', 'Touchez une lampe pour allumer ou éteindre', 'Choisissez Mer ou Fenêtre en bas']
+    : ['Glissez avec la souris pour regarder', 'Cliquez un endroit pour vous y rendre', 'Cliquez une lampe pour allumer ou éteindre', 'Ou marchez avec Z Q S D ou les flèches', 'Réglez l’heure avec le bouton Ambiance']).map((t) => '<li>' + t + '</li>').join('');
   // les boutons envoient la touche du point de vue, tenue 200 ms : le pion lit l'état des touches à chaque image
   const touche = (k) => { const o = { key: String(k), code: 'Digit' + k, keyCode: 48 + k, which: 48 + k, bubbles: true };
     [cv, document].forEach((c) => c.dispatchEvent(new KeyboardEvent('keydown', o)));
     setTimeout(() => [cv, document].forEach((c) => c.dispatchEvent(new KeyboardEvent('keyup', o))), 200); };
-  lum.addEventListener('click', (e) => { e.stopPropagation(); const o = { key: 'l', code: 'KeyL', keyCode: 76, which: 76, bubbles: true };
-    [cv, document].forEach((c) => c.dispatchEvent(new KeyboardEvent('keydown', o)));
-    setTimeout(() => [cv, document].forEach((c) => c.dispatchEvent(new KeyboardEvent('keyup', o))), 200); cv.focus(); });
+  const mer = pts.querySelector('[data-k="4"]');
+  mer.textContent = 'Vue mer';
+  const fen = document.createElement('button');
+  fen.type = 'button'; fen.dataset.k = '6'; fen.textContent = 'Fenêtre';
+  pts.firstElementChild.after(mer, fen);
+  const panel = document.createElement('section');
+  panel.id = 'gk-reglages'; panel.hidden = true;
+  panel.setAttribute('aria-label', 'Ambiance du salon');
+  panel.innerHTML = '<div class="gk-presets"><button type="button">Jour</button><button type="button">Soir</button><button type="button">Nuit</button></div>'
+    + '<label for="gk-heure">Heure <output id="gk-h"></output></label><input id="gk-heure" type="range" min="0" max="31" value="0">'
+    + '<label for="gk-lampes">Éclairage intérieur <output id="gk-l"></output></label><input id="gk-lampes" type="range" min="0" max="31" value="0">';
+  haut.appendChild(panel);
+  const heure = $('gk-heure'), lampes = $('gk-lampes'), choix = [...panel.querySelectorAll('button')];
+  lum.setAttribute('aria-controls', panel.id); lum.setAttribute('aria-expanded', 'false');
+  const ouvrir = visible => { panel.hidden = !visible; lum.setAttribute('aria-expanded', String(visible)); };
+  lum.addEventListener('click', () => { montrer(false); cacher(); ouvrir(panel.hidden); });
+  document.addEventListener('pointerdown', e => {
+    if (!panel.hidden && !panel.contains(e.target) && !lum.contains(e.target)) ouvrir(false);
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.code === 'KeyL' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !panel.contains(e.target)) {
+      lampes.value = +lampes.value > 1 ? 0 : 27;
+      manuel = true; afficher(false);
+    }
+    if (e.key === 'Escape' && !panel.hidden) { ouvrir(false); lum.focus(); }
+  });
+  // Même canal clavier que les points de vue. Deux valeurs à 32 niveaux,
+  // échantillonnées ensemble par le pion, puis fondu continu dans Unreal.
+  const bits = 'BCFGHIJKMN';
+  let relache, demande = 0, actifs = new Set();
+  const emettre = (k, appui) => {
+    const n = k.charCodeAt(0);
+    cv.dispatchEvent(new KeyboardEvent(appui ? 'keydown' : 'keyup', {
+      key:k.toLowerCase(), code:'Key'+k, keyCode:n, which:n, bubbles:true }));
+  };
+  const liberer = () => {
+    emettre('P', false); actifs.delete('P'); actifs.forEach(k => emettre(k, false)); actifs.clear();
+  };
+  const envoyer = () => {
+    demande = 0; clearTimeout(relache);
+    const code = +heure.value | (+lampes.value << 5);
+    [...bits].forEach((k,i) => {
+      const on = !!(code & (1 << i));
+      if (actifs.has(k) !== on) { emettre(k, on); if (on) actifs.add(k); else actifs.delete(k); }
+    });
+    if (!actifs.has('P')) { emettre('P', true); actifs.add('P'); }
+    relache = setTimeout(liberer, 160);
+  };
+  window.addEventListener('blur', () => { cancelAnimationFrame(demande); demande = 0; clearTimeout(relache); liberer(); });
+  let manuel = false;
+  const presets = [[0,0],[22,25],[31,17]];
+  const afficher = (transmettre = true) => {
+    const min = 12*60 + Math.round(+heure.value*600/31/5)*5;
+    $('gk-h').textContent = Math.floor(min/60)+' h '+String(min%60).padStart(2,'0');
+    $('gk-l').textContent = Math.round(+lampes.value*100/31)+' %';
+    heure.setAttribute('aria-valuetext', $('gk-h').textContent);
+    lampes.setAttribute('aria-valuetext', $('gk-l').textContent);
+    choix.forEach((b,i) => b.setAttribute('aria-pressed', +heure.value === presets[i][0]));
+    if (transmettre && !demande) demande = requestAnimationFrame(envoyer);
+  };
+  choix.forEach((b,i) => b.addEventListener('click', () => {
+    manuel = false;
+    [heure.value,lampes.value] = presets[i]; afficher();
+  }));
+  heure.addEventListener('input', () => {
+    if (!manuel) lampes.value = Math.round(25*Math.max(0, Math.min(1,(+heure.value-9)/13)) - Math.max(0,+heure.value-22)*8/9);
+    afficher();
+  });
+  lampes.addEventListener('input', () => { manuel = true; afficher(); });
+  afficher(false);
+  panel.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });
+  panel.addEventListener('keyup', e => e.stopPropagation());
   pts.querySelectorAll('button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation();
+    ouvrir(false);
     pts.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); touche(+b.dataset.k); cv.focus(); }));
-  // libellés courts sur téléphone : les cinq points de vue tiennent sur une rangée
-  const COURTS = { 1: 'Entrée', 2: 'Salon', 3: 'Repas', 4: 'Baie', 5: 'Lecture' };
+  // libellés courts sur téléphone : les vues extérieures restent à portée de pouce
+  const COURTS = { 1: 'Entrée', 2: 'Salon', 3: 'Repas', 4: 'Mer', 5: 'Lecture', 6: 'Fenêtre' };
   const longs = {}; pts.querySelectorAll('button').forEach((b) => { longs[b.dataset.k] = b.textContent; b.title = b.textContent; });
   const etroit = matchMedia('(max-width:640px)');
   const libelles = () => pts.querySelectorAll('button').forEach((b) => { b.textContent = etroit.matches ? COURTS[b.dataset.k] : longs[b.dataset.k]; });
@@ -101,7 +171,7 @@
   const montrer = v => {
     aide.style.display = v ? 'block' : 'none';
     ab.setAttribute('aria-expanded', String(v));
-    if (v) cacher(); else indiquer();
+    if (v) { ouvrir(false); cacher(); } else indiquer();
   };
   cv.addEventListener('pointerdown', e => {
     debut = e.isPrimary && { x:e.clientX, y:e.clientY, id:e.pointerId };

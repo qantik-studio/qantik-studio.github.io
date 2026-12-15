@@ -81,3 +81,21 @@ button.primary,a.button.primary{background:var(--gk-fluo);border-color:var(--gk-
 #qk-aide li{position:relative;margin:7px 0;padding-left:20px;color:#dbe3f5}
 #qk-aide li::before{content:'';position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--gk-bleu)}
 #qk-aide button{width:100%;min-height:46px;border:0;border-radius:999px;background:var(--gk-fluo);color:#0a0a0a;font:700 15px/1 var(--gk-font);cursor:pointer}
+
+/* Ambiance : pas de flou dynamique devant la scène. */
+#gk-reglages{position:absolute;top:calc(100% - 2px);right:calc(14px + env(safe-area-inset-right));width:min(310px,calc(100vw - 28px));
+ padding:16px 18px 10px;box-sizing:border-box;border-radius:22px;border:1px solid #49546a;color:white;background:rgba(9,15,30,.97);
+ font:600 14px/1.35 var(--gk-font);box-shadow:0 12px 32px #0003;max-height:calc(100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto}
+#gk-reglages[hidden]{display:none}
+.gk-presets{display:flex;gap:4px;padding:4px;border-radius:32px;background:#232d43;margin-bottom:16px}
+.gk-presets button{flex:1;background:none;color:white;border:0;border-radius:24px;padding:10px 0;font:inherit;cursor:pointer}
+.gk-presets button[aria-pressed=true],.gk-lumiere[aria-expanded=true]{background:var(--gk-fluo);color:#0a0a0a}
+#gk-reglages label{display:flex;justify-content:space-between;align-items:center}
+#gk-reglages output{font-variant-numeric:tabular-nums;color:#c5d6ff}
+#gk-reglages input{display:block;width:100%;margin:0;height:40px;accent-color:var(--gk-fluo);cursor:pointer;touch-action:pan-y}
+#qk-pts{overflow-x:auto;scrollbar-width:none}
+@media(max-width:720px){#qk-pts{gap:4px}#qk-pts button{padding-inline:7px;font-size:13px}}
+@media(max-width:355px){.gk-logo span{display:none}.gk-logo{padding-inline:10px}.gk-droite{gap:5px}}
+@media(max-height:460px){#gk-reglages{padding:10px 14px 4px}.gk-presets{margin-bottom:8px}#gk-reglages input{height:32px}}
+@media(max-width:375px){#qk-pts{left:6px;right:6px;gap:3px;padding:4px}#qk-pts button{padding-inline:6px;font-size:12px}}
+@media(max-width:350px){#qk-pts button{padding-inline:4px}}
