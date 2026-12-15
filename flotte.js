@@ -11,20 +11,16 @@
 (() => {
   if (!document.body.classList.contains('flotte')) return;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Écran tactile (15/12, Teddy sur iPhone : « ça saccade toujours le shader en arrière-plan, au scroll ») : Safari fait
-  // défiler la page sur un autre fil que le JavaScript ; tout ce qu'on replace à chaque image arrive en retard sur le doigt.
-  // Le fond y est donc fixé à l'écran (rien à replacer, 2,5 fois moins de pixels à calculer) et les blocs ne flottent pas.
+  // Écran tactile (15/12, Teddy sur iPhone : « ça saccade », puis « le fond ne bouge plus au scroll, reviens à avant et
+  // améliore ») : Safari fait défiler la page sur un autre fil que le JavaScript ; tout ce qui va à une autre vitesse que
+  // la page et qu'on replace à chaque image arrive en retard sur le doigt et tremble. Là, la soie, la poussière et les
+  // dégradés nuit / clair sont dessinés collés à la page (ils défilent avec elle, à sa vitesse), sur un canevas de 2,6
+  // écrans posé dans la page : Safari le fait défiler lui-même, sans attendre le JavaScript. Pendant le geste, on ne
+  // redessine que quand l'écran approche d'un bord du canevas (on le recentre alors, dessin et place dans la même image).
+  // Les blocs de texte et d'image ne flottent pas.
   const fixe = matchMedia('(pointer: coarse)').matches;
-  if (fixe) document.documentElement.classList.add('flotte-fixe');
+  if (fixe) document.documentElement.classList.add('flotte-page');
   const nuits = [...document.querySelectorAll('[data-nuit]')];
-  // 15/12 (2), Teddy sur iPhone : « ça saccade entre les sections et l'arrière-plan quand ça scrolle vite ». La limite
-  // nuit / clair était encore placée par le JavaScript à chaque image, donc en retard sur le doigt. Sur écran tactile, le
-  // fond animé ne dessine plus que la nuit, et ce sont les sections claires elles-mêmes qui portent le clair, avec un
-  // dégradé vers la nuit (classes « clair », style.css) : Safari les défile sans attendre le JavaScript.
-  if (fixe) { const m = document.querySelector('main'), fils = m ? [...m.children].filter(x => !x.matches('script, .ancre')) : [];
-    const nuit = x => !!x && x.matches('[data-nuit]');
-    fils.forEach((x, i) => { if (nuit(x)) return; x.classList.add('clair');
-      if (nuit(fils[i - 1])) x.classList.add('clair-h'); if (nuit(fils[i + 1])) x.classList.add('clair-b'); }); }
   const c = document.createElement('canvas'); c.id = 'flotte-fond'; c.setAttribute('aria-hidden', 'true');
   const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: false });
   if (!gl) { document.documentElement.classList.add('flotte-sans'); return; }
@@ -35,7 +31,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 r;uniform float t,s,F,o;uniform vec4 b0,b1;
+uniform vec2 r;uniform float t,s,F,o,dv;uniform vec4 b0,b1;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -76,7 +72,7 @@ void main(){
  col=mix(col,vec3(.17,.39,.94),bord*bord*(.30+.24*onde));
  col+=vec3(.02,.07,.14)*fil*bord;
  // poussière : petits points nets, plus proches, qui défilent plus vite que la soie
- vec2 dp=P/r.y*12.+vec2(0.,s*24.),di=floor(dp),df=fract(dp)-.5;
+ vec2 dp=P/r.y*12.+vec2(0.,s*dv),di=floor(dp),df=fract(dp)-.5;
  float hz=h(di+11.3);
  if(hz<.3){vec2 o=(vec2(h(di+1.7),h(di+5.9))-.5)*.6;float d=length(df-o),w=fwidth(dp.x);
   float pt=1.-smoothstep(.03,.03+w*1.5,d);col=mix(col,mix(vec3(.35,.45,.7),vec3(.8,.88,1.),N),pt*(hz<.1?.7:.4));}
@@ -92,13 +88,15 @@ void main(){
   gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = k => gl.getUniformLocation(pr, k), uR = U('r'), uT = U('t'), uS = U('s'), uF = U('F'), uB0 = U('b0'), uB1 = U('b1'), uO = U('o');
+  const U = k => gl.getUniformLocation(pr, k), uR = U('r'), uT = U('t'), uS = U('s'), uF = U('F'), uB0 = U('b0'), uB1 = U('b1'), uO = U('o'), uDV = U('dv');
 
   // définition : pleine sur ordinateur (jusqu'à 1600 px de large), réduite sur téléphone
   // Le canevas fait 1,6 écran : 0,3 écran de marge en haut et en bas.
   let W = innerWidth, H = innerHeight, k = 1, tel = false, debord = 0, haut0 = 0, dpr = 1, pose = NaN;
-  const taille = () => { W = c.clientWidth; H = fixe ? innerHeight : c.clientHeight / 1.6; debord = fixe ? 0 : H * .3; tel = W < 821; dpr = devicePixelRatio || 1;
-    k = Math.min(1, (tel ? 900 : 1600) / Math.max(W, H));
+  // Tactile : H = hauteur d'écran barre rétractée (lvh, stable quand la barre de Safari bouge, sinon la soie changerait
+  // d'échelle) ; canevas de 2,6 H, centré sur l'écran au moment du dessin ; définition 0,7 (3 fois plus de surface).
+  const taille = () => { W = c.clientWidth; H = c.clientHeight / (fixe ? 2.6 : 1.6); debord = fixe ? H * .8 : H * .3; tel = W < 821; dpr = devicePixelRatio || 1;
+    k = fixe ? .7 : Math.min(1, (tel ? 900 : 1600) / Math.max(W, H));
     const w = Math.round(W * k), h = Math.round(c.clientHeight * k);
     // Chaque écriture efface le tampon WebGL, même si sa taille est inchangée.
     if (c.width !== w) c.width = w;
@@ -120,17 +118,19 @@ void main(){
   const bandes = new Float32Array(8);
   const image = now => {
     id = 0; mouvement = false; const dt = Math.max(0, Math.min(64, now - avant)); avant = now;
-    if (redimensionner) { redimensionner = false; taille(); mesurer(); }
+    if (redimensionner) { redimensionner = false; taille(); mesurer(); redessiner = true; }
     const Y = scrollY;
     // Poser le canevas sous l'écran, au pixel physique près, dans la même image que le dessin.
-    const decale = fixe ? 0 : Math.round((Y - debord - haut0) * dpr) / dpr, dedans = fixe ? 0 : Y - haut0 - decale;
-    if (!fixe && decale !== pose) { pose = decale; c.style.transform = 'translate3d(0,' + decale + 'px,0)'; }
+    // Tactile : on ne recentre que si l'écran s'est éloigné de plus de 0,3 écran du centre (il reste 0,5 écran de marge).
+    const voulu = Math.round((Y - debord - haut0) * dpr) / dpr;
+    const decale = !fixe || pose !== pose || Math.abs(voulu - pose) > H * .3 || redessiner ? voulu : pose, dedans = Y - haut0 - decale;
+    redessiner = false;
+    if (decale !== pose) { pose = decale; c.style.transform = 'translate3d(0,' + decale + 'px,0)'; }
     sy += (Y - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
     let bouge = !fixe && Math.abs(Y - sy) > .3;
     // sections sombres à l'écran -> bandes (haut, bas) en pixels du canevas, depuis le haut
-    bandes.fill(-1e5); let j = 0; const marge = H * .4;
-    if (fixe) { bandes[0] = -1e5; bandes[1] = 1e5; j = 8; }
-    for (const z of nuits) { if (fixe) break; if (j > 6) break; const q = z.getBoundingClientRect();
+    bandes.fill(-1e5); let j = 0; const marge = fixe ? H * 2 : H * .4;
+    for (const z of nuits) { if (j > 6) break; const q = z.getBoundingClientRect();
       if (q.bottom < -marge || q.top > H + marge) continue;
       // Fusionner le film et le rendu photo pour éviter un flash à leur jonction.
       const haut = z === nuits[0] ? -2 * H : q.top;
@@ -151,8 +151,9 @@ void main(){
     }
     gl.uniform2f(uR, c.width, H * k);
     gl.uniform1f(uO, H * k + dedans * k - c.height);
-    if (now - dernierTemps > 30 || bouge) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
-    gl.uniform1f(uS, fixe ? 0 : -(sy / H) * K);
+    if (!enGeste && (now - dernierTemps > 30 || bouge)) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
+    // Tactile : soie et poussière à la vitesse de la page (s = -Y/H), donc collées à elle entre deux dessins.
+    gl.uniform1f(uS, fixe ? -Y / H : -(sy / H) * K); gl.uniform1f(uDV, fixe ? 12 : 24);
     gl.uniform1f(uF, (tel ? .17 : .26) * H * k);
     gl.uniform4f(uB0, bandes[0], bandes[1], bandes[2], bandes[3]); gl.uniform4f(uB1, bandes[4], bandes[5], bandes[6], bandes[7]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -161,13 +162,18 @@ void main(){
     if (bouge) id = requestAnimationFrame(image);
     else if (!calme) id = requestAnimationFrame(attendre);
   };
-  // Tactile : le fond ne dépend plus du défilement ; il se fige pendant le geste (le processeur graphique reste au
-  // défilement) et reprend 0,2 s après.
-  let geste = 0, enGeste = false;
+  // Tactile, pendant le geste : la soie s'arrête de vivre (rien à redessiner, tout défile avec la page) ; une image par
+  // trame vérifie seulement s'il faut recentrer le canevas. Elle reprend 0,2 s après le geste.
+  let geste = 0, enGeste = false, verif = 0, redessiner = false;
   const attendre = n2 => { id = 0; if (enGeste) return; if (mouvement || n2 - dernierTemps > 32) image(n2); else id = requestAnimationFrame(attendre); };
   const lancer = () => { mouvement = true; if (!id && !enGeste) id = requestAnimationFrame(image); };
-  if (fixe) addEventListener('scroll', () => { enGeste = true; if (id) { cancelAnimationFrame(id); id = 0; }
-    clearTimeout(geste); geste = setTimeout(() => { enGeste = false; lancer(); }, 200); }, { passive: true });
+  const verifier = n2 => { verif = 0; if (Math.abs(Math.round((scrollY - debord - haut0) * dpr) / dpr - pose) > H * .3) image(n2);
+    if (enGeste) verif = requestAnimationFrame(verifier); };
+  // (le temps de la soie est mis en pause aussi : elle reprend où elle s'était arrêtée, sans saut)
+  let pause = 0;
+  if (fixe) addEventListener('scroll', () => { if (!enGeste) { enGeste = true; pause = performance.now(); if (id) { cancelAnimationFrame(id); id = 0; } }
+    if (!verif) verif = requestAnimationFrame(verifier);
+    clearTimeout(geste); geste = setTimeout(() => { enGeste = false; t0 += performance.now() - pause; lancer(); }, 200); }, { passive: true });
   else addEventListener('scroll', lancer, { passive: true });
   // Redimensionner et redessiner dans la même image, y compris en rotation.
   let redimensionner = false;
