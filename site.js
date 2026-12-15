@@ -87,28 +87,51 @@ const overlay = new MutationObserver(() => {
 });
 for (const el of [document.documentElement, document.body]) overlay.observe(el, { attributes: true, attributeFilter: ['class'] });
 
-// onglets du pilotage 3D (garage, camping, villa) et de la maquette (villa, entrepôt) : fondu enchaîné, sans rejouer
-// l'apparition de la section ; le nouveau média ne réapparaît qu'une fois prêt (jamais de blanc ni de saut)
-$$('section .tabs').forEach(t => t.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.getAttribute('aria-selected') === 'true') return;
-  $$('button', t).forEach(x => x.setAttribute('aria-selected', x === b));
-  const sec = t.closest('section'), v = $('video', sec), img = $('img[data-forma]', sec);
-  clearTimeout(sec._t); sec.classList.add('bascule');
-  sec._t = setTimeout(() => {
-    const montre = () => { clearTimeout(sec._s); requestAnimationFrame(() => sec.classList.remove('bascule')); };
-    sec._s = setTimeout(montre, 1500);
-    if (b.dataset.image && img) {
-      img.onload = montre; img.src = b.dataset.image; img.alt = b.textContent + ' en 3D';
-      img.style.backgroundColor = b.textContent === 'Villa' ? '#f4f3ea' : '#eef3f6';
-      $('.media a.cover', sec).ariaLabel = 'Explorer en 3D · ' + b.textContent;
-    } else if (v) {
-      v.dataset.d = b.dataset.d; v.dataset.m = b.dataset.m; v.pause(); v.removeAttribute('src'); delete v.dataset.cur;
-      v.poster = src(v).replace('.mp4', '.webp'); v.load();
-      montre(); jouer(v);
+// Une seule sélection par clic. Le média, son lien et le texte changent ensemble.
+for (const liste of $$('.cat .tabs')) {
+  const section = liste.closest('section'), boutons = $$('button', liste);
+  const titre = $('h2', section), legende = $('p.l', section), video = $('video', section);
+  const couverture = $('.media a.cover', section), demo = $('.demo', section);
+  let animations = [];
+  // Réserver la hauteur du texte le plus long à cette largeur, même sur téléphone.
+  const dimensionner = () => {
+    for (const [el, cle] of [[titre, 'h'], [legende, 'p']]) {
+      const probe = el.cloneNode(false);
+      probe.removeAttribute('id'); probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:absolute;visibility:hidden;min-height:0;pointer-events:none;width:' + el.offsetWidth + 'px';
+      el.after(probe);
+      let h = 0;
+      for (const b of boutons) { probe.textContent = b.dataset[cle]; h = Math.max(h, probe.offsetHeight); }
+      probe.remove(); el.style.minHeight = h + 'px';
     }
-    const h2 = $('h2', sec); h2.innerHTML = b.dataset.h.split(' ').map(m => `<span class="w"><span>${m}</span></span>`).join(' ');
-    $('p.l', sec).textContent = b.dataset.p; const d = $('.demo', sec); if (d) d.href = b.dataset.u; $('.media a.cover', sec).href = b.dataset.u;
-  }, 280);
-}));
+  };
+  document.fonts.ready.then(dimensionner);
+  let largeur;
+  new ResizeObserver(([e]) => {
+    if (largeur !== e.contentRect.width) { largeur = e.contentRect.width; dimensionner(); }
+  }).observe(titre);
+  liste.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.getAttribute('aria-selected') === 'true') return;
+    animations.forEach(a => a.cancel()); animations = [];
+    boutons.forEach(x => x.setAttribute('aria-selected', x === b));
+    titre.textContent = b.dataset.h;
+    legende.textContent = b.dataset.p;
+    if (demo) demo.href = b.dataset.u;
+    couverture.href = b.dataset.u;
+    couverture.setAttribute('aria-label', 'Explorer en 3D · ' + b.textContent);
+    video.pause(); video.removeAttribute('src'); delete video.dataset.cur;
+    video.dataset.d = b.dataset.d; video.dataset.m = b.dataset.m;
+    video.poster = src(video).replace('.mp4', '.webp');
+    video.load();
+    clearTimeout(section._lecture);
+    section._lecture = setTimeout(() => jouer(video), 130);
+    if (!calme.matches) for (const el of [titre, legende, video]) {
+      animations.push(el.animate([{ opacity: .48, translate: '0 6px' }, { opacity: 1, translate: '0 0' }],
+        {duration: 240, easing: 'cubic-bezier(.2,.7,.25,1)'}));
+    }
+  });
+}
 
 // points de progression (ordinateur)
 const dots = $$('.dots a');
@@ -146,7 +169,7 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
 // images des onglets de section décodées pendant que le navigateur ne fait rien : au premier clic, l'image est prête
 // (sinon le décodage d'une grande image tombe pile au moment du fondu et le fait saccader)
 {
-  const decoder = () => $$('.tabs button[data-image]').forEach(b => { const i = new Image(); i.decoding = 'async'; i.src = b.dataset.image; if (i.decode) i.decode().catch(() => {}); });
+  const decoder = () => $$('.cat .tabs button[data-d]').forEach(b => { const i = new Image(); i.decoding = 'async'; i.src = src(b).replace('.mp4', '.webp'); if (i.decode) i.decode().catch(() => {}); });
   // Safari n'a pas requestIdleCallback : après les animations d'arrivée (avant, le décodage partait tout de suite)
   addEventListener('load', () => window.requestIdleCallback ? requestIdleCallback(decoder, { timeout: 3000 }) : setTimeout(decoder, 1500));
 }
@@ -158,10 +181,19 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
   const pins = [...document.querySelectorAll('.pin')]; if (!pins.length) return;
   const actif = matchMedia('(min-width: 901px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)');
   const onglets = p => [...p.querySelectorAll('.tabs button')];
+  // Le clic garde la main pendant le recentrage. Un geste manuel reprend la main.
+  let selection = null, fin;
+  const liberer = () => { clearTimeout(fin); selection = null; };
+  for (const type of ['wheel','touchstart','pointerdown']) addEventListener(type, liberer, {passive:true});
+  addEventListener('keydown', e => {
+    if (['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(e.key)) liberer();
+  });
+  const armer = () => { clearTimeout(fin); fin = setTimeout(liberer, 180); };
   let att = false;
   const maj = () => { att = false; if (!actif.matches) return;
     pins.forEach(p => { const r = p.getBoundingClientRect(), h = p.offsetHeight - innerHeight; if (r.bottom < 0 || r.top > innerHeight || h <= 0) return;
       const bs = onglets(p), pr = Math.min(1, Math.max(0, -r.top / h)); p.style.setProperty('--p', pr.toFixed(4));
+      if (selection === p) { armer(); return; }
       const b = bs[Math.min(bs.length - 1, Math.floor(pr * bs.length))];
       if (b && b.getAttribute('aria-selected') !== 'true') { p._auto = true; b.click(); p._auto = false; } }); };
   addEventListener('scroll', () => { if (!att) { att = true; requestAnimationFrame(maj); } }, { passive: true });
@@ -169,7 +201,10 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
   pins.forEach(p => p.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button');
     if (!b || p._auto || !actif.matches) return;
     const bs = onglets(p), h = p.offsetHeight - innerHeight, haut = p.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: haut + (bs.indexOf(b) + .5) / bs.length * h, behavior: 'smooth' }); }));
+    if (h <= 0) return;
+    selection = p; armer();
+    const cible = haut + (bs.indexOf(b) + .5) / bs.length * h;
+    scrollTo({top:cible, behavior: scrollY >= haut && scrollY <= haut+h ? 'instant' : 'smooth'}); }));
 })();
 
 // arrivée des tarifs sur l'accueil (13/12, Teddy : « un défilement animé hyper moderne jusqu'aux tarifs ») : le titre
@@ -191,49 +226,6 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
       c.style.setProperty('--e', e.toFixed(3)); c.classList.toggle('pose', e > .995); }); };
   addEventListener('scroll', () => { if (!att) { att = true; requestAnimationFrame(maj); } }, { passive: true });
   addEventListener('resize', maj); maj();
-})();
-
-// sections à onglets (13/12, Teddy : « quand au défilement les maquettes changent, une animation de toute la section ») :
-// une pastille glisse d'un onglet à l'autre en s'étirant ; la démo part en s'inclinant vers le haut et la suivante
-// arrive par le bas (l'inverse en remontant) ; le titre remonte mot à mot, le texte et les boutons suivent.
-// Écrit pour Gravitik, HorizonX en inspiration seulement.
-(() => {
-  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.cat .tabs').forEach(t => {
-    const sec = t.closest('.cat'), bs = [...t.querySelectorAll('button')];
-    const i = document.createElement('i'); i.className = 'tab-i'; i.setAttribute('aria-hidden', 'true'); t.prepend(i); t.classList.add('glisse');
-    let cur = Math.max(0, bs.findIndex(b => b.getAttribute('aria-selected') === 'true'));
-    const poser = () => { const b = bs[cur]; i.style.transform = `translateX(${b.offsetLeft}px)`; i.style.width = b.offsetWidth + 'px'; };
-    poser(); if (document.fonts) document.fonts.ready.then(poser); addEventListener('resize', poser);
-    t.addEventListener('click', e => {
-      const b = e.target.closest('button'), k = bs.indexOf(b); if (k < 0 || k === cur) return;
-      const a = bs[cur], dir = k > cur ? 1 : -1; cur = k; sec.style.setProperty('--dir', dir); poser();
-      if (calme) return;
-      const l0 = a.offsetLeft, w0 = a.offsetWidth, l1 = b.offsetLeft, w1 = b.offsetWidth, g0 = Math.min(l0, l1), large = Math.max(l0 + w0, l1 + w1) - g0;
-      i.animate([
-        { transform: `translateX(${l0}px)`, width: w0 + 'px', easing: 'cubic-bezier(.5,0,.75,0)' },
-        { transform: `translateX(${g0}px)`, width: large + 'px', offset: .42, easing: 'cubic-bezier(.25,1,.5,1)' },
-        { transform: `translateX(${l1 + dir * 4}px)`, width: (w1 - 2) + 'px', offset: .8, easing: 'ease-in-out' },
-        { transform: `translateX(${l1}px)`, width: w1 + 'px' }], { duration: 640 });
-    });
-    if (calme) return;
-    // fin de la bascule (site.js retire .bascule quand le nouveau média est prêt) : entrée depuis l'autre côté
-    let avant = sec.classList.contains('bascule');
-    new MutationObserver(() => {
-      const maintenant = sec.classList.contains('bascule'); if (avant && !maintenant) entrer(); avant = maintenant;
-    }).observe(sec, { attributes: true, attributeFilter: ['class'] });
-    const entrer = () => {
-      const dir = +sec.style.getPropertyValue('--dir') || 1, m = sec.querySelector('.md .media'), doux = 'cubic-bezier(.16,1,.3,1)';
-      if (m) m.animate([{ opacity: 0, transform: `perspective(1600px) translate3d(0,${dir * 70}px,0) rotateX(${-dir * 12}deg) scale(.92)`,
-        clipPath: dir > 0 ? 'inset(22% 0 0 0 round 28px)' : 'inset(0 0 22% 0 round 28px)' }, { opacity: 1, clipPath: 'inset(0 0 0 0 round 28px)' }],
-        { duration: 900, easing: doux });
-      sec.querySelectorAll('h2 .w > span').forEach((w, n) => w.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }],
-        { duration: 760, delay: n * 45, easing: doux, fill: 'backwards' }));
-      [sec.querySelector('p.l'), sec.querySelector('.row')].forEach((x, n) => x && x.animate(
-        [{ opacity: 0, transform: `translateY(${dir * 18}px)`, filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
-        { duration: 700, delay: 160 + n * 90, easing: doux, fill: 'backwards' }));
-    };
-  });
 })();
 
 // arrivée des sections au défilement (13/12, Teddy : « pareil pour le reste ») : chaque démo monte en se redressant,
@@ -353,7 +345,6 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
         ecrire(a, 'opacity', ea.toFixed(3)); ecrire(a, 'transform', `translate3d(0,${((1 - ea) * 16).toFixed(1)}px,0)`); });
       ecrire(b.el, 'opacity', (b.l.length ? Math.min(1, vis * 1.6) : vis).toFixed(3));
       ecrire(b.el, 'transform', `translate3d(0,${(-x * 10).toFixed(1)}px,0)`);
-      ecrire(b.el, 'filter', x > .02 && vis > .002 ? `blur(${(x * 2).toFixed(2)}px)` : 'none');
       if (b.act) ecrire(b.el, 'visibility', vis < .02 ? 'hidden' : 'visible');
     }
   };

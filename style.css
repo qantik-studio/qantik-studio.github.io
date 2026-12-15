@@ -1407,3 +1407,27 @@ main .btn.o:focus-visible,.nav .btn.o:focus-visible{outline:3px solid #3f7bff;ou
 main .cat:not(.dark) p.l,main .blk:not(.on-dark) p.l,.flotte .sv p.l{color:#172541}
 main .on-dark p.l,main .dark p.l,main .hero.on-dark .in>p,main .fin-etapes span,.flotte .sv-c:first-child:not(:hover) small,.dbar .dt{color:#fff}
 .relance.reduit.rl-occupe .rl-p{opacity:0;visibility:hidden;pointer-events:none;transition:none}
+/* Premier passage : limiter les masques et les flous sur les calques mobiles. */
+.flotte .offre .ap span{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff;color:#101827}
+.cat .tabs{width:fit-content;max-width:100%}
+.flotte .sv-l,.flotte .offre.visite .seg{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:rgba(12,21,43,.88)}
+.flotte .cat .md::after,.flotte .tarifs-a::before,.flotte .offre::before{content:none}
+.flotte .offre.avant{background:#fff;border-color:#3f7bff;animation:none}
+.flotte .offre .px b,.flotte .offre.avant h2 span{background:none;color:#172541}
+.flotte .offre.avant .px b,.flotte .offre.avant h2 span{color:#2958cc}
+.flotte .offre.visite .px b{color:#fff}
+.flotte .qui-p{container-type:inline-size}
+.flotte .qui-p::after{left:33.33%;right:33.33%;background:#9da3ae;box-shadow:-33.33cqw 0 #0b0b0e,33.33cqw 0 #3f7bff}
+.flotte .ft-w span{background:none;color:#fff;animation:none}
+@media (prefers-reduced-motion:no-preference){
+ .flotte .ft.joue .ft-w span{animation:eclat 8s ease-in-out calc(var(--i) * .11s) infinite}
+ @keyframes eclat{0%,30%,100%{color:#fff}12%{color:#eeff1f}20%{color:#adc9ff}}
+}
+.cat .tabs.glisse button,.offre.visite .seg.glisse button{transition:color .15s ease;transform:none}
+@media (prefers-reduced-motion:no-preference){
+ .tab-i,.seg-i{transition:transform .23s cubic-bezier(.2,.75,.3,1),width .23s cubic-bezier(.2,.75,.3,1)}
+}
+/* La barre reste lisible sans recalculer le flou au-dessus du film. */
+.flotte .fb,.flotte .haut,.flotte .rl-p,.flotte .dock{backdrop-filter:none;-webkit-backdrop-filter:none}
+.flotte .fb{background:rgba(255,255,255,.94)}
+.flotte .fb.sombre{background:rgba(10,17,34,.93)}

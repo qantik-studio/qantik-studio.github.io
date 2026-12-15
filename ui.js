@@ -336,31 +336,30 @@ for (const d of document.querySelectorAll('details.faq-q')) {
   });
 }
 
-// Standard / Ultra (13/12, Teddy : « une animation va-et-vient ») : la pastille blanche s'étire vers le choix touché, s'y
-// pose avec un léger rebond ; l'image entre depuis ce côté et le texte suit
-for (const g of document.querySelectorAll('.offre.visite .seg')) {
-  const i = document.createElement('i'); i.className = 'seg-i'; i.setAttribute('aria-hidden', 'true'); g.prepend(i); g.classList.add('glisse');
-  const bs = [...g.querySelectorAll('button')], o = g.closest('.offre');
-  let cur = Math.max(0, bs.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
-  const poser = () => { const b = bs[cur]; i.style.transform = `translateX(${b.offsetLeft}px)`; i.style.width = b.offsetWidth + 'px'; };
-  poser(); if (document.fonts) document.fonts.ready.then(poser); addEventListener('resize', poser);
-  bs.forEach((b, k) => b.addEventListener('click', () => {
-    if (k === cur) return;
-    const a = bs[cur], dir = k > cur ? 1 : -1; cur = k; poser();
-    if (calmeUi.matches) return;
-    const l0 = a.offsetLeft, w0 = a.offsetWidth, l1 = b.offsetLeft, w1 = b.offsetWidth, g0 = Math.min(l0, l1), large = Math.max(l0 + w0, l1 + w1) - g0;
-    i.animate([
-      { transform: `translateX(${l0}px)`, width: w0 + 'px', easing: 'cubic-bezier(.5,0,.75,0)' },
-      { transform: `translateX(${g0}px)`, width: large + 'px', offset: .42, easing: 'cubic-bezier(.25,1,.5,1)' },
-      { transform: `translateX(${l1 + dir * 4}px)`, width: (w1 - 2) + 'px', offset: .8, easing: 'ease-in-out' },
-      { transform: `translateX(${l1}px)`, width: w1 + 'px' }], { duration: 640 });
-    const media = o.querySelector('.medias > [data-t]:not([hidden])');
-    if (media) media.animate([{ clipPath: dir > 0 ? 'inset(0 0 0 42% round 18px)' : 'inset(0 42% 0 0 round 18px)', transform: 'scale(1.05)', opacity: .2 },
-      { clipPath: 'inset(0 0 0 0 round 18px)', transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
-    o.querySelectorAll(':scope > [data-t]:not([hidden])').forEach((x, n) => x.animate(
-      [{ opacity: 0, transform: `translateX(${dir * 22}px)` }, { opacity: 1, transform: 'none' }],
-      { duration: 560, delay: 60 + n * 45, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
-  }));
+// Sélecteurs de projets et Standard / Ultra : suivre la sélection réelle.
+// Une transition CSS interrompue repart de la position affichée.
+for (const g of document.querySelectorAll('.cat .tabs, .offre.visite .seg')) {
+  const tabs = g.classList.contains('tabs'), bs = [...g.querySelectorAll('button')];
+  const attr = tabs ? 'aria-selected' : 'aria-pressed';
+  const i = document.createElement('i');
+  i.className = tabs ? 'tab-i' : 'seg-i'; i.setAttribute('aria-hidden', 'true');
+  g.prepend(i); g.classList.add('glisse');
+  const poser = () => {
+    const b = bs.find(x => x.getAttribute(attr) === 'true');
+    if (!b) return;
+    i.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+    i.style.width = b.offsetWidth + 'px';
+    if (tabs) bs.forEach(x => x.tabIndex = x === b ? 0 : -1);
+  };
+  poser();
+  new MutationObserver(poser).observe(g, {subtree:true, attributes:true, attributeFilter:[attr]});
+  const ro = new ResizeObserver(poser); bs.forEach(b => ro.observe(b));
+  if (tabs) g.addEventListener('keydown', e => {
+    const k = bs.indexOf(e.target), n = bs.length;
+    const dest = {ArrowLeft:(k+n-1)%n, ArrowRight:(k+1)%n, Home:0, End:n-1}[e.key];
+    if (k < 0 || dest === undefined) return;
+    e.preventDefault(); bs[dest].focus({preventScroll:true}); bs[dest].click();
+  });
 }
 
 // demande de fin de page (13/12) : le site n'envoie rien lui-même ; la messagerie du visiteur s'ouvre avec la demande
