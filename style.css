@@ -1386,7 +1386,13 @@ html.pile main>.pile-cache{visibility:hidden}
 .flotte .fd-k{box-shadow:0 40px 110px -45px rgba(20,30,60,.5)}
 /* 15/12 (2) : un seul fond pour tout l'accueil (flotte.js) : soie bleue claire ou nuit selon les sections data-nuit,
    en dégradé ; plus aucun fond uni sur les sections. Sans WebGL (flotte-sans) : couleurs unies d'avant. */
-#flotte-fond{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity .9s var(--ease);pointer-events:none}
+/* 15/12 (3), saccades Safari : le canevas n'est plus fixe. Il est posé dans la page (cadre absolu de <main>) et recalé
+   sous l'écran à chaque image WebGL ; entre deux images, ou quand Safari suspend le rendu pendant le geste, il défile
+   avec la page, et la limite des dégradés reste collée aux sections. Il dépasse l'écran de 30 % en haut et en bas
+   pour couvrir l'avance du défilement natif ; le cadre remonte au-dessus de la page pour le rebond en haut d'iOS. */
+.flotte main{position:relative}
+#flotte-cadre{position:absolute;top:-40vh;bottom:0;left:0;right:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+#flotte-fond{position:absolute;top:0;left:0;width:100%;height:160vh;opacity:0;transition:opacity .9s var(--ease);will-change:transform}
 #flotte-fond.pret{opacity:1}
 .flotte main .nuit,.flotte main [data-nuit],.flotte main [data-nuit] .fd-c{background:transparent!important}
 .flotte main>.end.cta{min-height:0}
@@ -1435,7 +1441,7 @@ main .on-dark p.l,main .dark p.l,main .hero.on-dark .in>p,main .fin-etapes span,
 
 /* La barre du navigateur peut se rétracter sans étirer le fond. */
 @media (pointer:coarse){
-  #flotte-fond{bottom:auto;height:100vh;height:100lvh}
+  #flotte-fond{height:160lvh}
   .dock a:active{transform:none}
   .dock a{-webkit-tap-highlight-color:transparent}
   .hero h1 .w>span,.page h1 .w>span,.hero .rv,.page .rv{transition-property:none}
@@ -1444,17 +1450,3 @@ main .on-dark p.l,main .dark p.l,main .hero.on-dark .in>p,main .fin-etapes span,
   @keyframes apparition-mobile{from{opacity:0;transform:translateY(8px)}}
 }
 
-/* Le raccord suit la page même quand Safari suspend le rendu WebGL pendant le geste. */
-@media (pointer:coarse) and (max-width:820px){
-  .flotte main>.nuit:first-child::after,.flotte main>.nuit+.sv::before{
-    content:"";position:absolute;inset-inline:0;height:26vh;height:26lvh;
-    pointer-events:none;z-index:-1;
-  }
-  .flotte main>.nuit:first-child::after{
-    bottom:0;background:linear-gradient(to bottom,rgba(10,18,44,0),rgba(12,24,55,.54) 28%,#142b61 56%,#254996 80%,#416aca);
-  }
-  .flotte main>.nuit+.sv{isolation:isolate}
-  .flotte main>.nuit+.sv::before{
-    top:0;background:linear-gradient(to bottom,#416aca,#7595dc 20%,#c2d2f3 44%,rgba(230,237,251,.8) 68%,rgba(239,244,253,0));
-  }
-}

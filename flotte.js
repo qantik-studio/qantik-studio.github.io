@@ -22,7 +22,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 r;uniform float t,s,F;uniform vec4 b0,b1;
+uniform vec2 r;uniform float t,s,F,o;uniform vec4 b0,b1;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -30,8 +30,10 @@ float fbm(vec2 p){float v=0.,a=.5;for(int k=0;k<4;k++){v+=a*n(p);p=p*2.02+vec2(3
 float bd(vec2 a,float y){return smoothstep(a.x-F,a.x+F,y)*(1.-smoothstep(a.y-F,a.y+F,y));}
 float trait(float x,float l){float d=abs(fract(x)-.5),w=fwidth(x);return 1.-smoothstep(l*w,(l+1.2)*w,d);}
 void main(){
- float y=r.y-gl_FragCoord.y;
- vec2 uv=(gl_FragCoord.xy-.5*r)/r.y;uv.y+=s;
+ // P : pixel rapporté à l'écran (le canevas le déborde en haut et en bas)
+ vec2 P=gl_FragCoord.xy+vec2(0.,o);
+ float y=r.y-P.y;
+ vec2 uv=(P-.5*r)/r.y;uv.y+=s;
  float T=t*.045;
  vec2 q=vec2(fbm(uv*1.25+vec2(0.,T)),fbm(uv*1.25+vec2(4.7,-T*.8)));
  float f=fbm(uv*.9+2.5*q+vec2(T*.6,1.3));
@@ -46,7 +48,7 @@ void main(){
  // nuit : la soie bleue de l'en-tête
  vec3 dk=vec3(.012,.012,.03)+vec3(.05,.10,.22)*soie*1.6+bleu*pow(soie,1.9)*(.42+.58*onde);
  dk+=mix(bleu,ciel,onde)*fil*1.1+ciel*fin*.10;
- vec2 v=gl_FragCoord.xy/r;dk*=mix(.55,1.,smoothstep(0.,.75,v.x*.75+v.y*.55));
+ vec2 v=P/r;dk*=mix(.55,1.,smoothstep(0.,.75,v.x*.75+v.y*.55));
  // clair : bleu très pâle, la même soie en reflets, filaments bleus
  vec3 lt=vec3(.955,.965,.985);
  lt=mix(lt,vec3(.83,.88,.97),soie*.6);
@@ -61,7 +63,7 @@ void main(){
  col=mix(col,vec3(.17,.39,.94),bord*bord*(.30+.24*onde));
  col+=vec3(.02,.07,.14)*fil*bord;
  // poussière : petits points nets, plus proches, qui défilent plus vite que la soie
- vec2 dp=gl_FragCoord.xy/r.y*12.+vec2(0.,s*24.),di=floor(dp),df=fract(dp)-.5;
+ vec2 dp=P/r.y*12.+vec2(0.,s*24.),di=floor(dp),df=fract(dp)-.5;
  float hz=h(di+11.3);
  if(hz<.3){vec2 o=(vec2(h(di+1.7),h(di+5.9))-.5)*.6;float d=length(df-o),w=fwidth(dp.x);
   float pt=1.-smoothstep(.03,.03+w*1.5,d);col=mix(col,mix(vec3(.35,.45,.7),vec3(.8,.88,1.),N),pt*(hz<.1?.7:.4));}
@@ -70,17 +72,21 @@ void main(){
   const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { document.documentElement.classList.add('flotte-sans'); return; }
-  document.body.prepend(c);
+  // Le canevas défile avec la page (voir style.css, #flotte-cadre) : entre deux images WebGL, la limite des dégradés
+  // reste collée aux sections même si Safari suspend le rendu pendant le geste ou lit le défilement en retard.
+  const cadre = document.createElement('div'); cadre.id = 'flotte-cadre'; cadre.setAttribute('aria-hidden', 'true');
+  cadre.append(c); (document.querySelector('main') || document.body).append(cadre);
   gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = k => gl.getUniformLocation(pr, k), uR = U('r'), uT = U('t'), uS = U('s'), uF = U('F'), uB0 = U('b0'), uB1 = U('b1');
+  const U = k => gl.getUniformLocation(pr, k), uR = U('r'), uT = U('t'), uS = U('s'), uF = U('F'), uB0 = U('b0'), uB1 = U('b1'), uO = U('o');
 
   // définition : pleine sur ordinateur (jusqu'à 1600 px de large), réduite sur téléphone
-  let W = innerWidth, H = innerHeight, k = 1, tel = false;
-  const taille = () => { W = c.clientWidth; H = c.clientHeight; tel = W < 821;
+  // Le canevas fait 1,6 écran : 0,3 écran de marge en haut et en bas.
+  let W = innerWidth, H = innerHeight, k = 1, tel = false, debord = 0, haut0 = 0, dpr = 1, pose = NaN;
+  const taille = () => { W = c.clientWidth; H = c.clientHeight / 1.6; debord = H * .3; tel = W < 821; dpr = devicePixelRatio || 1;
     k = Math.min(1, (tel ? 900 : 1600) / Math.max(W, H));
-    const w = Math.round(W * k), h = Math.round(H * k);
+    const w = Math.round(W * k), h = Math.round(c.clientHeight * k);
     // Chaque écriture efface le tampon WebGL, même si sa taille est inchangée.
     if (c.width !== w) c.width = w;
     if (c.height !== h) c.height = h;
@@ -93,7 +99,7 @@ void main(){
     ['main > .nuit > .hero > .in', .12]];
   const els = [];
   if (!calme) regles.forEach(([sel, v]) => document.querySelectorAll(sel).forEach(el => { el.classList.add('flt'); els.push({ el, v, y: 0, h: 0, d: 0, cible: 0 }); }));
-  const mesurer = () => { els.forEach(o => { const q = o.el.getBoundingClientRect(); o.y = q.top + scrollY - o.d; o.h = q.height; }); };
+  const mesurer = () => { haut0 = cadre.getBoundingClientRect().top + scrollY; els.forEach(o => { const q = o.el.getBoundingClientRect(); o.y = q.top + scrollY - o.d; o.h = q.height; }); };
 
   // inertie : fond et blocs rejoignent leur place en ~0,2 s (fond ~0,35 s), sans dépendre de la cadence de l'écran
   let mouvement = false, sy = scrollY, id = 0, avant = performance.now(), t0 = avant, dernierTemps = 0;
@@ -103,6 +109,9 @@ void main(){
     id = 0; mouvement = false; const dt = Math.max(0, Math.min(64, now - avant)); avant = now;
     if (redimensionner) { redimensionner = false; taille(); mesurer(); }
     const Y = scrollY;
+    // Poser le canevas sous l'écran, au pixel physique près, dans la même image que le dessin.
+    const decale = Math.round((Y - debord - haut0) * dpr) / dpr, dedans = Y - haut0 - decale;
+    if (decale !== pose) { pose = decale; c.style.transform = 'translate3d(0,' + decale + 'px,0)'; }
     sy += (Y - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
     let bouge = Math.abs(Y - sy) > .3;
     // sections sombres à l'écran -> bandes (haut, bas) en pixels du canevas, depuis le haut
@@ -126,7 +135,8 @@ void main(){
       if (Math.abs(o.cible - d) > .15) bouge = true;
       if (r !== o.affiche) { o.affiche = r; o.el.style.translate = '0 ' + r + 'px'; }
     }
-    gl.uniform2f(uR, c.width, c.height);
+    gl.uniform2f(uR, c.width, H * k);
+    gl.uniform1f(uO, H * k + dedans * k - c.height);
     if (now - dernierTemps > 30 || bouge) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
     gl.uniform1f(uS, -(sy / H) * K);
     gl.uniform1f(uF, (tel ? .17 : .26) * H * k);
