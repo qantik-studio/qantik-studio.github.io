@@ -110,7 +110,17 @@ void main(){
     ['main > .nuit > .hero > .in', .12]];
   const els = [];
   if (!calme && !fixe) regles.forEach(([sel, v]) => document.querySelectorAll(sel).forEach(el => { el.classList.add('flt'); els.push({ el, v, y: 0, h: 0, d: 0, cible: 0 }); }));
-  const mesurer = () => { haut0 = cadre.getBoundingClientRect().top + scrollY; els.forEach(o => { const q = o.el.getBoundingClientRect(); o.y = q.top + scrollY - o.d; o.h = q.height; }); };
+  // Film de la maison (15/12, Teddy : « la section reste au même endroit, la maison tourne, le fond descend mais il
+  // saccade » ; choix B, « figé pendant le film ») : pendant que le film est épinglé à l'écran, le fond est figé lui aussi.
+  // Le cadre passe alors en position fixe (classe flotte-gel) : c'est le navigateur qui le tient immobile, sans attendre
+  // le JavaScript, même quand le décodage du film fait sauter des images. Le fond fait comme si la longueur du film
+  // n'existait pas (défilement « virtuel » Yv) : il reprend exactement où il s'était arrêté.
+  const filmS = document.querySelector('.fd .fd-s'), filmC = document.querySelector('.fd .fd-c');
+  let filmA = 0, filmL = 0, gel = false;
+  const virtuel = Y => Y - Math.min(Math.max(Y - filmA, 0), filmL), gelVoulu = Y => filmL > 0 && Y > filmA && Y < filmA + filmL;
+  const mesurer = () => { if (!gel) haut0 = cadre.getBoundingClientRect().top + scrollY;
+    if (filmS && filmC) { filmA = filmS.getBoundingClientRect().top + scrollY; filmL = Math.max(0, filmS.offsetHeight - filmC.clientHeight); }
+    els.forEach(o => { const q = o.el.getBoundingClientRect(); o.y = q.top + scrollY - o.d; o.h = q.height; }); };
 
   // inertie : fond et blocs rejoignent leur place en ~0,2 s (fond ~0,35 s), sans dépendre de la cadence de l'écran
   let mouvement = false, sy = scrollY, id = 0, avant = performance.now(), t0 = avant, dernierTemps = 0;
@@ -119,15 +129,17 @@ void main(){
   const image = now => {
     id = 0; mouvement = false; const dt = Math.max(0, Math.min(64, now - avant)); avant = now;
     if (redimensionner) { redimensionner = false; taille(); mesurer(); redessiner = true; }
-    const Y = scrollY;
+    const Y = scrollY, Yv = virtuel(Y), g = gelVoulu(Y);
+    if (g !== gel) { gel = g; document.documentElement.classList.toggle('flotte-gel', gel); redessiner = true; }
     // Poser le canevas sous l'écran, au pixel physique près, dans la même image que le dessin.
     // Tactile : on ne recentre que si l'écran s'est éloigné de plus de 0,3 écran du centre (il reste 0,5 écran de marge).
-    const voulu = Math.round((Y - debord - haut0) * dpr) / dpr;
-    const decale = !fixe || pose !== pose || Math.abs(voulu - pose) > H * .3 || redessiner ? voulu : pose, dedans = Y - haut0 - decale;
+    // Film : cadre fixé en haut de l'écran, canevas remonté de sa marge.
+    const voulu = gel ? -debord : Math.round((Y - debord - haut0) * dpr) / dpr;
+    const decale = !fixe || pose !== pose || Math.abs(voulu - pose) > H * .3 || redessiner ? voulu : pose, dedans = gel ? debord : Y - haut0 - decale;
     redessiner = false;
     if (decale !== pose) { pose = decale; c.style.transform = 'translate3d(0,' + decale + 'px,0)'; }
-    sy += (Y - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
-    let bouge = !fixe && Math.abs(Y - sy) > .3;
+    sy += (Yv - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
+    let bouge = !fixe && Math.abs(Yv - sy) > .3;
     // sections sombres à l'écran -> bandes (haut, bas) en pixels du canevas, depuis le haut
     bandes.fill(-1e5); let j = 0; const marge = fixe ? H * 2 : H * .4;
     for (const z of nuits) { if (j > 6) break; const q = z.getBoundingClientRect();
@@ -153,7 +165,7 @@ void main(){
     gl.uniform1f(uO, H * k + dedans * k - c.height);
     if (now - dernierTemps > 30 || bouge) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
     // Tactile : soie et poussière à la vitesse de la page (s = -Y/H), donc collées à elle entre deux dessins.
-    gl.uniform1f(uS, fixe ? -Y / H : -(sy / H) * K); gl.uniform1f(uDV, fixe ? 12 : 24);
+    gl.uniform1f(uS, fixe ? -Yv / H : -(sy / H) * K); gl.uniform1f(uDV, fixe ? 12 : 24);
     gl.uniform1f(uF, (tel ? .17 : .26) * H * k);
     gl.uniform4f(uB0, bandes[0], bandes[1], bandes[2], bandes[3]); gl.uniform4f(uB1, bandes[4], bandes[5], bandes[6], bandes[7]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -168,7 +180,8 @@ void main(){
   let verif = 0, redessiner = false;
   const attendre = n2 => { id = 0; if (mouvement || n2 - dernierTemps > 32) image(n2); else id = requestAnimationFrame(attendre); };
   const lancer = () => { mouvement = true; if (!id) id = requestAnimationFrame(image); };
-  const verifier = n2 => { verif = 0; if (Math.abs(Math.round((scrollY - debord - haut0) * dpr) / dpr - pose) <= H * .3) return;
+  const verifier = n2 => { verif = 0; const Y = scrollY, g = gelVoulu(Y);
+    if (g === gel && (gel || Math.abs(Math.round((Y - debord - haut0) * dpr) / dpr - pose) <= H * .3)) return;
     if (id) { cancelAnimationFrame(id); id = 0; } image(n2); };
   if (fixe) addEventListener('scroll', () => { if (!verif) verif = requestAnimationFrame(verifier); }, { passive: true });
   else addEventListener('scroll', lancer, { passive: true });
