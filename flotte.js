@@ -11,6 +11,11 @@
 (() => {
   if (!document.body.classList.contains('flotte')) return;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Écran tactile (15/12, Teddy sur iPhone : « ça saccade toujours le shader en arrière-plan, au scroll ») : Safari fait
+  // défiler la page sur un autre fil que le JavaScript ; tout ce qu'on replace à chaque image arrive en retard sur le doigt.
+  // Le fond y est donc fixé à l'écran (rien à replacer, 2,5 fois moins de pixels à calculer) et les blocs ne flottent pas.
+  const fixe = matchMedia('(pointer: coarse)').matches;
+  if (fixe) document.documentElement.classList.add('flotte-fixe');
   const nuits = [...document.querySelectorAll('[data-nuit]')];
   const c = document.createElement('canvas'); c.id = 'flotte-fond'; c.setAttribute('aria-hidden', 'true');
   const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: false });
@@ -84,7 +89,7 @@ void main(){
   // définition : pleine sur ordinateur (jusqu'à 1600 px de large), réduite sur téléphone
   // Le canevas fait 1,6 écran : 0,3 écran de marge en haut et en bas.
   let W = innerWidth, H = innerHeight, k = 1, tel = false, debord = 0, haut0 = 0, dpr = 1, pose = NaN;
-  const taille = () => { W = c.clientWidth; H = c.clientHeight / 1.6; debord = H * .3; tel = W < 821; dpr = devicePixelRatio || 1;
+  const taille = () => { W = c.clientWidth; H = fixe ? innerHeight : c.clientHeight / 1.6; debord = fixe ? 0 : H * .3; tel = W < 821; dpr = devicePixelRatio || 1;
     k = Math.min(1, (tel ? 900 : 1600) / Math.max(W, H));
     const w = Math.round(W * k), h = Math.round(c.clientHeight * k);
     // Chaque écriture efface le tampon WebGL, même si sa taille est inchangée.
@@ -98,7 +103,7 @@ void main(){
     ['main > .end.cta > .fin-etapes', -.07], ['.faq-t', .09], ['.dm-t', .07], ['.qui-p', -.08], ['.qui-t', .07],
     ['main > .nuit > .hero > .in', .12]];
   const els = [];
-  if (!calme) regles.forEach(([sel, v]) => document.querySelectorAll(sel).forEach(el => { el.classList.add('flt'); els.push({ el, v, y: 0, h: 0, d: 0, cible: 0 }); }));
+  if (!calme && !fixe) regles.forEach(([sel, v]) => document.querySelectorAll(sel).forEach(el => { el.classList.add('flt'); els.push({ el, v, y: 0, h: 0, d: 0, cible: 0 }); }));
   const mesurer = () => { haut0 = cadre.getBoundingClientRect().top + scrollY; els.forEach(o => { const q = o.el.getBoundingClientRect(); o.y = q.top + scrollY - o.d; o.h = q.height; }); };
 
   // inertie : fond et blocs rejoignent leur place en ~0,2 s (fond ~0,35 s), sans dépendre de la cadence de l'écran
@@ -110,8 +115,8 @@ void main(){
     if (redimensionner) { redimensionner = false; taille(); mesurer(); }
     const Y = scrollY;
     // Poser le canevas sous l'écran, au pixel physique près, dans la même image que le dessin.
-    const decale = Math.round((Y - debord - haut0) * dpr) / dpr, dedans = Y - haut0 - decale;
-    if (decale !== pose) { pose = decale; c.style.transform = 'translate3d(0,' + decale + 'px,0)'; }
+    const decale = fixe ? 0 : Math.round((Y - debord - haut0) * dpr) / dpr, dedans = fixe ? 0 : Y - haut0 - decale;
+    if (!fixe && decale !== pose) { pose = decale; c.style.transform = 'translate3d(0,' + decale + 'px,0)'; }
     sy += (Y - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
     let bouge = Math.abs(Y - sy) > .3;
     // sections sombres à l'écran -> bandes (haut, bas) en pixels du canevas, depuis le haut
