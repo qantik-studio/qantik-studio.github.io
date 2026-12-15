@@ -11,8 +11,13 @@ const entrer = (liste, pas = 0) => {
     const x = e.target; io.unobserve(x); x.classList.add('entre-ok');
     setTimeout(() => { x.classList.remove('entre', 'entre-ok'); x.style.removeProperty('--entre-d'); }, 1800); }),
     { rootMargin: '0px 0px -8% 0px' });
-  // une boîte « display: contents » (textes des sections sur téléphone) n'a ni place à l'écran ni rendu propre
-  liste = liste.filter(x => getComputedStyle(x).display !== 'contents');
+  // une boîte « display: contents » (textes des sections sur téléphone) n'a ni place à l'écran ni rendu propre : on
+  // anime ses enfants (titre, texte, boutons)
+  liste = liste.flatMap(x => getComputedStyle(x).display === 'contents' ? [...x.children] : [x]);
+  // 15/12 (Teddy : « dommage d'avoir enlevé l'apparition en motion design ») : là où Safari sait lier une animation au
+  // défilement lui-même (animation-timeline: view(), Safari 26), les arrivées suivent de nouveau le doigt, sans
+  // JavaScript pendant le geste (classe « defile », style.css) ; sinon, animation jouée une fois.
+  if (CSS.supports && CSS.supports('animation-timeline: view()')) { liste.forEach(x => x.classList.add('defile')); return; }
   liste.forEach((x, i) => { if (pas) x.style.setProperty('--entre-d', (i * pas) + 's'); x.classList.add('entre'); io.observe(x); });
 };
 
