@@ -1360,3 +1360,6 @@ html.pile main>.pile-cache{visibility:hidden}
 .qui-n{margin:26px 0 0}.qui-n b{display:block;font-size:18px;letter-spacing:-.02em}.qui-n span{color:var(--mute);font-size:15px}
 .qui .row{margin-top:26px}
 @media (max-width:820px){.qui-g{grid-template-columns:1fr}.qui-p{max-width:200px}}
+/* Gravitik : bloc « Parlons de votre projet » plus aéré */
+.end.cta h2+p.l{margin:clamp(18px,2vw,26px) 0 0}
+.end.cta p.l+.row{margin-top:clamp(30px,3.6vw,48px);gap:14px}
