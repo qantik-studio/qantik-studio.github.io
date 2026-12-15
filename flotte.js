@@ -96,14 +96,24 @@ void main(){
   const K = calme ? 0 : .24;
   const bandes = new Float32Array(8);
   const image = now => {
-    id = 0; mouvement = false; const dt = Math.min(64, now - avant); avant = now;
+    id = 0; mouvement = false; const dt = Math.max(0, Math.min(64, now - avant)); avant = now;
     const Y = scrollY;
     sy += (Y - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
     let bouge = Math.abs(Y - sy) > .3;
-    // blocs
+    // sections sombres à l'écran -> bandes (haut, bas) en pixels du canevas, depuis le haut
+    bandes.fill(-1e5); let j = 0; const marge = H * .4;
+    for (const z of nuits) { if (j > 6) break; const q = z.getBoundingClientRect();
+      if (q.bottom < -marge || q.top > H + marge) continue;
+      // Fusionner le film et le rendu photo pour éviter un flash à leur jonction.
+      const haut = z === nuits[0] ? -2 * H : q.top;
+      const bas = z === nuits[nuits.length - 1] ? 3 * H : q.bottom;
+      if (j && haut * k <= bandes[j-1] + 1) bandes[j-1] = bas * k;
+      else { bandes[j++] = haut * k; bandes[j++] = bas * k; } }
+    // Finir toutes les lectures de géométrie avant les écritures CSS.
     const a = 1 - Math.exp(-dt / 200);
     for (const o of els) {
       const ctr = o.y + o.h / 2 - Y - H / 2;
+      if (Math.abs(ctr) > H * 1.65 + o.h / 2) continue;
       o.cible = -Math.tanh(ctr / H) * Math.min(H, 1000) * o.v * (tel ? .44 : 1.22);
       // Arrondir uniquement la valeur CSS pour laisser converger le mouvement.
       o.d += (o.cible - o.d) * a;
@@ -111,15 +121,6 @@ void main(){
       if (Math.abs(o.cible - d) > .15) bouge = true;
       if (r !== o.affiche) { o.affiche = r; o.el.style.translate = '0 ' + r + 'px'; }
     }
-    // sections sombres à l'écran -> bandes (haut, bas) en pixels du canevas, depuis le haut
-    bandes.fill(-1e5); let j = 0; const marge = H * .4;
-    for (const z of nuits) { if (j > 6) break; const q = z.getBoundingClientRect();
-      if (q.bottom < -marge || q.top > H + marge) continue;
-      // Fusionner le film et le rendu photo pour eviter un eclair clair entre eux.
-      const haut = z === nuits[0] ? -2 * H : q.top;
-      const bas = z === nuits[nuits.length - 1] ? 3 * H : q.bottom;
-      if (j && haut * k <= bandes[j-1] + 1) bandes[j-1] = bas * k;
-      else { bandes[j++] = haut * k; bandes[j++] = bas * k; } }
     gl.uniform2f(uR, c.width, c.height);
     if (now - dernierTemps > 30 || bouge) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
     gl.uniform1f(uS, -(sy / H) * K);

@@ -24,28 +24,68 @@ document.addEventListener('click', e => {
 // les boîtes en paysage (cartes, aperçus des tarifs) gardent la vidéo paysage : la verticale y serait rognée de moitié
 const src = v => (mobile.matches && v.dataset.m && !v.closest('.card, .ap')) ? v.dataset.m : v.dataset.d;
 const charger = v => { const s = src(v); if (v.dataset.cur === s) return; v.dataset.cur = s; v.poster = s.replace('.mp4', '.webp'); v.preload = 'auto'; v.src = s; v.load(); };
-// à l'arrivée sur une page, l'affiche (première image de la vidéo) reste le temps que le haut de la page se pose,
-// puis la vidéo part de cette même image : le démarrage du décodeur ne tombe plus pendant l'animation d'arrivée
-const debut = performance.now();
-// défilement rapide (15/12, Teddy : « les vidéos s'affichent très vite et buggent entre elles ») : une vidéo ne démarre
-// qu'une fois bien à l'écran (un tiers au moins) et le défilement calmé ; pendant un défilement rapide, elles gardent leur
-// affiche au lieu de démarrer et s'arrêter dix fois par seconde (le décodeur saturait)
-let vitesse = 0, dernierY = scrollY, dernierT = performance.now(), calmeT = 0;
-const enAttente = new Set();
-const relancer = () => { calmeT = 0; enAttente.forEach(v => { enAttente.delete(v); if (v._vu) jouer(v); }); };
-addEventListener('scroll', () => { const t = performance.now(), dt = Math.max(16, t - dernierT);
-  vitesse = Math.abs(scrollY - dernierY) / dt * 1000 / innerHeight; dernierY = scrollY; dernierT = t;   // écrans par seconde
-  clearTimeout(calmeT); calmeT = setTimeout(() => { vitesse = 0; relancer(); }, 140); }, { passive: true });
-const jouer = v => { if (calme.matches && !v.closest('.hero')) return;
-  const reste = 650 - (performance.now() - debut); if (reste > 0) { clearTimeout(v._j); v._j = setTimeout(() => { if (v._vu) jouer(v); }, reste); return; }
-  if (vitesse > 1.5 && !v.closest('.hero')) { enAttente.add(v); return; }
-  const p = v.play(); if (p) p.catch(() => {}); };
-const proche = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { charger(e.target); proche.unobserve(e.target); } }), { rootMargin: '120% 0px' });
-const vue = new IntersectionObserver(es => es.forEach(e => { const v = e.target; v._vu = e.isIntersecting && e.intersectionRatio >= .33;
-  if (v._vu) { charger(v); jouer(v); } else { enAttente.delete(v); if (!e.isIntersecting || !v.paused) v.pause(); } }), { threshold: [0, .33] });
-$$('video[data-d]').forEach(v => { v.muted = true; v.playsInline = true; v.poster = src(v).replace('.mp4', '.webp'); proche.observe(v); vue.observe(v); });
-mobile.addEventListener('change', () => $$('video[data-cur]').forEach(v => { charger(v); if (v.getBoundingClientRect().top < innerHeight) jouer(v); }));
-document.addEventListener('visibilitychange', () => { if (document.hidden) $$('video').forEach(v => v.pause()); });
+// Garder les affiches pendant le geste. Affecter src suffit à lancer un décodeur,
+// même sans play(). Décaler aussi la source, puis échelonner les vidéos visibles.
+const apercus = $$('video[data-d]');
+let repos = 0, defile = false, prochain = 0;
+const bloque = () => document.hidden || document.body.classList.contains('menu') ||
+  document.documentElement.matches('.essai-ouvert,.rl-ouvert');
+const jouer = v => {
+  if (!v._vu || defile || bloque() || (calme.matches && !v.closest('.hero'))) return;
+  if (v.dataset.cur !== src(v)) charger(v);
+  if (v.paused) v.play().catch(() => {});
+};
+const reprendre = () => {
+  clearTimeout(prochain);
+  if (defile || bloque()) return;
+  const file = apercus.filter(v => v._vu && v.paused);
+  const suivant = () => {
+    if (!file.length || defile || bloque()) return;
+    jouer(file.shift());
+    if (file.length) prochain = setTimeout(suivant, 125);
+  };
+  suivant();
+};
+const attendreRepos = delai => {
+  defile = true;
+  clearTimeout(repos);
+  repos = setTimeout(() => { defile = false; reprendre(); }, delai);
+};
+attendreRepos(650);
+addEventListener('scroll', () => attendreRepos(145), { passive: true });
+const vue = new IntersectionObserver(es => {
+  for (const e of es) {
+    const v = e.target;
+    v._vu = e.isIntersecting && e.intersectionRatio >= .33;
+    if (!v._vu && !v.paused) v.pause();
+  }
+  reprendre();
+}, { threshold: [0, .33] });
+for (const v of apercus) {
+  v.autoplay = false; v.muted = true; v.playsInline = true;
+  v.poster = src(v).replace('.mp4', '.webp');
+  vue.observe(v);
+}
+mobile.addEventListener('change', () => {
+  for (const v of apercus) {
+    v.poster = src(v).replace('.mp4', '.webp');
+    if (v.dataset.cur && v.dataset.cur !== src(v)) {
+      v.pause(); v.removeAttribute('src'); delete v.dataset.cur; v.load();
+    }
+  }
+  attendreRepos(150);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) apercus.forEach(v => v.pause());
+  else reprendre();
+});
+let suspendu = bloque();
+const overlay = new MutationObserver(() => {
+  const etat = bloque();
+  if (suspendu && !etat) reprendre();
+  suspendu = etat;
+});
+for (const el of [document.documentElement, document.body]) overlay.observe(el, { attributes: true, attributeFilter: ['class'] });
 
 // onglets du pilotage 3D (garage, camping, villa) et de la maquette (villa, entrepôt) : fondu enchaîné, sans rejouer
 // l'apparition de la section ; le nouveau média ne réapparaît qu'une fois prêt (jamais de blanc ni de saut)
@@ -61,8 +101,9 @@ $$('section .tabs').forEach(t => t.addEventListener('click', e => { const b = e.
       img.style.backgroundColor = b.textContent === 'Villa' ? '#f4f3ea' : '#eef3f6';
       $('.media a.cover', sec).ariaLabel = 'Explorer en 3D · ' + b.textContent;
     } else if (v) {
-      v.addEventListener('loadeddata', montre, { once: true });
-      v.dataset.d = b.dataset.d; v.dataset.m = b.dataset.m; delete v.dataset.cur; charger(v); jouer(v);
+      v.dataset.d = b.dataset.d; v.dataset.m = b.dataset.m; v.pause(); v.removeAttribute('src'); delete v.dataset.cur;
+      v.poster = src(v).replace('.mp4', '.webp'); v.load();
+      montre(); jouer(v);
     }
     const h2 = $('h2', sec); h2.innerHTML = b.dataset.h.split(' ').map(m => `<span class="w"><span>${m}</span></span>`).join(' ');
     $('p.l', sec).textContent = b.dataset.p; const d = $('.demo', sec); if (d) d.href = b.dataset.u; $('.media a.cover', sec).href = b.dataset.u;
@@ -333,12 +374,12 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
 // des tarifs, pour que tarifs, questions et formulaire restent entiers à l'écran ; le bloc qui les précède ne se pose pas.
 // Rien sur téléphone ni si l'utilisateur réduit les animations : le défilement y reste simple.
 (() => {
-  const main = document.querySelector('main'); if (!main || !document.querySelector('main > .nuit > .hero')) return;
+  const main = document.querySelector('main'); if (!main || document.body.classList.contains('flotte') || !document.querySelector('main > .nuit > .hero')) return;
   const actif = matchMedia('(min-width: 901px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)');
   const blocs = [...main.children].filter(x => !x.matches('script, .ancre'));
   // accueil « qui flotte » (15/12, Teddy : « au début, ça bug un petit peu ») : rien ne s'empile, la page
   // défile librement au-dessus du fond
-  const fin = document.body.classList.contains('flotte') ? 0 : blocs.findIndex(x => x.matches('.blk')), hors = i => i < 0 || i >= blocs.length || blocs[i].matches('.fd') || (fin >= 0 && i >= fin);
+  const fin = blocs.findIndex(x => x.matches('.blk')), hors = i => i < 0 || i >= blocs.length || blocs[i].matches('.fd') || (fin >= 0 && i >= fin);
   // posé (collant) : dans l'empilement et suivi d'un bloc qui l'est aussi ; « monte » : arrive par-dessus un bloc posé
   const pose = i => !hors(i) && !hors(i + 1), monte = i => i > 0 && pose(i - 1);
   const borne = x => x < 0 ? 0 : x > 1 ? 1 : x, doux = t => t * t * (3 - 2 * t);

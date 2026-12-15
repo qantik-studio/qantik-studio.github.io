@@ -249,9 +249,31 @@ for (const f of document.querySelectorAll('form.qr')) {
     if (performance.now() - t0 < 8000 || html.classList.contains('fin-vue')) return;
     if (scrollY > (html.scrollHeight - innerHeight) * .45) ouvrir(true); };
   // la pastille, au doigt, s'efface pendant le défilement (elle masquait des boutons) et revient dès que la page s'arrête
+  // Ne pas faire revenir la pastille au-dessus des commandes du contenu.
+  const verifierPlace = () => {
+    if (!r.classList.contains('reduit')) return;
+    const x = p.getBoundingClientRect();
+    const occupe = [...document.querySelectorAll('main .btn, main .tabs, main .sv-c, main summary, main .opt button')].some(el => {
+      const b = el.getBoundingClientRect();
+      return b.width && b.bottom > x.top - 22 && b.top < x.bottom + 8 && b.right > x.left && b.left < x.right;
+    });
+    r.classList.toggle('rl-occupe', occupe);
+  };
   let range = 0;
+  const replacer = () => {
+    clearTimeout(range);
+    range = setTimeout(() => { verifierPlace(); r.classList.remove('rl-file'); }, doigt ? 650 : 200);
+  };
+  addEventListener('resize', replacer);
+  addEventListener('load', replacer);
+  new MutationObserver(changes => {
+    if (r.classList.contains('reduit') && changes.some(e => !e.oldValue?.split(' ').includes('reduit'))) replacer();
+  }).observe(r, { attributes:true, attributeOldValue:true, attributeFilter:['class'] });
   addEventListener('scroll', () => {
-    if (doigt && r.classList.contains('reduit')) { r.classList.add('rl-file'); clearTimeout(range); range = setTimeout(() => r.classList.remove('rl-file'), 900); }
+    if (r.classList.contains('reduit')) {
+      if (doigt && !r.classList.contains('rl-file')) r.classList.add('rl-file');
+      replacer();
+    }
     if (S.getItem('rl-vue')) return; clearTimeout(calme); calme = setTimeout(essayer, 450); }, { passive: true });
   // sur téléphone la fenêtre couvre presque tout l'écran : un glissé franc, sur le fond comme sur la fenêtre, la range
   let y0 = null;
