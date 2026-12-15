@@ -294,7 +294,8 @@ body.pret .dframe iframe{opacity:1}body.pret .dload{opacity:0}
 @media (max-width:820px){.hero.hb h1 br{display:none}}
 
 /* ======== refonte du 12/12 (2) : barre flottante, menu court, accueil vidéo, fenêtre d'essai, fonds animés ======== */
-@view-transition{navigation:auto}
+/* Sur écran tactile, seule la nouvelle page anime son contenu. */
+@media (hover:hover) and (pointer:fine){@view-transition{navigation:auto}}
 ::view-transition-old(root){animation:vt-out .35s var(--ease) both}::view-transition-new(root){animation:vt-in .55s var(--ease) both}
 @keyframes vt-out{to{opacity:0;transform:scale(.985)}}@keyframes vt-in{from{opacity:0;transform:translateY(12px)}}
 :root{--violet:#3f7bff;--fluo:#eeff1f}
@@ -1431,3 +1432,14 @@ main .on-dark p.l,main .dark p.l,main .hero.on-dark .in>p,main .fin-etapes span,
 .flotte .fb,.flotte .haut,.flotte .rl-p,.flotte .dock{backdrop-filter:none;-webkit-backdrop-filter:none}
 .flotte .fb{background:rgba(255,255,255,.94)}
 .flotte .fb.sombre{background:rgba(10,17,34,.93)}
+
+/* La barre du navigateur peut se rétracter sans étirer le fond. */
+@media (pointer:coarse){
+  #flotte-fond{bottom:auto;height:100vh;height:100lvh}
+  .dock a:active{transform:none}
+  .dock a{-webkit-tap-highlight-color:transparent}
+  .hero h1 .w>span,.page h1 .w>span,.hero .rv,.page .rv{transition-property:none}
+  .page.vu h1 .w>span,.page.vu .rv{animation-duration:.36s;animation-delay:0s}
+  .page.vu h1 .w>span{animation-name:apparition-mobile}
+  @keyframes apparition-mobile{from{opacity:0;transform:translateY(8px)}}
+}

@@ -106,9 +106,14 @@ for (const liste of $$('.cat .tabs')) {
     }
   };
   document.fonts.ready.then(dimensionner);
-  let largeur;
+  let largeur, mesureTitre;
   new ResizeObserver(([e]) => {
-    if (largeur !== e.contentRect.width) { largeur = e.contentRect.width; dimensionner(); }
+    if (largeur !== e.contentRect.width) {
+      largeur = e.contentRect.width;
+      // La mesure modifie la hauteur observée. Sortir du cycle ResizeObserver.
+      cancelAnimationFrame(mesureTitre);
+      mesureTitre = requestAnimationFrame(dimensionner);
+    }
   }).observe(titre);
   liste.addEventListener('click', e => {
     const b = e.target.closest('button');

@@ -78,9 +78,13 @@ void main(){
 
   // définition : pleine sur ordinateur (jusqu'à 1600 px de large), réduite sur téléphone
   let W = innerWidth, H = innerHeight, k = 1, tel = false;
-  const taille = () => { W = innerWidth; H = innerHeight; tel = W < 821;
+  const taille = () => { W = c.clientWidth; H = c.clientHeight; tel = W < 821;
     k = Math.min(1, (tel ? 900 : 1600) / Math.max(W, H));
-    c.width = Math.round(W * k); c.height = Math.round(H * k); gl.viewport(0, 0, c.width, c.height); };
+    const w = Math.round(W * k), h = Math.round(H * k);
+    // Chaque écriture efface le tampon WebGL, même si sa taille est inchangée.
+    if (c.width !== w) c.width = w;
+    if (c.height !== h) c.height = h;
+    gl.viewport(0, 0, w, h); };
 
   // blocs qui glissent en décalage : [sélecteur, vitesse] ; positive = plus lent que la page, négative = plus rapide
   const regles = [['main > .cat > .tx', .11], ['main > .cat > .md', -.08], ['main > .sv > .sv-tx', .1], ['main > .sv > .sv-k', -.06],
@@ -97,6 +101,7 @@ void main(){
   const bandes = new Float32Array(8);
   const image = now => {
     id = 0; mouvement = false; const dt = Math.max(0, Math.min(64, now - avant)); avant = now;
+    if (redimensionner) { redimensionner = false; taille(); mesurer(); }
     const Y = scrollY;
     sy += (Y - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
     let bouge = Math.abs(Y - sy) > .3;
@@ -135,7 +140,9 @@ void main(){
   const attendre = n2 => { id = 0; if (mouvement || n2 - dernierTemps > 32) image(n2); else id = requestAnimationFrame(attendre); };
   const lancer = () => { mouvement = true; if (!id) id = requestAnimationFrame(image); };
   addEventListener('scroll', lancer, { passive: true });
-  addEventListener('resize', () => { taille(); mesurer(); lancer(); });
+  // Redimensionner et redessiner dans la même image, y compris en rotation.
+  let redimensionner = false;
+  addEventListener('resize', () => { redimensionner = true; lancer(); });
   document.addEventListener('visibilitychange', lancer);
   if ('ResizeObserver' in window) { let tm; new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(() => { mesurer(); lancer(); }, 150); }).observe(document.body); }
   addEventListener('load', () => { mesurer(); lancer(); });
