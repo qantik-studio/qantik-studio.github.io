@@ -65,6 +65,8 @@ button.primary,a.button.primary{background:var(--gk-fluo);border-color:var(--gk-
   background:rgba(8,14,30,.89);border:1px solid rgba(255,255,255,.25);color:#fff;font:600 14px/1.35 var(--gk-font);
   box-shadow:0 6px 24px rgba(0,0,0,.24);z-index:29}
 .gk-invite[hidden]{display:none}
+.gk-invite b{display:flex;gap:4px}
+.gk-invite kbd{min-width:24px;height:24px;display:inline-grid;place-items:center;border-radius:6px;border:1px solid rgba(238,255,31,.6);color:var(--gk-fluo);font:700 12px/1 var(--gk-font)}
 .gk-invite span{position:relative;width:22px;height:11px;border:2px solid var(--gk-fluo);border-radius:50%}
 .gk-invite span::after{content:'';position:absolute;inset:0;margin:auto;width:5px;height:5px;border-radius:50%;background:var(--gk-fluo)}
 @media(prefers-reduced-motion:no-preference){

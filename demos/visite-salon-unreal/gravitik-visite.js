@@ -143,8 +143,18 @@
   });
   lampes.addEventListener('input', () => { manuel = true; afficher(); });
   afficher(false);
-  panel.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });
-  panel.addEventListener('keyup', e => e.stopPropagation());
+  // Z Q S D (ou W A S D) traversent le panneau : on referme et on rend la main à la visite.
+  const lettreMarche = e => /^Key[WASDZQ]$/.test(e.code) || /^[zqsdwa]$/i.test(e.key);
+  panel.addEventListener('keydown', e => {
+    if (lettreMarche(e)) {
+      // le moteur ignore les touches tapées dans un curseur : on la renvoie à la vue 3D
+      e.preventDefault(); e.stopPropagation(); ouvrir(false); cv.focus({ preventScroll:true });
+      cv.dispatchEvent(new KeyboardEvent('keydown', { key:e.key, code:e.code, keyCode:e.keyCode, which:e.which, bubbles:true }));
+      return;
+    }
+    if (e.key !== 'Escape') e.stopPropagation();
+  });
+  panel.addEventListener('keyup', e => { if (!lettreMarche(e)) e.stopPropagation(); });
   pts.querySelectorAll('button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation();
     ouvrir(false);
     pts.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); touche(+b.dataset.k); cv.focus(); }));
@@ -159,9 +169,10 @@
   invite.className = 'gk-invite';
   invite.setAttribute('role','status');
   invite.hidden = true;
-  invite.innerHTML = '<span aria-hidden="true"></span>Touchez le sol pour avancer';
+  invite.innerHTML = doigt ? '<span aria-hidden="true"></span>Touchez le sol pour avancer'
+    : '<b aria-hidden="true"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></b>ou les flèches pour marcher';
   document.body.appendChild(invite);
-  let attente, debut, guider = doigt && !sessionStorage.gkMarche;
+  let attente, debut, guider = !sessionStorage.gkMarche;
   const cacher = () => { clearTimeout(attente); invite.hidden = true; };
   const indiquer = () => {
     if (!guider || aide.style.display === 'block') return;
@@ -187,11 +198,18 @@
     pts.querySelectorAll('button').forEach(b => b.removeAttribute('aria-pressed'));
   });
   pts.addEventListener('click', () => { guider = false; cacher(); });
+  // au clavier, l'invite disparaît dès le premier pas
+  document.addEventListener('keydown', e => {
+    if (!guider || !(/^Key[WASDZQ]$/.test(e.code) || /^Arrow/.test(e.key))) return;
+    guider = false; cacher(); sessionStorage.gkMarche = '1';
+  });
   $('qk-aide-ok').addEventListener('click', () => { montrer(false); cv.focus(); });
   ab.addEventListener('click', () => montrer(aide.style.display !== 'block'));
   // l'interface apparaît quand la couverture du moteur s'est levée
   const pret = () => { document.documentElement.classList.add('gk-visite');
+    cv.focus({ preventScroll:true });
     if (doigt) { touche(0); indiquer(); }
+    else if (sessionStorage.qkAide) indiquer();
     else if (!sessionStorage.qkAide) { sessionStorage.qkAide = 1; montrer(true); } };
   const t = setInterval(() => { const c = $('cover');
     if (!c || getComputedStyle(c).display === 'none' || c.hidden || +getComputedStyle(c).opacity < .05) { clearInterval(t); pret(); } }, 300);
