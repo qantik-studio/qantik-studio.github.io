@@ -55,6 +55,11 @@
   const haut = document.createElement('div'); haut.id = 'gk-haut';
   haut.innerHTML = '<a class="gk-logo" href="/" aria-label="Gravitik, accueil">' + CUBE + '<span>Gravitik</span></a><div class="gk-droite"></div>';
   const droite = haut.querySelector('.gk-droite');
+  // interrupteur : passe du jour au soir, lampes allumées (touche L du pion, fondu dans le moteur)
+  const lum = document.createElement('button'); lum.type = 'button'; lum.className = 'gk-lumiere';
+  lum.setAttribute('aria-label', 'Allumer ou éteindre les lumières');
+  lum.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Lumières</span>';
+  droite.appendChild(lum);
   droite.appendChild(ab);
   const fermer = document.createElement('a'); fermer.className = 'gk-fermer'; fermer.href = '/'; fermer.textContent = 'Fermer';
   fermer.addEventListener('click', (e) => { if (document.referrer.startsWith(location.origin) && history.length > 1) { e.preventDefault(); history.back(); } });
@@ -62,12 +67,15 @@
   document.body.appendChild(haut);
 
   $('qk-aide-l').innerHTML = (doigt
-    ? ['Glissez le doigt pour regarder autour de vous', 'Touchez un endroit pour vous y rendre', 'Ou choisissez un point de vue en bas']
-    : ['Glissez avec la souris pour regarder', 'Cliquez un endroit pour vous y rendre', 'Ou marchez avec Z Q S D ou les flèches', 'Les points de vue sont en bas']).map((t) => '<li>' + t + '</li>').join('');
+    ? ['Glissez le doigt pour regarder autour de vous', 'Touchez un endroit pour vous y rendre', 'Touchez une lampe pour allumer ou éteindre', 'Ou choisissez un point de vue en bas']
+    : ['Glissez avec la souris pour regarder', 'Cliquez un endroit pour vous y rendre', 'Cliquez une lampe pour allumer ou éteindre', 'Ou marchez avec Z Q S D ou les flèches', 'Les points de vue sont en bas']).map((t) => '<li>' + t + '</li>').join('');
   // les boutons envoient la touche du point de vue, tenue 200 ms : le pion lit l'état des touches à chaque image
   const touche = (k) => { const o = { key: String(k), code: 'Digit' + k, keyCode: 48 + k, which: 48 + k, bubbles: true };
     [cv, document].forEach((c) => c.dispatchEvent(new KeyboardEvent('keydown', o)));
     setTimeout(() => [cv, document].forEach((c) => c.dispatchEvent(new KeyboardEvent('keyup', o))), 200); };
+  lum.addEventListener('click', (e) => { e.stopPropagation(); const o = { key: 'l', code: 'KeyL', keyCode: 76, which: 76, bubbles: true };
+    [cv, document].forEach((c) => c.dispatchEvent(new KeyboardEvent('keydown', o)));
+    setTimeout(() => [cv, document].forEach((c) => c.dispatchEvent(new KeyboardEvent('keyup', o))), 200); cv.focus(); });
   pts.querySelectorAll('button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation();
     pts.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); touche(+b.dataset.k); cv.focus(); }));
   // libellés courts sur téléphone : les cinq points de vue tiennent sur une rangée

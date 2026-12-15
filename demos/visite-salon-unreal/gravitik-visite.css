@@ -37,6 +37,11 @@ button.primary,a.button.primary{background:var(--gk-fluo);border-color:var(--gk-
 #qk-aide-b,.gk-fermer{height:40px;border:0;border-radius:999px;cursor:pointer;font:600 14px/1 var(--gk-font)}
 #qk-aide-b{position:static;display:block;width:40px;padding:0;background:var(--pill);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .gk-fermer{padding:0 18px;background:#fff;color:#0a0a0a;text-decoration:none;display:inline-flex;align-items:center}
+.gk-lumiere{height:40px;display:inline-flex;align-items:center;gap:7px;padding:0 15px 0 12px;border:1px solid rgba(238,255,31,.55);border-radius:999px;cursor:pointer;
+  background:var(--pill);color:var(--gk-fluo);font:600 14px/1 var(--gk-font);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.gk-lumiere svg{width:20px;height:20px}
+.gk-lumiere:active{background:var(--gk-fluo);color:#0a0a0a}
+@media (max-width:420px){.gk-lumiere{width:40px;padding:0;justify-content:center}.gk-lumiere span{display:none}}
 /* points de vue : en bas, au pouce ; une rangée encadrée qui défile au doigt sur téléphone */
 #qk-pts{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:none;gap:6px;padding:6px;
   border-radius:999px;background:rgba(8,11,22,.78);border:1px solid rgba(149,182,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.35);
