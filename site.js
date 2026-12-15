@@ -404,30 +404,3 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
   addEventListener('scroll', () => { if (!att) { att = true; requestAnimationFrame(maj); } }, { passive: true });
   addEventListener('resize', maj); maj();
 })();
-
-// accueil « qui flotte » (15/12, Teddy) : textes et images glissent un peu en décalage pendant le défilement, les textes
-// un peu plus lents que la page, les images un peu plus rapides ; avec le fond qui monte encore plus lentement (fond.js),
-// la page semble flotter. Positions mesurées une fois (et quand les hauteurs bougent), puis rien que des calculs à chaque
-// image : aucune lecture de mise en page pendant le défilement. Propriété « translate », qui s'ajoute aux animations
-// d'arrivée (transform) sans les déranger. Rien si l'utilisateur réduit les animations ; amplitude moitié sur téléphone.
-(() => {
-  if (!document.body.classList.contains('flotte') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const regles = [['main > .cat > .tx', .06], ['main > .cat > .md', -.05], ['main > .sv > .sv-tx', .05], ['main > .tarifs > .ta-t', .05],
-    ['main > .end.cta > h2, main > .end.cta > .l', .06], ['main > .end.cta > .fin-etapes', -.04], ['.faq-t', .05], ['.dm-t', .04],
-    ['.qui-p', -.05], ['.qui-t', .04]];
-  const els = [];
-  regles.forEach(([sel, v]) => document.querySelectorAll(sel).forEach(el => { el.classList.add('flt'); els.push({ el, v, y: 0, h: 0, d: 0 }); }));
-  if (!els.length) return;
-  let H = innerHeight, k = 1, att = false;
-  const mesurer = () => { H = innerHeight; k = innerWidth < 821 ? .5 : 1;
-    els.forEach(o => { const r = o.el.getBoundingClientRect(); o.y = r.top + scrollY - o.d; o.h = r.height; }); maj(); };
-  const maj = () => { att = false; const Y = scrollY;
-    els.forEach(o => { const c = o.y + o.h / 2 - Y - H / 2;            // distance du centre de l'élément au centre de l'écran
-      if (c > H * 1.6 || c < -H * 1.6) return;                         // loin de l'écran : on n'y touche pas
-      const p = Math.max(-1.2, Math.min(1.2, c / H)), d = Math.round(p * H * o.v * k * 10) / 10;
-      if (d !== o.d) { o.d = d; o.el.style.translate = '0 ' + d + 'px'; } }); };
-  addEventListener('scroll', () => { if (!att) { att = true; requestAnimationFrame(maj); } }, { passive: true });
-  addEventListener('resize', mesurer);
-  if ('ResizeObserver' in window) { let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(mesurer, 150); }).observe(document.body); }
-  addEventListener('load', mesurer); mesurer();
-})();

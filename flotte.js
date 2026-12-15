@@ -1,0 +1,128 @@
+// Accueil de Gravitik « qui flotte » (15/12, Teddy : « pas assez flottant », « du bleu comme d'hab », « moins flou »,
+// « les sections noires mais en dégradé, qu'on ne voie pas la différence »).
+// Un seul fond pour toute la page : la soie bleue de l'en-tête (shader.js), en clair (bleu très pâle) ou en nuit (bleu
+// nuit) selon la section à l'écran, avec un long dégradé entre les deux. Les sections sombres sont marquées data-nuit :
+// leur place à l'écran, lue à chaque image, dit au shader où mettre la nuit. Filaments et lignes fines nets (largeur
+// calculée au pixel près), dessin à pleine définition sur ordinateur.
+// Flottement : le fond et les blocs de texte et d'image suivent le défilement avec un peu d'inertie (ils finissent de
+// glisser après l'arrêt) et en décalage (fond le plus lent, textes un peu lents, images un peu rapides).
+// Si l'utilisateur réduit les animations : rien ne bouge ni ne glisse, le fond reste une image (mise à jour au défilement
+// pour suivre les sections sombres). Sans WebGL : les sections gardent leurs couleurs unies (classe flotte-sans).
+(() => {
+  if (!document.body.classList.contains('flotte')) return;
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nuits = [...document.querySelectorAll('[data-nuit]')];
+  const c = document.createElement('canvas'); c.id = 'flotte-fond'; c.setAttribute('aria-hidden', 'true');
+  const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: false });
+  if (!gl) { document.documentElement.classList.add('flotte-sans'); return; }
+  const der = !!gl.getExtension('OES_standard_derivatives');
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = (der ? '#extension GL_OES_standard_derivatives : enable\n' : '#define fwidth(x) (.04)\n') + `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 r;uniform float t,s,F;uniform vec4 b0,b1;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int k=0;k<4;k++){v+=a*n(p);p=p*2.02+vec2(3.1,1.7);a*=.5;}return v;}
+float bd(vec2 a,float y){return smoothstep(a.x-F,a.x+F,y)*(1.-smoothstep(a.y-F,a.y+F,y));}
+float trait(float x,float l){float d=abs(fract(x)-.5),w=fwidth(x);return 1.-smoothstep(l*w,(l+1.2)*w,d);}
+void main(){
+ float y=r.y-gl_FragCoord.y;
+ float N=max(max(bd(b0.xy,y),bd(b0.zw,y)),max(bd(b1.xy,y),bd(b1.zw,y)));
+ vec2 uv=(gl_FragCoord.xy-.5*r)/r.y;uv.y+=s;
+ float T=t*.045;
+ vec2 q=vec2(fbm(uv*1.25+vec2(0.,T)),fbm(uv*1.25+vec2(4.7,-T*.8)));
+ float f=fbm(uv*.9+2.5*q+vec2(T*.6,1.3));
+ float soie=smoothstep(.25,.85,f);
+ float onde=.5+.5*sin(f*14.+q.x*6.-T*3.);
+ // filaments nets sur les arêtes, et lignes très fines entre eux (du détail qui défile)
+ float fil=trait(f*16.+q.x*2.,.35)*smoothstep(.38,.72,f);
+ float fin=trait(f*48.,.15)*(.35+.65*soie);
+ vec3 bleu=vec3(.25,.48,1.),ciel=vec3(.55,.72,1.);
+ // nuit : la soie bleue de l'en-tête
+ vec3 dk=vec3(.012,.012,.03)+vec3(.05,.10,.22)*soie*1.6+bleu*pow(soie,1.9)*(.42+.58*onde);
+ dk+=mix(bleu,ciel,onde)*fil*1.1+ciel*fin*.10;
+ vec2 v=gl_FragCoord.xy/r;dk*=mix(.55,1.,smoothstep(0.,.75,v.x*.75+v.y*.55));
+ // clair : bleu très pâle, la même soie en reflets, filaments bleus
+ vec3 lt=vec3(.955,.965,.985);
+ lt=mix(lt,vec3(.83,.88,.97),soie*.6);
+ lt=mix(lt,vec3(.70,.79,.98),pow(soie,2.2)*onde*.45);
+ lt=mix(lt,bleu,fil*.5);
+ lt=mix(lt,vec3(.45,.55,.78),fin*.10);
+ vec3 col=mix(lt,dk,N);
+ // poussière : petits points nets, plus proches, qui défilent plus vite que la soie
+ vec2 dp=gl_FragCoord.xy/r.y*12.+vec2(0.,s*24.),di=floor(dp),df=fract(dp)-.5;
+ float hz=h(di+11.3);
+ if(hz<.3){vec2 o=(vec2(h(di+1.7),h(di+5.9))-.5)*.6;float d=length(df-o),w=fwidth(dp.x);
+  float pt=1.-smoothstep(.03,.03+w*1.5,d);col=mix(col,mix(vec3(.35,.45,.7),vec3(.8,.88,1.),N),pt*(hz<.1?.7:.4));}
+ col+=(h(gl_FragCoord.xy+fract(t)*97.)-.5)*.012;
+ gl_FragColor=vec4(col,1.);}`;
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { document.documentElement.classList.add('flotte-sans'); return; }
+  document.body.prepend(c);
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = k => gl.getUniformLocation(pr, k), uR = U('r'), uT = U('t'), uS = U('s'), uF = U('F'), uB0 = U('b0'), uB1 = U('b1');
+
+  // définition : pleine sur ordinateur (jusqu'à 1600 px de large), réduite sur téléphone
+  let W = innerWidth, H = innerHeight, k = 1, tel = false;
+  const taille = () => { W = innerWidth; H = innerHeight; tel = W < 821;
+    k = Math.min(tel ? .7 : 1, (tel ? 900 : 1600) / Math.max(W, H));
+    c.width = Math.round(W * k); c.height = Math.round(H * k); gl.viewport(0, 0, c.width, c.height); };
+
+  // blocs qui glissent en décalage : [sélecteur, vitesse] ; positive = plus lent que la page, négative = plus rapide
+  const regles = [['main > .cat > .tx', .11], ['main > .cat > .md', -.08], ['main > .sv > .sv-tx', .1], ['main > .sv > .sv-k', -.06],
+    ['main > .tarifs > .ta-t', .09], ['main > .end.cta > h2, main > .end.cta > .l, main > .end.cta > .row', .1],
+    ['main > .end.cta > .fin-etapes', -.07], ['.faq-t', .09], ['.dm-t', .07], ['.qui-p', -.08], ['.qui-t', .07],
+    ['main > .nuit > .hero > .in', .12]];
+  const els = [];
+  if (!calme) regles.forEach(([sel, v]) => document.querySelectorAll(sel).forEach(el => { el.classList.add('flt'); els.push({ el, v, y: 0, h: 0, d: 0, cible: 0 }); }));
+  const mesurer = () => { els.forEach(o => { const q = o.el.getBoundingClientRect(); o.y = q.top + scrollY - o.d; o.h = q.height; }); };
+
+  // inertie : fond et blocs rejoignent leur place en ~0,2 s (fond ~0,35 s), sans dépendre de la cadence de l'écran
+  let sy = scrollY, id = 0, avant = performance.now(), t0 = avant, dernierTemps = 0;
+  const K = calme ? 0 : .3;                       // le fond monte à 40 % de la vitesse de la page (0,3 / 0,75)
+  const bandes = new Float32Array(8);
+  const image = now => {
+    id = 0; const dt = Math.min(64, now - avant); avant = now;
+    const Y = scrollY;
+    sy += (Y - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
+    let bouge = Math.abs(Y - sy) > .3;
+    // blocs
+    const a = 1 - Math.exp(-dt / 200);
+    for (const o of els) {
+      const ctr = o.y + o.h / 2 - Y - H / 2;
+      o.cible = Math.abs(ctr) > H * 1.8 ? o.cible : Math.max(-1.2, Math.min(1.2, ctr / H)) * H * o.v * (tel ? .5 : 1);
+      const d = o.d + (o.cible - o.d) * a, r = Math.round(d * 10) / 10;
+      if (Math.abs(o.cible - d) > .15) bouge = true;
+      if (r !== o.d) { o.d = r; o.el.style.translate = '0 ' + r + 'px'; }
+    }
+    // sections sombres à l'écran -> bandes (haut, bas) en pixels du canevas, depuis le haut
+    bandes.fill(-1e5); let j = 0; const marge = H * .4;
+    for (const z of nuits) { if (j > 6) break; const q = z.getBoundingClientRect();
+      if (q.bottom < -marge || q.top > H + marge) continue; bandes[j++] = q.top * k; bandes[j++] = q.bottom * k; }
+    gl.uniform2f(uR, c.width, c.height);
+    if (now - dernierTemps > 30 || bouge) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
+    gl.uniform1f(uS, -(sy / H) * K);
+    gl.uniform1f(uF, (tel ? .14 : .22) * H * k);
+    gl.uniform4f(uB0, bandes[0], bandes[1], bandes[2], bandes[3]); gl.uniform4f(uB1, bandes[4], bandes[5], bandes[6], bandes[7]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // tant que quelque chose glisse : image suivante ; sinon le fond vit doucement (30 i/s), arrêté si l'onglet est caché
+    if (document.hidden) return;
+    if (bouge) id = requestAnimationFrame(image);
+    else if (!calme) id = requestAnimationFrame(attendre);
+  };
+  const attendre = n2 => { id = 0; if (n2 - dernierTemps > 32) image(n2); else id = requestAnimationFrame(attendre); };
+  const lancer = () => { if (!id) id = requestAnimationFrame(image); };
+  addEventListener('scroll', lancer, { passive: true });
+  addEventListener('resize', () => { taille(); mesurer(); lancer(); });
+  document.addEventListener('visibilitychange', lancer);
+  if ('ResizeObserver' in window) { let tm; new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(() => { mesurer(); lancer(); }, 150); }).observe(document.body); }
+  addEventListener('load', () => { mesurer(); lancer(); });
+  taille(); mesurer(); image(performance.now()); requestAnimationFrame(() => c.classList.add('pret'));
+})();

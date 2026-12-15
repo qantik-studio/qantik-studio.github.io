@@ -1367,11 +1367,6 @@ html.pile main>.pile-cache{visibility:hidden}
    fond : le fond animé (fond.js) passe derrière toute la page et défile plus lentement qu'elle, textes et images glissent
    un peu en décalage (site.js, « flotte »). Le pied de page reste sombre. */
 .flotte main>.cat,.flotte main>.pin,.flotte main .pin>.cat,.flotte main>.blk{background:transparent;border-top:0;box-shadow:none}
-.flotte main>.end.cta{background:transparent;color:var(--ink);min-height:0}
-.flotte main>.end.cta p.l{color:var(--mute)}
-.flotte main>.end.cta .fin-etapes li{background:rgba(255,255,255,.62);border-color:rgba(11,11,20,.08);box-shadow:0 18px 50px -30px rgba(20,30,60,.35)}
-.flotte main>.end.cta .fin-etapes span{color:var(--mute)}
-.flotte main>.end.cta .fin-etapes li:nth-child(3)::before{background:var(--ink);color:#fff}
 .flotte main>.cat>.md .media{box-shadow:0 34px 90px -40px rgba(20,30,60,.45)}
 .flotte .flt{will-change:translate}
 @media (prefers-reduced-motion:reduce){.flotte .flt{translate:none!important;will-change:auto}}
@@ -1388,3 +1383,11 @@ html.pile main>.pile-cache{visibility:hidden}
 .flotte .sv-k{box-shadow:0 34px 90px -40px rgba(20,30,60,.45)}
 .flotte .fd,.flotte .fd-c{background:transparent}
 .flotte .fd-k{box-shadow:0 40px 110px -45px rgba(20,30,60,.5)}
+/* 15/12 (2) : un seul fond pour tout l'accueil (flotte.js) : soie bleue claire ou nuit selon les sections data-nuit,
+   en dégradé ; plus aucun fond uni sur les sections. Sans WebGL (flotte-sans) : couleurs unies d'avant. */
+#flotte-fond{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity .9s var(--ease);pointer-events:none}
+#flotte-fond.pret{opacity:1}
+.flotte main .nuit,.flotte main [data-nuit],.flotte main [data-nuit] .fd-c{background:transparent!important}
+.flotte main>.end.cta{min-height:0}
+.flotte-sans .flotte main .nuit,.flotte-sans .flotte main [data-nuit],.flotte-sans .flotte main [data-nuit] .fd-c{background:#05060d!important}
+@media (max-width:820px){.flotte main>.cat[data-nuit]{padding-top:calc(var(--hh) + 64px);padding-bottom:84px}}
