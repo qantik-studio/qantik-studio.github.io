@@ -348,7 +348,8 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
     // défilement lui-même, sans retard ; seule la souris est lissée. Une fois arrivé, le cadre reste à plat (sans
     // perspective) : penché, ses coins arrondis seraient redécoupés à chaque image du film (mesuré : 432 images
     // affichées en 6 s au lieu de 1 040).
-    const E = 1 - Math.pow(1 - borne(1 + fait / H), 3), S = doux(sortie);
+    // Tactile : le cadre ne bouge plus avec le défilement (il serait en retard sur le doigt) ; seul le film avance.
+    const E = tactile ? 1 : 1 - Math.pow(1 - borne(1 + fait / H), 3), S = tactile ? 0 : doux(sortie);
     const lis = 1 - Math.pow(1 - .07, dt / 16.7); sx += (mx - sx) * lis; sy += (my - sy) * lis;
     if (Math.abs(mx - sx) < 2e-3) sx = mx; if (Math.abs(my - sy) < 2e-3) sy = my;
     const base = centre.matches ? 'translate(-50%,-50%) ' : '', y = ((1 - E) * 120 - S * 70).toFixed(1), z = (.8 + .2 * E - .08 * S).toFixed(4);

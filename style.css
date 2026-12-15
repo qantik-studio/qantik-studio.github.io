@@ -1460,3 +1460,10 @@ main .on-dark p.l,main .dark p.l,main .hero.on-dark .in>p,main .fin-etapes span,
 @media (prefers-reduced-motion:reduce){.entre{opacity:1;transform:none}}
 /* boutons : la police du site (un <button> ne l’hérite pas tout seul) */
 button.btn{font-family:inherit}
+/* 15/12 (2), iPhone : le clair est porté par les sections claires elles-mêmes (flotte.js, « clair »), le fond animé fixé
+   derrière ne dessine que la nuit. Dégradé vers la nuit sur 34 % d'écran, côté section sombre : la limite défile avec la
+   page, sans attendre le JavaScript. */
+.flotte-fixe main>.clair{--cl:#eef2fa;background:var(--cl)!important}
+.flotte-fixe main>.clair-h{background:linear-gradient(to bottom,rgba(238,242,250,0),var(--cl) 34svh)!important}
+.flotte-fixe main>.clair-b{background:linear-gradient(to top,rgba(238,242,250,0),var(--cl) 34svh)!important}
+.flotte-fixe main>.clair-h.clair-b{background:linear-gradient(to bottom,rgba(238,242,250,0),var(--cl) 34svh,var(--cl) calc(100% - 34svh),rgba(238,242,250,0))!important}

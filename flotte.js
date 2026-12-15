@@ -17,6 +17,14 @@
   const fixe = matchMedia('(pointer: coarse)').matches;
   if (fixe) document.documentElement.classList.add('flotte-fixe');
   const nuits = [...document.querySelectorAll('[data-nuit]')];
+  // 15/12 (2), Teddy sur iPhone : « ça saccade entre les sections et l'arrière-plan quand ça scrolle vite ». La limite
+  // nuit / clair était encore placée par le JavaScript à chaque image, donc en retard sur le doigt. Sur écran tactile, le
+  // fond animé ne dessine plus que la nuit, et ce sont les sections claires elles-mêmes qui portent le clair, avec un
+  // dégradé vers la nuit (classes « clair », style.css) : Safari les défile sans attendre le JavaScript.
+  if (fixe) { const m = document.querySelector('main'), fils = m ? [...m.children].filter(x => !x.matches('script, .ancre')) : [];
+    const nuit = x => !!x && x.matches('[data-nuit]');
+    fils.forEach((x, i) => { if (nuit(x)) return; x.classList.add('clair');
+      if (nuit(fils[i - 1])) x.classList.add('clair-h'); if (nuit(fils[i + 1])) x.classList.add('clair-b'); }); }
   const c = document.createElement('canvas'); c.id = 'flotte-fond'; c.setAttribute('aria-hidden', 'true');
   const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: false });
   if (!gl) { document.documentElement.classList.add('flotte-sans'); return; }
@@ -118,10 +126,11 @@ void main(){
     const decale = fixe ? 0 : Math.round((Y - debord - haut0) * dpr) / dpr, dedans = fixe ? 0 : Y - haut0 - decale;
     if (!fixe && decale !== pose) { pose = decale; c.style.transform = 'translate3d(0,' + decale + 'px,0)'; }
     sy += (Y - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
-    let bouge = Math.abs(Y - sy) > .3;
+    let bouge = !fixe && Math.abs(Y - sy) > .3;
     // sections sombres à l'écran -> bandes (haut, bas) en pixels du canevas, depuis le haut
     bandes.fill(-1e5); let j = 0; const marge = H * .4;
-    for (const z of nuits) { if (j > 6) break; const q = z.getBoundingClientRect();
+    if (fixe) { bandes[0] = -1e5; bandes[1] = 1e5; j = 8; }
+    for (const z of nuits) { if (fixe) break; if (j > 6) break; const q = z.getBoundingClientRect();
       if (q.bottom < -marge || q.top > H + marge) continue;
       // Fusionner le film et le rendu photo pour éviter un flash à leur jonction.
       const haut = z === nuits[0] ? -2 * H : q.top;
@@ -143,7 +152,7 @@ void main(){
     gl.uniform2f(uR, c.width, H * k);
     gl.uniform1f(uO, H * k + dedans * k - c.height);
     if (now - dernierTemps > 30 || bouge) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
-    gl.uniform1f(uS, -(sy / H) * K);
+    gl.uniform1f(uS, fixe ? 0 : -(sy / H) * K);
     gl.uniform1f(uF, (tel ? .17 : .26) * H * k);
     gl.uniform4f(uB0, bandes[0], bandes[1], bandes[2], bandes[3]); gl.uniform4f(uB1, bandes[4], bandes[5], bandes[6], bandes[7]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -152,9 +161,14 @@ void main(){
     if (bouge) id = requestAnimationFrame(image);
     else if (!calme) id = requestAnimationFrame(attendre);
   };
-  const attendre = n2 => { id = 0; if (mouvement || n2 - dernierTemps > 32) image(n2); else id = requestAnimationFrame(attendre); };
-  const lancer = () => { mouvement = true; if (!id) id = requestAnimationFrame(image); };
-  addEventListener('scroll', lancer, { passive: true });
+  // Tactile : le fond ne dépend plus du défilement ; il se fige pendant le geste (le processeur graphique reste au
+  // défilement) et reprend 0,2 s après.
+  let geste = 0, enGeste = false;
+  const attendre = n2 => { id = 0; if (enGeste) return; if (mouvement || n2 - dernierTemps > 32) image(n2); else id = requestAnimationFrame(attendre); };
+  const lancer = () => { mouvement = true; if (!id && !enGeste) id = requestAnimationFrame(image); };
+  if (fixe) addEventListener('scroll', () => { enGeste = true; if (id) { cancelAnimationFrame(id); id = 0; }
+    clearTimeout(geste); geste = setTimeout(() => { enGeste = false; lancer(); }, 200); }, { passive: true });
+  else addEventListener('scroll', lancer, { passive: true });
   // Redimensionner et redessiner dans la même image, y compris en rotation.
   let redimensionner = false;
   addEventListener('resize', () => { redimensionner = true; lancer(); });
