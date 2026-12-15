@@ -1,0 +1,32 @@
+# Dépôt PUBLIC servi tel quel par GitHub Pages : tout fichier commité est en ligne.
+# Secrets et configurations locales : jamais dans le dépôt.
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+*secret*
+*credential*
+*.token
+.npmrc
+# Outils et éditeurs
+.claude/
+.vscode/
+.idea/
+node_modules/
+# Notes de travail (seraient publiées en ligne)
+CLAUDE.md
+AGENTS.md
+NOTES*.md
+# Fichiers système et sauvegardes
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.bak
+*.tmp
+*.zip
+*.7z
+*.blend1

@@ -1,0 +1,4 @@
+Contact: mailto:contact@gravitik.fr
+Expires: 2027-12-15T00:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://gravitik.fr/.well-known/security.txt

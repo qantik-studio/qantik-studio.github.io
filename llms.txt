@@ -1,0 +1,43 @@
+# Gravitik
+
+> Gravitik est un studio 3D de Marseille qui transforme des plans et des photos en démos 3D interactives et en vidéos immersives : visiter un logement ou un lieu, choisir son étage dans une tour, parcourir un lotissement, présenter une machine en vue éclatée ou suivre une activité en 3D. Les démos s'ouvrent dans le navigateur, sur téléphone comme sur ordinateur, sans application.
+
+## Faits clés
+- Entreprise : Gravitik, studio de Teddy Pouypoudat, entrepreneur individuel (micro-entreprise) à Marseille, France. SIREN 981 800 279. Contact : contact@gravitik.fr.
+- Clients visés : promoteurs immobiliers, agences, architectes, hôtels et locations de vacances, industriels, garages, campings.
+- Prix de départ : maquette 3D dès 290 €, immersion 3D (choisir l'étage ou la pièce, plongée façon drone) dès 490 €, visite 3D d'une pièce dès 490 €, Tour 360 3D (extérieur en vraie 3D, Gaussian splatting) dès 790 €, images et film 3D dès 290 €. Prix nets, TVA non applicable (article 293 B du CGI). Réalisme poussé (rendu Unreal Engine) et grands projets : sur devis.
+- Déroulé : appel gratuit de 20 minutes, devis à prix fixe sous 48 heures, première version à essayer, deux séries de retouches si besoin. Délai : une à trois semaines selon la formule, date écrite dans le devis.
+- Maquette d'essai gratuite : un premier aperçu simple du projet en 3D en moins de 48 heures, une par client, sans engagement.
+- Documents à fournir : des plans, des photos, un croquis, une adresse ou une simple description suffisent pour commencer.
+- La démo appartient au client : partage par un lien ou intégration à son site.
+- Tournage drone et photos sur place à Marseille et alentours ; plus loin, sur devis.
+- Les démos du site sont des exemples complets qui fonctionnent vraiment ; les noms, prix et disponibilités qui y figurent sont inventés pour la démonstration.
+
+## Services
+- [Choisir son étage en 3D](https://gravitik.fr/choisir-son-etage/) : l'acheteur choisit son étage dans la tour, voit la vraie vue et entre dans l'appartement.
+- [Plan de lotissement interactif en 3D](https://gravitik.fr/plans-interactifs/) : filtrer par budget, ouvrir la fiche d'une maison avec son plan et son orientation, comparer, demander une visite.
+- [Faire visiter un lieu en 3D](https://gravitik.fr/maquettes-3d/) : villa, hôtel, entrepôt, à manipuler sur téléphone et ordinateur.
+- [Vue éclatée 3D d'une machine](https://gravitik.fr/vues-eclatees/) : chaque pièce se détache, se nomme et se remet en place ; pour les salons, le site et la formation.
+- [Suivre son activité en 3D](https://gravitik.fr/pilotage-3d/) : garage, camping ou location en 3D, relié aux outils existants.
+- [Maison en 3D à 360°](https://gravitik.fr/rendu-photo/) : la maison avec son jardin et son paysage, à faire tourner du doigt.
+- [Films d'architecture en un seul plan](https://gravitik.fr/films-immersifs/) : comme un drone qui entre dans la maison, faits à partir des plans, pour vendre avant de construire.
+
+## Studio
+- [Tarifs](https://gravitik.fr/tarifs/) : les formules, les options et leurs prix.
+- [Comment on travaille](https://gravitik.fr/comment-on-travaille/) : de l'idée à la mise en ligne.
+- [Questions fréquentes](https://gravitik.fr/faq/) : prix, délais, documents à fournir.
+- [À propos](https://gravitik.fr/a-propos/) : le studio et son fondateur.
+- [Contact](https://gravitik.fr/contact/) : devis, question rapide, appel de 20 minutes offert.
+
+## Réalisations (démos à essayer)
+- [Toutes les réalisations](https://gravitik.fr/realisations/)
+- [Les Deux Voiles](https://gravitik.fr/realisations/tour/) : une tour face au port de Marseille ; choix de l'étage, vraie vue à chaque heure du jour, appartement témoin.
+- [Mas provençal](https://gravitik.fr/realisations/mas/) : une maison en 3D avec sa lumière, son jardin et ses collines.
+- [Appartement témoin](https://gravitik.fr/realisations/salon/) : un salon de 28 m² face à la mer, à parcourir d'un point de vue à l'autre.
+- [Domaine des Oliviers](https://gravitik.fr/realisations/lotissement/) : plan de lotissement interactif.
+- [Villa Soléa](https://gravitik.fr/realisations/solea/) : ouvrir le toit d'une villa de location, du jour au soir.
+- [Atlas Nord](https://gravitik.fr/realisations/atlas/) : le chemin d'une commande dans un entrepôt.
+- [Moteur 4 cylindres](https://gravitik.fr/realisations/moteur/) : vue éclatée d'un moteur.
+- [Garage Horizon](https://gravitik.fr/realisations/garage/) : l'atelier d'un garage en 3D, relié à son logiciel.
+- [Camping Les Pins Bleus](https://gravitik.fr/realisations/camping/) : arrivées, ménage et occupation en direct.
+- [Villa Solenne](https://gravitik.fr/realisations/villa/) : tickets, prestataires et échéances d'une location.
