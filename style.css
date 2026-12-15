@@ -574,7 +574,7 @@ html.essai-ouvert .dock{opacity:0;pointer-events:none}
   .haut:hover{background:rgba(14,14,18,.72)}
   .tuile:hover{transform:none;box-shadow:0 0 0 1px rgba(255,255,255,.1)}.tuile:hover i{transform:none}
 }
-a,button,[role=tab],label{-webkit-tap-highlight-color:transparent}
+a,button,[role=tab],label,summary{-webkit-tap-highlight-color:transparent}
 /* fermeture de la fenêtre : le voile s'efface en fondu, l'en-tête disparaît d'abord (plus de superposition avec la barre du site) */
 .essai.sort::backdrop{animation:fondu-sortie .3s var(--ease-in) forwards}@keyframes fondu-sortie{to{opacity:0}}
 .essai .eh{transition:opacity .12s linear}.essai.sort .eh{opacity:0}
@@ -1329,8 +1329,8 @@ html.pile main>.pile-cache{visibility:hidden}
 .sv-c b{display:block;font-size:19px;font-weight:650;letter-spacing:-.02em}
 .sv-c small{display:block;margin-top:6px;font-size:14.5px;line-height:1.45;color:#a3a3a3}
 .sv-c:first-child{background:#fff;border-color:#fff;color:#000}.sv-c:first-child small{color:#555}
-.sv-c:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.09)}
-.sv-c:first-child:hover{background:#eeff1f;border-color:#eeff1f}
+@media (hover:hover){.sv-c:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.09)}
+.sv-c:first-child:hover{background:#eeff1f;border-color:#eeff1f}}
 .sv-k{position:relative;display:block;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#141210;cursor:pointer;transform-origin:50% 100%;
   box-shadow:0 40px 120px -40px rgba(63,123,255,.35),0 30px 80px -30px rgba(0,0,0,.8)}
 .sv-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
@@ -1378,9 +1378,9 @@ html.pile main>.pile-cache{visibility:hidden}
 .flotte .sv-c small{color:var(--mute)}
 .flotte .sv-c:first-child{background:#0b0b0e;border-color:#0b0b0e;color:#fff}
 .flotte .sv-c:first-child small{color:#b9bdc6}
-.flotte .sv-c:hover{border-color:rgba(11,11,20,.22);background:rgba(255,255,255,.9)}
+@media (hover:hover){.flotte .sv-c:hover{border-color:rgba(11,11,20,.22);background:rgba(255,255,255,.9)}
 .flotte .sv-c:first-child:hover{background:#eeff1f;border-color:#eeff1f;color:#0b0b0b}
-.flotte .sv-c:first-child:hover small{color:#3a3a3a}
+.flotte .sv-c:first-child:hover small{color:#3a3a3a}}
 .flotte .sv-k{box-shadow:0 34px 90px -40px rgba(20,30,60,.45)}
 .flotte .fd,.flotte .fd-c{background:transparent}
 .flotte .fd-k{box-shadow:0 40px 110px -45px rgba(20,30,60,.5)}
@@ -1412,7 +1412,7 @@ main .btn.o,.nav .btn.o,.on-dark .btn.o{background:#fff;color:#0c162b;border-col
 main .btn.o:focus-visible,.nav .btn.o:focus-visible{outline:3px solid #3f7bff;outline-offset:3px}
 @media (hover:hover){main .btn.o:hover,.nav .btn.o:hover{background:var(--fluo);border-color:var(--fluo);color:#0a0a0a}}
 main .cat:not(.dark) p.l,main .blk:not(.on-dark) p.l,.flotte .sv p.l{color:#172541}
-main .on-dark p.l,main .dark p.l,main .hero.on-dark .in>p,main .fin-etapes span,.flotte .sv-c:first-child:not(:hover) small,.dbar .dt{color:#fff}
+main .on-dark p.l,main .dark p.l,main .hero.on-dark .in>p,main .fin-etapes span,.flotte .sv-c:first-child small,.dbar .dt{color:#fff}
 .relance.reduit.rl-occupe .rl-p{opacity:0;visibility:hidden;pointer-events:none;transition:none}
 /* Premier passage : limiter les masques et les flous sur les calques mobiles. */
 .flotte .offre .ap span{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff;color:#101827}
@@ -1474,3 +1474,23 @@ button.btn{font-family:inherit}
 @media (prefers-reduced-motion:reduce){.defile{animation:none}}
 /* 15/12 : pendant le film de la maison, le fond est figé (flotte.js, « flotte-gel ») : son cadre est fixé à l'écran. */
 .flotte-gel #flotte-cadre{position:fixed;top:0;bottom:auto;height:100lvh}
+/* 15/12, Teddy sur iPhone : « visite Standard et Ultra, on ne sait pas lequel on a choisi ; Standard est jaune ou noir
+   selon qu'on laisse le doigt dessus ». Ce sont deux liens : flèche « ouvrir » sur chacun, plus de survol au doigt
+   (le jaune restait collé), un léger enfoncement au toucher. */
+.sv-c b{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sv-c b::after{content:"";flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14m-6-6 6 6-6 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14m-6-6 6 6-6 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.sv-c{transition:transform .25s var(--ease),background .3s,border-color .3s}
+.sv-c:active{transform:scale(.98)}
+/* 15/12, iPhone : titres des sections, mots qui montent un à un quand le titre lui-même arrive à l'écran (site.js,
+   « attend ») ; avant, ils montaient trop tôt, pendant que le titre était encore pâle. */
+.vu .attend .w>span{transform:translateY(105%)}
+@media (pointer:coarse){.attend-fini .w>span{transition:transform .8s cubic-bezier(.2,.75,.25,1) var(--wd,0s)}}
+/* 15/12, iPhone : le cadre du film de la maison arrive penché puis se redresse, et recule à la fin, liés au défilement
+   par Safari lui-même (comme sur ordinateur, sans JavaScript pendant le geste). */
+@supports (animation-timeline: view()){@media (pointer:coarse) and (prefers-reduced-motion:no-preference){
+ .fd-s{view-timeline:--film}.fd-c{perspective:1800px}
+ .fd-k{animation:film-entre linear both,film-sort linear forwards;animation-timeline:--film,--film;
+   animation-range:entry 0% entry 100%,exit 0% exit 100%;animation-timing-function:cubic-bezier(.33,1,.68,1),ease-in-out}
+ @keyframes film-entre{from{opacity:.25;translate:0 120px;rotate:x 16deg;scale:.8}}
+ @keyframes film-sort{to{opacity:.45;translate:0 -70px;scale:.92}}
+}}

@@ -168,6 +168,14 @@ const apparait = new IntersectionObserver(es => es.forEach(e => { if (e.isInters
 // ce qui est déjà passé au-dessus de l'écran (retour arrière, rechargement plus bas) reste affiché, sans rejouer son apparition
 blocs.forEach(b => { if (b.getBoundingClientRect().bottom < 0) b.classList.add('vu'); else apparait.observe(b); });
 const hero = $('.hero'); if (hero) requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('vu')));
+// Tactile (15/12, Teddy : « il manque les titres qui pop fluidement ») : les mots d'un titre de section montent un à un
+// quand le titre lui-même entre bien à l'écran, plus quand le haut de sa section arrive.
+if (tactile && !calme.matches && 'IntersectionObserver' in window) {
+  const titres = $$('main h2').filter(h => h.querySelector('.w') && !h.closest('.hero') && h.getBoundingClientRect().top > innerHeight * .78);
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const h = e.target; io.unobserve(h);
+    h.classList.add('attend-fini'); requestAnimationFrame(() => h.classList.toggle('attend', false)); }), { rootMargin: '0px 0px -22% 0px' });
+  titres.forEach(h => { h.querySelectorAll('.w>span').forEach((x, i) => x.style.setProperty('--wd', (i * .07) + 's')); h.classList.add('attend'); io.observe(h); });
+}
 
 // reflet des boutons qui suit le pointeur
 document.addEventListener('pointermove', e => { const b = e.target.closest && e.target.closest('.btn'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--mx', (e.clientX - r.left) + 'px'); b.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
@@ -291,6 +299,7 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
   const s = sec.querySelector('.fd-s'), c = sec.querySelector('.fd-c'), v = sec.querySelector('.fd-v'), o = sec.querySelector('.fd-o'),
     bas = sec.querySelector('.fd-b'), barre = sec.querySelector('.fd-p i'), blocs = [...sec.querySelectorAll('.fd-t')], k = sec.querySelector('.fd-k');
   if (calme || !v) return;
+  const filmCss = tactile && CSS.supports && CSS.supports('animation-timeline: view()');
   const IPS = 30, ARRET = 20.9;   // film rendu dans Unreal à 30 images par seconde, 21 s : on s'arrête quelques images avant la fin (« ended » ferait revenir au début)
   // défilement (0 à 1) → secondes de film ; les paliers presque plats sont ceux où une phrase se lit
   const T = [[0, 0], [0.03, 0.35], [0.17, 2.4], [0.3, 7.6], [0.34, 8.5], [0.48, 9.9], [0.56, 12.3], [0.6, 13.0], [0.75, 14.9],
@@ -358,9 +367,10 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
     const lis = 1 - Math.pow(1 - .07, dt / 16.7); sx += (mx - sx) * lis; sy += (my - sy) * lis;
     if (Math.abs(mx - sx) < 2e-3) sx = mx; if (Math.abs(my - sy) < 2e-3) sy = my;
     const base = centre.matches ? 'translate(-50%,-50%) ' : '', y = ((1 - E) * 120 - S * 70).toFixed(1), z = (.8 + .2 * E - .08 * S).toFixed(4);
-    ecrire(k, 'transform', E < .999 ? `${base}perspective(1800px) translate3d(0,${y}px,0) rotateX(${((1 - E) * 16).toFixed(2)}deg) scale(${z})`
+    // Tactile avec Safari récent : le cadre est animé par le CSS, lié au défilement (style.css, « --film »).
+    if (!filmCss) ecrire(k, 'transform', E < .999 ? `${base}perspective(1800px) translate3d(0,${y}px,0) rotateX(${((1 - E) * 16).toFixed(2)}deg) scale(${z})`
       : `${base}translate3d(0,${y}px,0) scale(${z})`);
-    ecrire(k, 'opacity', ((.25 + .75 * E) * (1 - .55 * S)).toFixed(3));
+    if (!filmCss) ecrire(k, 'opacity', ((.25 + .75 * E) * (1 - .55 * S)).toFixed(3));
     ecrire(v, 'transform', `translate3d(${(-sx * .9).toFixed(2)}%,${(-(1 - E) * 5 - sy * .7).toFixed(2)}%,0) scale(${(1.025 + .02 * fin + .005 * sortie + .16 * (1 - E)).toFixed(4)})`);
     ecrire(o, 'opacity', courbe(VOILE, p).toFixed(3));
     ecrire(bas, 'opacity', doux(borne((fait - (course - H * .6)) / (H * .6))).toFixed(3));
