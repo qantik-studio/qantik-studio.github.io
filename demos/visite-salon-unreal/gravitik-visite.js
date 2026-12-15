@@ -84,22 +84,45 @@
   const etroit = matchMedia('(max-width:640px)');
   const libelles = () => pts.querySelectorAll('button').forEach((b) => { b.textContent = etroit.matches ? COURTS[b.dataset.k] : longs[b.dataset.k]; });
   libelles(); etroit.addEventListener('change', libelles);
-  const montrer = (v) => { aide.style.display = v ? 'block' : 'none'; };
-  // repère de destination : un tapotement ou un clic bref (sans glisser) fait avancer le visiteur vers ce point
-  let dep = null;
-  cv.addEventListener('pointerdown', (e) => { dep = { x: e.clientX, y: e.clientY, t: performance.now() }; });
-  cv.addEventListener('pointerup', (e) => {
-    if (!dep || e.button > 0) return;
-    const d = Math.hypot(e.clientX - dep.x, e.clientY - dep.y), dt = performance.now() - dep.t; dep = null;
-    if (d > Math.max(10, innerWidth * 0.035) || dt > 600) return;
-    const r = document.createElement('div'); r.className = 'gk-cible'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
-    document.body.appendChild(r); setTimeout(() => r.remove(), 800);
+  // L'anneau est rendu en 3D par le pion. L'invite tactile laisse passer le geste.
+  const invite = document.createElement('div');
+  invite.className = 'gk-invite';
+  invite.setAttribute('role','status');
+  invite.hidden = true;
+  invite.innerHTML = '<span aria-hidden="true"></span>Touchez le sol pour avancer';
+  document.body.appendChild(invite);
+  let attente, debut, guider = doigt && !sessionStorage.gkMarche;
+  const cacher = () => { clearTimeout(attente); invite.hidden = true; };
+  const indiquer = () => {
+    if (!guider || aide.style.display === 'block') return;
+    invite.hidden = false;
+    attente = setTimeout(() => { guider = false; cacher(); }, 9500);
+  };
+  const montrer = v => {
+    aide.style.display = v ? 'block' : 'none';
+    ab.setAttribute('aria-expanded', String(v));
+    if (v) cacher(); else indiquer();
+  };
+  cv.addEventListener('pointerdown', e => {
+    debut = e.isPrimary && { x:e.clientX, y:e.clientY, id:e.pointerId };
   });
+  cv.addEventListener('pointercancel', () => { debut = null; });
+  cv.addEventListener('pointerup', e => {
+    if (!debut || e.pointerId !== debut.id) return;
+    const d = Math.hypot(e.clientX - debut.x, e.clientY - debut.y);
+    debut = null;
+    if (d > Math.max(8, innerWidth * .035)) return;
+    guider = false; cacher();
+    if (doigt) sessionStorage.gkMarche = '1';
+    pts.querySelectorAll('button').forEach(b => b.removeAttribute('aria-pressed'));
+  });
+  pts.addEventListener('click', () => { guider = false; cacher(); });
   $('qk-aide-ok').addEventListener('click', () => { montrer(false); cv.focus(); });
   ab.addEventListener('click', () => montrer(aide.style.display !== 'block'));
   // l'interface apparaît quand la couverture du moteur s'est levée
   const pret = () => { document.documentElement.classList.add('gk-visite');
-    if (!sessionStorage.qkAide) { sessionStorage.qkAide = 1; montrer(true); } };
+    if (doigt) { touche(0); indiquer(); }
+    else if (!sessionStorage.qkAide) { sessionStorage.qkAide = 1; montrer(true); } };
   const t = setInterval(() => { const c = $('cover');
     if (!c || getComputedStyle(c).display === 'none' || c.hidden || +getComputedStyle(c).opacity < .05) { clearInterval(t); pret(); } }, 300);
 })();
