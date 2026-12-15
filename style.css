@@ -1450,19 +1450,11 @@ main .on-dark p.l,main .dark p.l,main .hero.on-dark .in>p,main .fin-etapes span,
   @keyframes apparition-mobile{from{opacity:0;transform:translateY(8px)}}
 }
 
-/* 15/12, Teddy sur iPhone : « ça saccade » au défilement. Sur écran tactile, le fond animé est fixé à l'écran (flotte.js)
-   et les arrivées au défilement deviennent des animations lancées une fois (site.js, « entre ») : Safari les joue sans
-   attendre le JavaScript, qui suit toujours le doigt avec du retard. */
-.flotte-fixe #flotte-cadre{position:fixed;top:0;bottom:auto;height:100lvh;contain:strict}
-.flotte-fixe #flotte-fond{height:100lvh;will-change:auto}
 .entre{opacity:.2;transform:translate3d(0,40px,0) scale(.96)}
 .entre.entre-ok{opacity:1;transform:none;transition:opacity .7s var(--ease) var(--entre-d,0s),transform .9s var(--ease) var(--entre-d,0s)}
 @media (prefers-reduced-motion:reduce){.entre{opacity:1;transform:none}}
 /* boutons : la police du site (un <button> ne l’hérite pas tout seul) */
 button.btn{font-family:inherit}
-/* 15/12 (3), iPhone (« le fond ne bouge plus au scroll ») : le canevas revient dans la page (cadre absolu de <main>), haut
-   de 2,6 écrans ; flotte.js y dessine soie et dégradés collés à la page et ne le recentre qu'au besoin. */
-.flotte-page #flotte-fond{height:260lvh}
 /* 15/12 : arrivées au défilement sur écran tactile, liées au défilement par Safari lui-même (site.js, « defile ») : le texte
    monte en place, les démos et les cartes montent en se redressant, au rythme du doigt. */
 @supports (animation-timeline: view()){
@@ -1494,9 +1486,14 @@ button.btn{font-family:inherit}
  @keyframes film-entre{from{opacity:.25;translate:0 120px;rotate:x 16deg;scale:.8}}
  @keyframes film-sort{to{opacity:.45;translate:0 -70px;scale:.92}}
 }}
-/* 15/12, iPhone : le fond défile plus lentement que la page (flotte.js, « flotte-para »), glissé par Safari lui-même. */
-@supports (animation-timeline: scroll()){
- .flotte-para #flotte-fond{animation:flotte-para linear both;animation-timeline:scroll(root)}
- .flotte-para.flotte-gel #flotte-fond{animation:none}
- @keyframes flotte-para{from{translate:0 0}to{translate:0 var(--para,0px)}}
+/* Le dégradé est peint dans la page. Les motifs animés sont transparents au-dessus. */
+#flotte-cadre.fond-mobile{top:0;background:#f0f4fc;--fondu:17vh;--fondu:17lvh}
+.fond-mobile i{position:absolute;inset-inline:0;background:#080e21}
+.fond-mobile i::before,.fond-mobile i::after{
+  content:"";position:absolute;inset-inline:0;height:calc(2 * var(--fondu));
+  background:linear-gradient(#080e21,#162c60 26%,#426aca 50%,#c2d3f5 76%,#f0f4fc);
 }
+.fond-mobile i:not(:first-child)::before{top:calc(-1 * var(--fondu));transform:scaleY(-1)}
+.fond-mobile i:not(:last-child)::after{bottom:calc(-1 * var(--fondu))}
+.fond-mobile i:first-child::before,.fond-mobile i:last-child::after{content:none}
+.fond-mobile + #flotte-fond{position:fixed;z-index:-1;pointer-events:none;height:100vh;height:100lvh;will-change:auto}
