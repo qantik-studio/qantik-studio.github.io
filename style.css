@@ -1363,3 +1363,15 @@ html.pile main>.pile-cache{visibility:hidden}
 /* Gravitik : bloc « Parlons de votre projet » plus aéré */
 .end.cta h2+p.l{margin:clamp(18px,2vw,26px) 0 0}
 .end.cta p.l+.row{margin-top:clamp(30px,3.6vw,48px);gap:14px}
+/* Gravitik, 15/12 : accueil « qui flotte ». Après l'ouverture sombre (en-tête, visite, film), les sections n'ont plus de
+   fond : le fond animé (fond.js) passe derrière toute la page et défile plus lentement qu'elle, textes et images glissent
+   un peu en décalage (site.js, « flotte »). Le pied de page reste sombre. */
+.flotte main>.cat,.flotte main>.pin,.flotte main .pin>.cat,.flotte main>.blk{background:transparent;border-top:0;box-shadow:none}
+.flotte main>.end.cta{background:transparent;color:var(--ink);min-height:0}
+.flotte main>.end.cta p.l{color:var(--mute)}
+.flotte main>.end.cta .fin-etapes li{background:rgba(255,255,255,.62);border-color:rgba(11,11,20,.08);box-shadow:0 18px 50px -30px rgba(20,30,60,.35)}
+.flotte main>.end.cta .fin-etapes span{color:var(--mute)}
+.flotte main>.end.cta .fin-etapes li:nth-child(3)::before{background:var(--ink);color:#fff}
+.flotte main>.cat>.md .media{box-shadow:0 34px 90px -40px rgba(20,30,60,.45)}
+.flotte .flt{will-change:translate}
+@media (prefers-reduced-motion:reduce){.flotte .flt{translate:none!important;will-change:auto}}
