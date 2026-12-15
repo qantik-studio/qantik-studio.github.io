@@ -31,11 +31,12 @@ float bd(vec2 a,float y){return smoothstep(a.x-F,a.x+F,y)*(1.-smoothstep(a.y-F,a
 float trait(float x,float l){float d=abs(fract(x)-.5),w=fwidth(x);return 1.-smoothstep(l*w,(l+1.2)*w,d);}
 void main(){
  float y=r.y-gl_FragCoord.y;
- float N=max(max(bd(b0.xy,y),bd(b0.zw,y)),max(bd(b1.xy,y),bd(b1.zw,y)));
  vec2 uv=(gl_FragCoord.xy-.5*r)/r.y;uv.y+=s;
  float T=t*.045;
  vec2 q=vec2(fbm(uv*1.25+vec2(0.,T)),fbm(uv*1.25+vec2(4.7,-T*.8)));
  float f=fbm(uv*.9+2.5*q+vec2(T*.6,1.3));
+ y+=F*.32*(q.x-.5);
+ float N=max(max(bd(b0.xy,y),bd(b0.zw,y)),max(bd(b1.xy,y),bd(b1.zw,y)));
  float soie=smoothstep(.25,.85,f);
  float onde=.5+.5*sin(f*14.+q.x*6.-T*3.);
  // filaments nets sur les arêtes, et lignes très fines entre eux (du détail qui défile)
@@ -49,10 +50,16 @@ void main(){
  // clair : bleu très pâle, la même soie en reflets, filaments bleus
  vec3 lt=vec3(.955,.965,.985);
  lt=mix(lt,vec3(.83,.88,.97),soie*.6);
- lt=mix(lt,vec3(.70,.79,.98),pow(soie,2.2)*onde*.45);
- lt=mix(lt,bleu,fil*.5);
+ lt=mix(lt,vec3(.40,.63,1.),pow(soie,2.2)*onde*.55);
+ lt=mix(lt,bleu,fil*.68);
  lt=mix(lt,vec3(.45,.55,.78),fin*.10);
+ float bord=4.*N*(1.-N);
+ // Attenuer les reflets sous les petits textes, surtout en portrait.
+ float portrait=1.-smoothstep(.72,1.15,r.x/r.y);
+ dk=mix(dk,min(dk,vec3(.18,.37,.78)),.55+.45*portrait);
  vec3 col=mix(lt,dk,N);
+ col=mix(col,vec3(.17,.39,.94),bord*bord*(.30+.24*onde));
+ col+=vec3(.02,.07,.14)*fil*bord;
  // poussière : petits points nets, plus proches, qui défilent plus vite que la soie
  vec2 dp=gl_FragCoord.xy/r.y*12.+vec2(0.,s*24.),di=floor(dp),df=fract(dp)-.5;
  float hz=h(di+11.3);
@@ -72,7 +79,7 @@ void main(){
   // définition : pleine sur ordinateur (jusqu'à 1600 px de large), réduite sur téléphone
   let W = innerWidth, H = innerHeight, k = 1, tel = false;
   const taille = () => { W = innerWidth; H = innerHeight; tel = W < 821;
-    k = Math.min(tel ? .7 : 1, (tel ? 900 : 1600) / Math.max(W, H));
+    k = Math.min(1, (tel ? 900 : 1600) / Math.max(W, H));
     c.width = Math.round(W * k); c.height = Math.round(H * k); gl.viewport(0, 0, c.width, c.height); };
 
   // blocs qui glissent en décalage : [sélecteur, vitesse] ; positive = plus lent que la page, négative = plus rapide
@@ -85,11 +92,11 @@ void main(){
   const mesurer = () => { els.forEach(o => { const q = o.el.getBoundingClientRect(); o.y = q.top + scrollY - o.d; o.h = q.height; }); };
 
   // inertie : fond et blocs rejoignent leur place en ~0,2 s (fond ~0,35 s), sans dépendre de la cadence de l'écran
-  let sy = scrollY, id = 0, avant = performance.now(), t0 = avant, dernierTemps = 0;
-  const K = calme ? 0 : .3;                       // le fond monte à 40 % de la vitesse de la page (0,3 / 0,75)
+  let mouvement = false, sy = scrollY, id = 0, avant = performance.now(), t0 = avant, dernierTemps = 0;
+  const K = calme ? 0 : .24;
   const bandes = new Float32Array(8);
   const image = now => {
-    id = 0; const dt = Math.min(64, now - avant); avant = now;
+    id = 0; mouvement = false; const dt = Math.min(64, now - avant); avant = now;
     const Y = scrollY;
     sy += (Y - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
     let bouge = Math.abs(Y - sy) > .3;
@@ -97,19 +104,26 @@ void main(){
     const a = 1 - Math.exp(-dt / 200);
     for (const o of els) {
       const ctr = o.y + o.h / 2 - Y - H / 2;
-      o.cible = Math.abs(ctr) > H * 1.8 ? o.cible : Math.max(-1.2, Math.min(1.2, ctr / H)) * H * o.v * (tel ? .5 : 1);
-      const d = o.d + (o.cible - o.d) * a, r = Math.round(d * 10) / 10;
+      o.cible = -Math.tanh(ctr / H) * Math.min(H, 1000) * o.v * (tel ? .44 : 1.22);
+      // Arrondir uniquement la valeur CSS pour laisser converger le mouvement.
+      o.d += (o.cible - o.d) * a;
+      const d = o.d, r = Math.round(d * 10) / 10;
       if (Math.abs(o.cible - d) > .15) bouge = true;
-      if (r !== o.d) { o.d = r; o.el.style.translate = '0 ' + r + 'px'; }
+      if (r !== o.affiche) { o.affiche = r; o.el.style.translate = '0 ' + r + 'px'; }
     }
     // sections sombres à l'écran -> bandes (haut, bas) en pixels du canevas, depuis le haut
     bandes.fill(-1e5); let j = 0; const marge = H * .4;
     for (const z of nuits) { if (j > 6) break; const q = z.getBoundingClientRect();
-      if (q.bottom < -marge || q.top > H + marge) continue; bandes[j++] = q.top * k; bandes[j++] = q.bottom * k; }
+      if (q.bottom < -marge || q.top > H + marge) continue;
+      // Fusionner le film et le rendu photo pour eviter un eclair clair entre eux.
+      const haut = z === nuits[0] ? -2 * H : q.top;
+      const bas = z === nuits[nuits.length - 1] ? 3 * H : q.bottom;
+      if (j && haut * k <= bandes[j-1] + 1) bandes[j-1] = bas * k;
+      else { bandes[j++] = haut * k; bandes[j++] = bas * k; } }
     gl.uniform2f(uR, c.width, c.height);
     if (now - dernierTemps > 30 || bouge) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
     gl.uniform1f(uS, -(sy / H) * K);
-    gl.uniform1f(uF, (tel ? .14 : .22) * H * k);
+    gl.uniform1f(uF, (tel ? .17 : .26) * H * k);
     gl.uniform4f(uB0, bandes[0], bandes[1], bandes[2], bandes[3]); gl.uniform4f(uB1, bandes[4], bandes[5], bandes[6], bandes[7]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // tant que quelque chose glisse : image suivante ; sinon le fond vit doucement (30 i/s), arrêté si l'onglet est caché
@@ -117,8 +131,8 @@ void main(){
     if (bouge) id = requestAnimationFrame(image);
     else if (!calme) id = requestAnimationFrame(attendre);
   };
-  const attendre = n2 => { id = 0; if (n2 - dernierTemps > 32) image(n2); else id = requestAnimationFrame(attendre); };
-  const lancer = () => { if (!id) id = requestAnimationFrame(image); };
+  const attendre = n2 => { id = 0; if (mouvement || n2 - dernierTemps > 32) image(n2); else id = requestAnimationFrame(attendre); };
+  const lancer = () => { mouvement = true; if (!id) id = requestAnimationFrame(image); };
   addEventListener('scroll', lancer, { passive: true });
   addEventListener('resize', () => { taille(); mesurer(); lancer(); });
   document.addEventListener('visibilitychange', lancer);
