@@ -62,15 +62,31 @@
   document.body.appendChild(haut);
 
   $('qk-aide-l').innerHTML = (doigt
-    ? ['Glissez le doigt pour regarder autour de vous', 'Touchez le sol pour y marcher', 'Ou choisissez un point de vue en bas']
-    : ['Glissez avec la souris pour regarder', 'Cliquez au sol pour y marcher', 'Ou marchez avec Z Q S D ou les flèches', 'Les points de vue sont en bas']).map((t) => '<li>' + t + '</li>').join('');
+    ? ['Glissez le doigt pour regarder autour de vous', 'Touchez un endroit pour vous y rendre', 'Ou choisissez un point de vue en bas']
+    : ['Glissez avec la souris pour regarder', 'Cliquez un endroit pour vous y rendre', 'Ou marchez avec Z Q S D ou les flèches', 'Les points de vue sont en bas']).map((t) => '<li>' + t + '</li>').join('');
   // les boutons envoient la touche du point de vue, tenue 200 ms : le pion lit l'état des touches à chaque image
   const touche = (k) => { const o = { key: String(k), code: 'Digit' + k, keyCode: 48 + k, which: 48 + k, bubbles: true };
     [cv, document].forEach((c) => c.dispatchEvent(new KeyboardEvent('keydown', o)));
     setTimeout(() => [cv, document].forEach((c) => c.dispatchEvent(new KeyboardEvent('keyup', o))), 200); };
   pts.querySelectorAll('button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation();
     pts.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); touche(+b.dataset.k); cv.focus(); }));
+  // libellés courts sur téléphone : les cinq points de vue tiennent sur une rangée
+  const COURTS = { 1: 'Entrée', 2: 'Salon', 3: 'Repas', 4: 'Baie', 5: 'Lecture' };
+  const longs = {}; pts.querySelectorAll('button').forEach((b) => { longs[b.dataset.k] = b.textContent; b.title = b.textContent; });
+  const etroit = matchMedia('(max-width:640px)');
+  const libelles = () => pts.querySelectorAll('button').forEach((b) => { b.textContent = etroit.matches ? COURTS[b.dataset.k] : longs[b.dataset.k]; });
+  libelles(); etroit.addEventListener('change', libelles);
   const montrer = (v) => { aide.style.display = v ? 'block' : 'none'; };
+  // repère de destination : un tapotement ou un clic bref (sans glisser) fait avancer le visiteur vers ce point
+  let dep = null;
+  cv.addEventListener('pointerdown', (e) => { dep = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  cv.addEventListener('pointerup', (e) => {
+    if (!dep || e.button > 0) return;
+    const d = Math.hypot(e.clientX - dep.x, e.clientY - dep.y), dt = performance.now() - dep.t; dep = null;
+    if (d > Math.max(10, innerWidth * 0.035) || dt > 600) return;
+    const r = document.createElement('div'); r.className = 'gk-cible'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+    document.body.appendChild(r); setTimeout(() => r.remove(), 800);
+  });
   $('qk-aide-ok').addEventListener('click', () => { montrer(false); cv.focus(); });
   ab.addEventListener('click', () => montrer(aide.style.display !== 'block'));
   // l'interface apparaît quand la couverture du moteur s'est levée
