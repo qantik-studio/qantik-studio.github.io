@@ -20,6 +20,14 @@
   // Les blocs de texte et d'image ne flottent pas.
   const fixe = matchMedia('(pointer: coarse)').matches;
   if (fixe) document.documentElement.classList.add('flotte-page');
+  // Tactile (15/12, Teddy : « c'était mieux quand le fond était décalé du front ») : le fond défile plus lentement que la
+  // page (35 % de sa vitesse), mais c'est Safari qui le fait glisser (animation CSS liée au défilement, style.css
+  // « flotte-para ») : rien n'attend le JavaScript. La soie est dessinée pour suivre ce glissement ; seules les limites
+  // nuit / clair, collées aux sections, sont recalculées à chaque image. Sans cette fonction CSS : fond collé à la page.
+  const para = fixe && !calme && CSS.supports && CSS.supports('animation-timeline: scroll()'), KP = para ? .35 : 1;
+  if (para) document.documentElement.classList.add('flotte-para');
+  // Glissement appliqué par Safari au canevas, en px (lu sur le style calculé, au même défilement que scrollY).
+  const glisse = () => { if (!para || gel) return 0; const v = getComputedStyle(c).translate; const m = v && v !== 'none' ? v.split(' ') : 0; return m && m[1] ? parseFloat(m[1]) : 0; };
   const nuits = [...document.querySelectorAll('[data-nuit]')];
   const c = document.createElement('canvas'); c.id = 'flotte-fond'; c.setAttribute('aria-hidden', 'true');
   const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: false });
@@ -119,6 +127,7 @@ void main(){
   let filmA = 0, filmL = 0, gel = false;
   const virtuel = Y => Y - Math.min(Math.max(Y - filmA, 0), filmL), gelVoulu = Y => filmL > 0 && Y > filmA && Y < filmA + filmL;
   const mesurer = () => { if (!gel) haut0 = cadre.getBoundingClientRect().top + scrollY;
+    if (para) document.documentElement.style.setProperty('--para', ((1 - KP) * Math.max(0, document.documentElement.scrollHeight - innerHeight)).toFixed(1) + 'px');
     if (filmS && filmC) { filmA = filmS.getBoundingClientRect().top + scrollY; filmL = Math.max(0, filmS.offsetHeight - filmC.clientHeight); }
     els.forEach(o => { const q = o.el.getBoundingClientRect(); o.y = q.top + scrollY - o.d; o.h = q.height; }); };
 
@@ -134,8 +143,8 @@ void main(){
     // Poser le canevas sous l'écran, au pixel physique près, dans la même image que le dessin.
     // Tactile : on ne recentre que si l'écran s'est éloigné de plus de 0,3 écran du centre (il reste 0,5 écran de marge).
     // Film : cadre fixé en haut de l'écran, canevas remonté de sa marge.
-    const voulu = gel ? -debord : Math.round((Y - debord - haut0) * dpr) / dpr;
-    const decale = !fixe || pose !== pose || Math.abs(voulu - pose) > H * .3 || redessiner ? voulu : pose, dedans = gel ? debord : Y - haut0 - decale;
+    const G = glisse(), voulu = gel ? -debord : Math.round((Y - G - debord - haut0) * dpr) / dpr;
+    const decale = !fixe || pose !== pose || Math.abs(voulu - pose) > H * .3 || redessiner ? voulu : pose, dedans = gel ? debord : Y - G - haut0 - decale;
     redessiner = false;
     if (decale !== pose) { pose = decale; c.style.transform = 'translate3d(0,' + decale + 'px,0)'; }
     sy += (Yv - sy) * (calme ? 1 : 1 - Math.exp(-dt / 350));
@@ -165,7 +174,7 @@ void main(){
     gl.uniform1f(uO, H * k + dedans * k - c.height);
     if (now - dernierTemps > 30 || bouge) { gl.uniform1f(uT, calme ? 30 : (now - t0) / 1000 + 30); dernierTemps = now; }
     // Tactile : soie et poussière à la vitesse de la page (s = -Y/H), donc collées à elle entre deux dessins.
-    gl.uniform1f(uS, fixe ? -Yv / H : -(sy / H) * K); gl.uniform1f(uDV, fixe ? 12 : 24);
+    gl.uniform1f(uS, fixe ? -Yv * KP / H : -(sy / H) * K); gl.uniform1f(uDV, fixe ? 12 : 24);
     gl.uniform1f(uF, (tel ? .17 : .26) * H * k);
     gl.uniform4f(uB0, bandes[0], bandes[1], bandes[2], bandes[3]); gl.uniform4f(uB1, bandes[4], bandes[5], bandes[6], bandes[7]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -183,7 +192,8 @@ void main(){
   const verifier = n2 => { verif = 0; const Y = scrollY, g = gelVoulu(Y);
     if (g === gel && (gel || Math.abs(Math.round((Y - debord - haut0) * dpr) / dpr - pose) <= H * .3)) return;
     if (id) { cancelAnimationFrame(id); id = 0; } image(n2); };
-  if (fixe) addEventListener('scroll', () => { if (!verif) verif = requestAnimationFrame(verifier); }, { passive: true });
+  // Tactile avec glissement : limites nuit / clair redessinées à chaque image du geste.
+  if (fixe && !para) addEventListener('scroll', () => { if (!verif) verif = requestAnimationFrame(verifier); }, { passive: true });
   else addEventListener('scroll', lancer, { passive: true });
   // Redimensionner et redessiner dans la même image, y compris en rotation.
   let redimensionner = false;

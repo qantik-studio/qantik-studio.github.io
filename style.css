@@ -1494,3 +1494,9 @@ button.btn{font-family:inherit}
  @keyframes film-entre{from{opacity:.25;translate:0 120px;rotate:x 16deg;scale:.8}}
  @keyframes film-sort{to{opacity:.45;translate:0 -70px;scale:.92}}
 }}
+/* 15/12, iPhone : le fond défile plus lentement que la page (flotte.js, « flotte-para »), glissé par Safari lui-même. */
+@supports (animation-timeline: scroll()){
+ .flotte-para #flotte-fond{animation:flotte-para linear both;animation-timeline:scroll(root)}
+ .flotte-para.flotte-gel #flotte-fond{animation:none}
+ @keyframes flotte-para{from{translate:0 0}to{translate:0 var(--para,0px)}}
+}
