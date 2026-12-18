@@ -17,7 +17,7 @@ import { execSync } from 'node:child_process';
 const RACINE = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const BASE = 'https://gravitik.fr';
 // démo gérée dans une autre session : on la contrôle pour les secrets, pas pour le reste
-const DEMOS_A_PART = ['demos/visite-salon-unreal/'];
+const DEMOS_A_PART = ['demos/visite-ultra/'];
 const fichiers = execSync('git ls-files', { cwd: RACINE, encoding: 'utf8' }).split('\n').filter(Boolean);
 const lire = f => fs.readFileSync(path.join(RACINE, f), 'utf8');
 const problemes = [];
