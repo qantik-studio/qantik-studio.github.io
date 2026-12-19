@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Villa Céleste · visite · Gravitik</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="visite.css">
+</head>
+<body>
+<header class="barre">
+  <a class="marque" href="index.html" aria-label="Gravitik"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 15.8 78.1 32 50 48.2 21.9 32Z" fill="currentColor"/><path d="M20.4 34.3 48.4 50.9V83.3L20.4 67.1Z" fill="#9DA3AE"/><path d="M51.6 50.9 79.6 34.3V67.1L51.6 83.3Z" fill="#3F7BFF"/></svg><span>Gravitik</span></a>
+  <span class="barre-titre">Villa Céleste · visite</span>
+</header>
+
+<main class="page">
+  <section class="scene" aria-label="Visite de la villa">
+    <div class="cadre" id="cadre">
+      <img class="vue" id="vue" alt="">
+      <img class="vue vue-fondu" id="vue-fondu" alt="" hidden>
+      <video class="vue" id="passage" muted playsinline preload="auto" hidden></video>
+      <video class="vue" id="lumiere" muted playsinline preload="none" hidden></video>
+      <div class="reperes" id="reperes"></div>
+
+      <div class="piece" id="piece" hidden>
+        <canvas id="pano" aria-label="Panorama à 360°, glissez pour tourner"></canvas>
+        <div class="piece-haut">
+          <div class="boussole" id="boussole" aria-hidden="true"><i></i></div>
+          <div class="piece-nom"><strong id="piece-nom"></strong><span id="piece-detail"></span></div>
+          <button class="rond" id="fermer" type="button" aria-label="Fermer la pièce">✕</button>
+        </div>
+        <p class="piece-aide" id="piece-aide">Glissez pour regarder autour</p>
+      </div>
+
+      <div class="voile" id="voile"><span></span></div>
+    </div>
+
+    <div class="sous-cadre">
+      <span id="legende">Chargement…</span>
+      <div class="jour" id="jour" hidden>
+        <span>Soir</span>
+        <input type="range" id="jour-curseur" min="0" max="100" value="0" aria-label="Lumière du soir au midi">
+        <span>Midi</span>
+      </div>
+      <button class="lien" id="plein" type="button">Plein écran</button>
+    </div>
+  </section>
+
+  <aside class="cote">
+    <p class="sur-titre">Front de mer · Villa 06</p>
+    <h1>Villa <em>Céleste</em></h1>
+    <nav class="etapes" id="etapes" aria-label="Étapes de la visite"></nav>
+    <p class="aide" id="aide"></p>
+    <h2 id="pieces">Les pièces à 360°</h2>
+    <ul class="cartes" id="cartes"></ul>
+  </aside>
+</main>
+
+<footer class="pied">
+  <span>Démo Gravitik · Villa Céleste · images de synthèse, non contractuelles</span>
+  <span class="credit">Végétation 3D : <a href="https://sketchfab.com/models/d05c8ffb6ec64a7184c4b673e21f7224" target="_blank" rel="noopener">modèle</a> de <a href="https://sketchfab.com/NextSpring" target="_blank" rel="noopener">Next Spring</a> (Sketchfab), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifié</span>
+</footer>
+
+<script src="donnees.js"></script>
+<script src="visite.js"></script>
+</body>
+</html>
