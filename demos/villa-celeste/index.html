@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
+<title>Villa Céleste · visite immersive · Gravitik</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="img/mer.webp" media="(min-width:821px)">
+<link rel="preload" as="image" href="img/mer-m.webp" media="(max-width:820px)">
+<link rel="stylesheet" href="celeste.css?v=4">
+</head>
+<body>
+<div id="app" data-stage="0">
+  <div class="fond" aria-hidden="true"><img id="fondImg" alt=""></div>
+  <div class="scene" id="scene">
+    <img class="plan" id="planA" alt="">
+    <img class="plan" id="planB" alt="" aria-hidden="true">
+    <video id="clip" muted playsinline preload="auto" aria-hidden="true"></video>
+    <div class="points" id="points"></div>
+  </div>
+
+  <header class="titre">
+    <p class="kicker"><i aria-hidden="true"></i>Front de mer · Villa 06</p>
+    <h1>Villa Céleste</h1>
+    <p class="etat" id="etat" aria-live="polite">Touchez la villa 06</p>
+  </header>
+
+  <a class="devis" href="mailto:contact@gravitik.fr?subject=Villa%20C%C3%A9leste%20%C2%B7%20demande%20de%20devis" target="_top">Demander un devis<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+
+  <nav class="niveaux" aria-label="Parcours de la villa">
+    <button data-s="0" aria-pressed="true">Mer</button>
+    <button data-s="1" aria-pressed="false">Façade</button>
+    <button data-s="2" aria-pressed="false">Rez</button>
+    <button data-s="3" aria-pressed="false">Étage</button>
+  </nav>
+</div>
+
+<section id="pano" class="pano" hidden aria-label="Vue à 360°">
+  <canvas id="gl" aria-label="Pièce à 360°, glissez pour regarder autour" role="img"></canvas>
+  <div class="charge" id="charge"><span>Chargement</span></div>
+  <div class="pano-haut">
+    <div><p class="kicker" id="panoNiveau"><i aria-hidden="true"></i>Rez-de-chaussée</p><h2 id="panoNom">Salon</h2><p class="sous" id="panoSous"></p></div>
+    <button class="fermer" id="fermer" aria-label="Fermer la vue à 360°"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+  </div>
+  <p class="aide" id="aide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M5 12l3-3M5 12l3 3M19 12l-3-3M19 12l-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Glissez pour regarder autour</p>
+  <div class="pano-bas">
+    <div class="pieces" id="pieces" role="list"></div>
+    <button class="recentrer" id="recentrer">Recentrer</button>
+  </div>
+</section>
+<script src="celeste.js?v=2"></script>
+</body></html>
