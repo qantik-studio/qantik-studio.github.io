@@ -365,6 +365,7 @@ for (const g of document.querySelectorAll('.cat .tabs, .offre.visite .seg')) {
 // demande de fin de page (13/12) : le site n'envoie rien lui-même ; la messagerie du visiteur s'ouvre avec la demande
 // rédigée, champ par champ ; un champ obligatoire vide est signalé à côté de lui
 for (const f of document.querySelectorAll('form.dm')) {
+  if (!f.dataset.mail) continue; // le formulaire de devis (#devis) est envoyé par tarifs/devis.js, pas par la messagerie
   const mail = f.dataset.mail, ok = f.querySelector('.dm-ok'), projet = f.elements.projet;
   const v = n => ((f.elements[n] && f.elements[n].value) || '').trim();
   const coches = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value).join(', ');

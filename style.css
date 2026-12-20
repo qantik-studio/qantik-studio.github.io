@@ -1595,3 +1595,9 @@ button.btn{font-family:inherit}
 .dm-e .et-r{min-height:56px}
 @media (max-width:560px){.et-h button{flex-direction:column;align-items:flex-start;gap:4px;font-size:12.5px}.et-a .btn{flex:1}}
 @media (prefers-reduced-motion:reduce){.et-b i{transition:none}}
+
+/* Formulaire de devis hors de la page Tarifs : mêmes encadrés (20/12/2026) */
+#devis{scroll-margin-top:100px}
+#devis .notice{font-size:15px;line-height:1.55;color:#555;margin:0;background:#eff4ff;padding:14px;border-radius:14px}
+#devis .dm-ok:not(:empty){padding:18px;border-radius:14px;background:#eff8e0}
+#devis .dm-ok.error{background:#fff0eb;color:#962b0a}
