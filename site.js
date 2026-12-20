@@ -255,7 +255,7 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
     s.style.setProperty('--t', t.toFixed(3)); s.style.setProperty('--g', doux((H - r.top) / (H * 1.1)).toFixed(3));
     const g = grille.getBoundingClientRect().top, cote = cartes.length > 1 && cartes[0].offsetTop === cartes[1].offsetTop;
     cartes.forEach((c, i) => {
-      const haut = g + c.offsetTop, e = doux((H - haut) / (H * .62) - (cote ? i * .14 : 0));
+      const haut = g + c.offsetTop, col = cartes.filter(x => x.offsetTop === c.offsetTop).indexOf(c), e = doux((H - haut) / (H * .62) - (cote ? col * .14 : 0));
       c.style.setProperty('--e', e.toFixed(3)); c.classList.toggle('pose', e > .995); }); };
   addEventListener('scroll', () => { if (!att) { att = true; requestAnimationFrame(maj); } }, { passive: true });
   addEventListener('resize', maj); maj();

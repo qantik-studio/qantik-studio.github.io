@@ -1,6 +1,6 @@
 /* Page Tarifs : bloc Promoteurs et « Autres prestations » en cartes interactives (20/12/2026).
    Classes préfixées g- pour ne pas croiser celles de style.css. Script : cartes.js. */
-.page.tarifs{--bleu:#2f6bff;--fluo:#eeff1f;--nuit:#07090f}
+.page.tarifs,.g-promo{--bleu:#2f6bff;--fluo:#eeff1f;--nuit:#07090f}
 .g-zone>h2{margin-top:10px}
 .g-zone .g-sous,.g-promo p{max-width:none}
 .g-promo,.g-famille,#carte{scroll-margin-top:100px}
@@ -146,3 +146,22 @@
   .g-promo{border-radius:24px;margin:34px auto 64px}
 }
 @media(prefers-reduced-motion:reduce){.g-carte,.g-niv{transform:none!important}.g-visuel video{clip-path:none}}
+
+/* Options : le reste de l'offre, disponible mais discret (20/12/2026) */
+.g-options{margin:0 auto 96px;scroll-margin-top:100px}
+.g-options>h2{font-size:clamp(28px,3vw,40px);letter-spacing:-.05em;line-height:1.1;margin:0}
+.g-options>.g-sous{font-size:15px;line-height:1.55;color:#555;margin:6px 0 28px}
+.g-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.g-groupe{border:1px solid var(--line,#e6e6e6);border-radius:20px;padding:18px 20px 6px;background:rgba(255,255,255,.7)}
+.g-groupe h3{font-size:15px;font-weight:650;letter-spacing:-.01em;margin:0 0 6px;color:#333}
+.g-groupe ul{list-style:none;margin:0;padding:0}
+.g-groupe li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line,#ececec)}
+.g-groupe li:first-child{border-top:0}
+.g-o b{font-size:15px;font-weight:600}
+.g-o p{font-size:13.5px;line-height:1.45;color:#555;margin:3px 0 0}
+.g-a{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;white-space:nowrap}
+.g-p{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.g-lien{font-size:13px;color:#333;text-decoration:underline;text-underline-offset:3px}
+.g-lien:hover{color:#2f6bff}
+@media (max-width:900px){.g-opts{grid-template-columns:1fr}.g-options{margin-bottom:64px}}
+@media (max-width:520px){.g-groupe li{grid-template-columns:1fr}.g-a{flex-direction:row;align-items:baseline;gap:14px;justify-content:flex-start}}
