@@ -168,3 +168,30 @@ void main(){
   document.addEventListener('visibilitychange', relance);
   relance();
 })();
+
+/* Options repliables sur téléphone : le titre de chaque groupe devient un bouton qui ouvre sa liste. */
+(() => {
+  const groupes = [...document.querySelectorAll('.g-groupe')];
+  groupes.forEach((g, i) => {
+    const h = g.querySelector('h3'), ul = g.querySelector('ul');
+    if (!h || !ul) return;
+    const prix = [...ul.querySelectorAll('.g-p')].map(p => parseInt(p.textContent.replace(/\D/g, ''), 10)).filter(Boolean);
+    const n = ul.querySelectorAll(':scope > li').length;
+    if (!ul.id) ul.id = 'g-liste-' + i;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'g-tete';
+    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', ul.id);
+    const t = document.createElement('span'); t.className = 'g-tt'; t.textContent = h.textContent.trim();
+    const r = document.createElement('span'); r.className = 'g-res';
+    r.textContent = n + (n > 1 ? ' options' : ' option') + (prix.length ? ' · dès ' + String(Math.min(...prix)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + ' €' : '');
+    const ic = document.createElement('i'); ic.setAttribute('aria-hidden', 'true');
+    b.append(t, r, ic); h.textContent = ''; h.append(b);
+    g.classList.add('g-acc');
+    b.addEventListener('click', () => b.setAttribute('aria-expanded', g.classList.toggle('ouvert')));
+  });
+  const ouvrir = () => {
+    const g = location.hash && document.getElementById(location.hash.slice(1));
+    if (g && g.classList.contains('g-acc')) { g.classList.add('ouvert'); g.querySelector('.g-tete').setAttribute('aria-expanded', 'true'); }
+  };
+  ouvrir(); addEventListener('hashchange', ouvrir);
+})();

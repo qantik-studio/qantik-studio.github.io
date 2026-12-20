@@ -193,3 +193,20 @@
 .g-detail{border-radius:14px}
 .g-niv{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 70px rgba(255,255,255,.025),inset 0 0 12px rgba(255,255,255,.05)}
 .g-niv.g-mise{border-color:rgba(238,255,31,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 70px rgba(238,255,31,.05),inset 0 0 12px rgba(238,255,31,.08),0 30px 60px -30px rgba(238,255,31,.25)}
+
+/* Options repliables sur téléphone (21/12/2026) : chaque groupe montre son titre, son nombre d’options et son prix de départ */
+.g-tete{all:unset;display:block;width:100%;box-sizing:border-box;font:inherit;color:inherit}
+.g-tete .g-res,.g-tete i{display:none}
+@media (min-width:761px){.g-tete{pointer-events:none}}
+@media (max-width:760px){
+  .g-acc{padding:0}
+  .g-acc h3{margin:0}
+  .g-acc .g-tete{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:18px 18px 18px 20px;min-height:72px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .g-acc .g-tete .g-res{display:block;grid-column:1;margin-top:3px;font-family:Geist,system-ui,sans-serif;font-size:14px;font-weight:400;letter-spacing:-.007em;color:var(--mute,#22304a)}
+  .g-acc .g-tete i{display:block;grid-column:2;grid-row:1/3;position:relative;width:36px;height:36px;border-radius:12px;background:#f1f2f4;transition:transform .35s cubic-bezier(.32,.72,0,1)}
+  .g-acc .g-tete i::before{content:"";position:absolute;left:13px;top:11px;width:8px;height:8px;border-right:2px solid #0a0a0a;border-bottom:2px solid #0a0a0a;transform:rotate(45deg)}
+  .g-acc.ouvert .g-tete i{transform:rotate(180deg)}
+  .g-acc .g-tete:focus-visible{outline:2px solid var(--bleu,#2f6bff);outline-offset:-2px;border-radius:28px}
+  .g-acc ul{padding:0 20px 8px}
+  .g-acc:not(.ouvert) ul{display:none}
+}

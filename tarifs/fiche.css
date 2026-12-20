@@ -79,9 +79,10 @@
 .fi-cl{margin-top:16px;font-size:14px;font-weight:650;color:var(--bleu)}
 span.fi-cl{color:var(--mute)}
 a.fi-cl{text-decoration:underline;text-underline-offset:3px}
-.fi-som{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.fi-som a{padding:10px 16px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:15px;font-weight:600}
-.fi-som a:hover{border-color:var(--bleu);color:var(--bleu)}
+.fi-som{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 22px;margin-top:20px;font-size:15px}
+.fi-som::before{content:"Aller à :";color:var(--mute)}
+.fi-som a{padding:10px 0;font-weight:500;color:var(--bleu);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.fi-som a:hover{text-decoration-thickness:2px}
 .page.fiche.fi-opt{display:block}
 .fi-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
 .fi-o{display:flex;flex-direction:column;padding:22px;border-radius:24px;background:#fff;border:1px solid var(--line)}
