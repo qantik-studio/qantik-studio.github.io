@@ -166,18 +166,12 @@
 @media (max-width:900px){.g-opts{grid-template-columns:1fr}.g-options{margin-bottom:64px}}
 @media (max-width:520px){.g-groupe li{grid-template-columns:1fr}.g-a{flex-direction:row;align-items:baseline;gap:14px;justify-content:flex-start}}
 
-/* Deux façons de travailler : formules accessibles et grands projets (20/12/2026) */
-.g-deux{margin:64px auto 0;scroll-margin-top:100px}
-.g-deux>h2{font-size:clamp(26px,2.8vw,38px);letter-spacing:-.05em;line-height:1.1;margin:0 0 20px}
-.g-deux-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.g-col{border:1px solid var(--line,#e6e6e6);border-radius:24px;padding:24px 26px;background:rgba(255,255,255,.8)}
-.g-col .g-k{font-size:12.5px;font-weight:600;color:#2f6bff;margin:0 0 6px}
-.g-col h3{font-size:clamp(20px,1.8vw,24px);letter-spacing:-.03em;margin:0 0 14px}
-.g-col ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.g-col li{font-size:14.5px;line-height:1.45;color:#444;padding-top:10px;border-top:1px solid var(--line,#ececec)}
-.g-col li b{display:block;font-size:13px;color:#111;margin-bottom:2px}
-.g-col.g-fort{background:#07090f;color:#fff;border-color:rgba(238,255,31,.5)}
-.g-col.g-fort .g-k{color:#eeff1f}
-.g-col.g-fort li{color:rgba(255,255,255,.78);border-top-color:rgba(255,255,255,.14)}
-.g-col.g-fort li b{color:#fff}
-@media (max-width:800px){.g-deux-g{grid-template-columns:1fr}.g-deux{margin-top:44px}}
+
+/* Bandeau au-dessus des trois formules, et grands projets juste à la suite (20/12/2026) */
+.g-gamme{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 14px;font-size:14px}
+.g-gamme b{font-size:15px;font-weight:650;color:#2f6bff}
+.g-gamme span{color:#555}
+.g-zone>.g-promo,.prix~.g-promo{margin-top:28px}
+.g-detail{display:inline-flex;gap:8px;align-items:center;margin-top:16px;font-size:15px;font-weight:650;color:var(--fluo);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.g-detail:hover{text-decoration-thickness:2px}
+.g-detail span{transition:transform .3s}.g-detail:hover span{transform:translateX(4px)}

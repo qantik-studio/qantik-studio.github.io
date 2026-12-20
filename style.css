@@ -1531,3 +1531,8 @@ button.btn{font-family:inherit}
 .tarifs-a .offre .inc li{font-size:14px;padding:4px 0 4px 26px}
 .tarifs-a .offre .inc li::before{top:10px}
 .tarifs-a .offre.avant{transform:translateY(-4px)}
+
+/* Lien vers la page détaillée d’une formule (20/12/2026) */
+.offre .detail{display:inline-flex;gap:6px;align-items:center;justify-content:center;width:100%;margin-top:10px;font-size:14px;font-weight:600;color:#2f6bff;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.offre .detail:hover{text-decoration-thickness:2px}
+.offre .detail span{transition:transform .3s}.offre .detail:hover span{transform:translateX(4px)}

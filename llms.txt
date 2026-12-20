@@ -24,6 +24,10 @@
 
 ## Studio
 - [Tarifs](https://gravitik.fr/tarifs/) : les formules, les options et leurs prix.
+  - [Présenter](https://gravitik.fr/tarifs/presenter/) : une maquette 3D et trois images, d’après vos plans ; ce qu’il faut envoyer et les étapes.
+  - [Faire le tour](https://gravitik.fr/tarifs/faire-le-tour/) : votre bien en 3D vu de dehors, avec ses abords ; ce qu’il faut envoyer et les étapes.
+  - [Faire visiter](https://gravitik.fr/tarifs/faire-visiter/) : une visite 3D pièce par pièce, avec vues à 360° ; ce qu’il faut envoyer et les étapes.
+  - [Grands projets](https://gravitik.fr/tarifs/grands-projets/) : résidences et programmes neufs en photoréaliste, de 15 à 50 lots ; ce qu’il faut envoyer et les étapes.
 - [Comment on travaille](https://gravitik.fr/comment-on-travaille/) : de l'idée à la mise en ligne.
 - [Questions fréquentes](https://gravitik.fr/faq/) : prix, délais, documents à fournir.
 - [À propos](https://gravitik.fr/a-propos/) : le studio et son fondateur.
