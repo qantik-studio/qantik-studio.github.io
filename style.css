@@ -1549,9 +1549,9 @@ button.btn{font-family:inherit}
 .sm-b span{font-size:13px;color:#6b6b6b;white-space:nowrap}
 .sm.ouvert{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition-delay:0s}
 @media (hover:none){.sm:not(.ouvert){opacity:0;visibility:hidden;pointer-events:none}}
-.nav-s{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
-.nav-s a{padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.28);font-size:14px;font-weight:600}
-.nav-s a:hover{background:rgba(255,255,255,.12)}
+.nav-s{display:flex;flex-wrap:wrap;gap:0 20px;margin:10px 0 0;font-size:14px;font-weight:500}
+.nav-s a{display:inline-flex;align-items:center;min-height:40px;color:rgba(255,255,255,.82)}
+.nav-s a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
 
 /* Zone de dépôt des fichiers du formulaire de devis (20/12/2026) */
 .dz{display:grid;gap:10px}
@@ -1614,3 +1614,7 @@ button.btn{font-family:inherit}
 .cat .tx .cat-ex a{font-weight:650;color:#fff;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .cat .tx .cat-ex a:hover{text-decoration-thickness:2px}
 @media (max-width:820px){.cat .tx .cat-ex{order:5;margin:14px 0 0;max-width:none}}
+
+/* Accueil : air entre le titre des tarifs et sa phrase ; liens de détail assez grands pour le doigt (20/12/2026) */
+.tarifs-a .ta-t h2+p.l{margin-top:14px}
+@media (max-width:800px),(hover:none){.offre .detail{min-height:44px}}

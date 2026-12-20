@@ -182,3 +182,6 @@
 .g-ic svg,.fi-ic svg{width:21px;height:21px}
 .g-plus{color:#2f6bff;font-weight:650;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:800px){.g-groupe li:has(.g-ic){grid-template-columns:auto minmax(0,1fr)}.g-groupe li:has(.g-ic) .g-a{grid-column:2}}
+/* Téléphone et tablette : liens « Essayer » et « Demander » assez grands pour le doigt (20/12/2026) */
+@media (max-width:800px),(hover:none){.g-groupe .g-a{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:6px}.g-groupe .g-a .g-p{margin-right:auto}.g-groupe .g-lien{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #d9d9d4;border-radius:99px;background:#fff;font-size:13.5px;font-weight:600;text-decoration:none}.g-groupe .g-lien.g-dem{background:#0b0b0b;border-color:#0b0b0b;color:#fff}}
+@media (max-width:560px){.g-groupe li:has(.g-ic) .g-a{grid-column:1/-1}}
