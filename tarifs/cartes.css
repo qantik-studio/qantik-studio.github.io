@@ -185,5 +185,3 @@
 /* Téléphone et tablette : liens « Essayer » et « Demander » assez grands pour le doigt (20/12/2026) */
 @media (max-width:800px),(hover:none){.g-groupe .g-a{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:6px}.g-groupe .g-a .g-p{margin-right:auto}.g-groupe .g-lien{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #d9d9d4;border-radius:99px;background:#fff;font-size:13.5px;font-weight:600;text-decoration:none}.g-groupe .g-lien.g-dem{background:#0b0b0b;border-color:#0b0b0b;color:#fff}}
 @media (max-width:560px){.g-groupe li:has(.g-ic) .g-a{grid-column:1/-1}}
-/* Tablette en portrait : les trois niveaux des grands projets côte à côte (20/12/2026) */
-@media (min-width:700px) and (max-width:1000px){.g-niveaux{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.g-niv{padding:16px}.g-niv strong{font-size:20px}.g-gros{font-size:30px}.g-niv ul{font-size:13px;line-height:1.4}.g-pied{flex-direction:column;align-items:stretch;gap:8px}.g-pied .g-btn{justify-content:space-between;font-size:13.5px}}
