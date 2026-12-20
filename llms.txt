@@ -5,8 +5,8 @@
 ## Faits clés
 - Entreprise : Gravitik, studio de Teddy Pouypoudat, entrepreneur individuel (micro-entreprise) à Marseille, France. SIREN 981 800 279. Contact : contact@gravitik.fr.
 - Clients visés : promoteurs immobiliers, agences, architectes, hôtels et locations de vacances, industriels, garages, campings.
-- Prix de départ : Présenter (maquette 3D simple et trois images, d'après vos plans) dès 590 €, Faire le tour (extérieur en 3D à 360°, même pour un bien pas encore construit) dès 790 €, Faire visiter (visite 3D pièce par pièce, cinq vues à 360°) dès 1 290 €. Grands projets pour promoteurs (choix de l'étage et du lot, fiches, de 15 à 50 lots) dès 3 490 €. Options à la carte dès 290 €. Visite Ultra : sur étude. Hébergement et suivi en option, sur devis. Prix nets, TVA non applicable (article 293 B du CGI).
-- Déroulé : appel gratuit de 20 minutes, devis à prix fixe sous 48 heures, première version à essayer, deux séries de retouches si besoin. Délai : 5 à 7 jours ouvrés pour Présenter, 2 à 3 semaines pour Faire le tour, 1 à 3 semaines pour Faire visiter, 3 à 8 semaines pour les grands projets ; date écrite dans le devis.
+- Prix de départ : Présenter (maquette 3D interactive en style maquette, points cliquables, sans photoréalisme, d'après vos plans) dès 590 €, Faire le tour (extérieur en 3D à 360°, même pour un bien pas encore construit) dès 790 €, Faire visiter (visite 3D pièce par pièce, cinq vues à 360°) dès 1 290 €. Grands projets pour promoteurs (choix de l'étage et du lot, fiches, de 15 à 50 lots) dès 3 490 €. Options à la carte dès 290 €. Visite Ultra : sur étude. Hébergement et suivi en option, sur devis. Prix nets, TVA non applicable (article 293 B du CGI).
+- Déroulé : appel gratuit de 20 minutes, devis à prix fixe sous 48 heures, première version à essayer, deux séries de retouches si besoin. Délai : 5 à 7 jours ouvrés pour Présenter, 1 à 2 semaines pour Faire le tour, 1 à 3 semaines pour Faire visiter, 3 à 8 semaines pour les grands projets ; date écrite dans le devis.
 - Maquette d'essai gratuite : un premier aperçu simple du projet en 3D en moins de 48 heures, une par client, sans engagement.
 - Documents à fournir : des plans, des photos, un croquis, une adresse ou une simple description suffisent pour commencer.
 - La démo appartient au client : partage par un lien ou intégration à son site.
@@ -24,7 +24,7 @@
 
 ## Studio
 - [Tarifs](https://gravitik.fr/tarifs/) : les formules, les options et leurs prix.
-  - [Présenter](https://gravitik.fr/tarifs/presenter/) : une maquette 3D et trois images, d’après vos plans ; ce qu’il faut envoyer et les étapes.
+  - [Présenter](https://gravitik.fr/tarifs/presenter/) : une maquette 3D interactive d’après vos plans, sans photoréalisme ; ce qu’il faut envoyer et les étapes.
   - [Faire le tour](https://gravitik.fr/tarifs/faire-le-tour/) : votre bien en 3D vu de dehors, avec ses abords ; ce qu’il faut envoyer et les étapes.
   - [Faire visiter](https://gravitik.fr/tarifs/faire-visiter/) : une visite 3D pièce par pièce, avec vues à 360° ; ce qu’il faut envoyer et les étapes.
   - [Grands projets](https://gravitik.fr/tarifs/grands-projets/) : résidences et programmes neufs en 3D photoréaliste, de 15 à 50 lots ; ce qu’il faut envoyer et les étapes.

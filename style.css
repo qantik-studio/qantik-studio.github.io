@@ -1618,3 +1618,18 @@ button.btn{font-family:inherit}
 /* Accueil : air entre le titre des tarifs et sa phrase ; liens de détail assez grands pour le doigt (20/12/2026) */
 .tarifs-a .ta-t h2+p.l{margin-top:14px}
 @media (max-width:800px),(hover:none){.offre .detail{min-height:44px}}
+
+/* Tablette en portrait (iPad 744 à 1100 px) : les trois formules côte à côte, en cartes resserrées (20/12/2026) */
+@media (min-width:700px) and (max-width:1100px){
+.prix,.tarifs .prix,.tarifs-a .prix{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:12px}
+.prix .offre{padding:14px}
+.prix .offre .ap{aspect-ratio:4/3;margin-bottom:12px}
+.prix .offre h2{font-size:21px;line-height:1.1}
+.prix .offre h2 span{font-size:12.5px}
+.prix .offre .ph{font-size:13.5px;line-height:1.4;min-height:0;margin:8px 0}
+.prix .offre .px b,.prix .offre .px .total{font-size:30px}
+.prix .offre .btn{min-height:44px;padding:0 10px;font-size:14px;width:100%}
+.prix .offre .detail{font-size:12.5px;line-height:1.3;text-align:center}
+.prix .offre .inc li{font-size:13px;line-height:1.4}
+.prix .offre .inc li span{display:block}
+}
