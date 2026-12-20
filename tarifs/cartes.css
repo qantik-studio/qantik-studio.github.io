@@ -185,3 +185,6 @@
 /* Téléphone et tablette : liens « Essayer » et « Demander » assez grands pour le doigt (20/12/2026) */
 @media (max-width:800px),(hover:none){.g-groupe .g-a{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:6px}.g-groupe .g-a .g-p{margin-right:auto}.g-groupe .g-lien{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #d9d9d4;border-radius:99px;background:#fff;font-size:13.5px;font-weight:600;text-decoration:none}.g-groupe .g-lien.g-dem{background:#0b0b0b;border-color:#0b0b0b;color:#fff}}
 @media (max-width:560px){.g-groupe li:has(.g-ic) .g-a{grid-column:1/-1}}
+/* Boutons du bloc sombre alignés sur les autres boutons du site : Geist 600, arrondi 14 px (20/12/2026) */
+.g-promo .g-btn,.g-btn{border-radius:14px;font-weight:600;letter-spacing:-.007em}
+.g-promo .g-btn span,.g-btn span{border-radius:10px}
