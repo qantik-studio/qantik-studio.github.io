@@ -172,6 +172,7 @@
 .g-gamme b{font-size:15px;font-weight:650;color:#2f6bff}
 .g-gamme span{color:#555}
 .g-zone>.g-promo,.prix~.g-promo{margin-top:28px}
-.g-detail{display:inline-flex;gap:8px;align-items:center;margin-top:16px;font-size:15px;font-weight:650;color:var(--fluo);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.g-detail:hover{text-decoration-thickness:2px}
+.g-promo>p+.g-detail{margin-top:-12px}
+.g-detail{display:inline-flex;gap:10px;align-items:center;margin:0 0 32px;padding:12px 20px;border:1px solid var(--fluo);border-radius:99px;font-size:15px;font-weight:650;color:var(--fluo);text-decoration:none;transition:background .3s,color .3s}
+.g-detail:hover{background:var(--fluo);color:var(--nuit)}
 .g-detail span{transition:transform .3s}.g-detail:hover span{transform:translateX(4px)}
