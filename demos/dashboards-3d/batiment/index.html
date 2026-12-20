@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gravitik · Pilotage d’un bâtiment par étage</title>
+<link rel="icon" href="../kit/gravitik-icon.svg">
+<style>
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F}
+:root{--ink:#1d1a3a;--mute:#6f7684;--line:rgba(40,60,90,.13);--glass:rgba(255,255,255,.66);--lav:#3f7bff;--lav2:#9db8ff;--green:#36c08a;--amber:#f2a245;--blue:#3f7bff;--r:18px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#eef3f7;color:var(--ink);font:13px/1.4 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#scene{position:fixed;inset:0}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.8);border-radius:var(--r);box-shadow:0 12px 40px rgba(30,50,90,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+aside{position:fixed;top:14px;bottom:88px;width:318px;padding:16px;overflow:auto;scrollbar-width:thin}
+#left{left:14px}
+#right{right:14px;width:290px}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.head img{width:32px;height:32px;border-radius:9px}
+.head b{display:block;font-size:14px}
+.head span{color:var(--mute);font-size:11.5px}
+h2{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:16px 0 8px}
+h3{font-size:19px;font-weight:700;letter-spacing:-.015em}
+.sub{color:var(--mute);font-size:12px;margin-top:2px}
+.ai{border-radius:14px;padding:12px;background:linear-gradient(135deg,rgba(63,123,255,.13),rgba(47,191,113,.12));border:1px solid rgba(63,123,255,.28)}
+.ai small{font-size:10.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--lav)}
+.ai p{font-weight:600;margin:4px 0 2px}
+.ai .why{color:var(--mute);font-size:11.5px;font-weight:400}
+.ai-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.pill{font-size:11.5px;font-weight:650;color:#127a52;background:rgba(54,192,138,.16);padding:3px 8px;border-radius:7px}
+.btn{border:0;border-radius:10px;padding:7px 14px;font:600 12.5px Inter,system-ui;background:var(--lav);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(63,123,255,.35)}
+.btn:disabled{background:#b7b2d9;box-shadow:none;cursor:default}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kp div{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.kp small{display:block;color:var(--mute);font-size:11px}
+.kp strong{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kp span{font-size:11px;color:var(--mute);margin-left:3px}
+.kp em{display:block;font-style:normal;font-size:11px;color:#127a52}
+.kp em.up{color:#b4561c}
+.bars{display:flex;align-items:flex-end;gap:5px;height:110px;padding:6px 2px 0;border-bottom:1px solid var(--line)}
+.bars button{flex:1;border:0;padding:0;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#7fb0ff,#3f7bff);opacity:.5;cursor:pointer;position:relative;min-width:0}
+.bars button:hover{opacity:.75}
+.bars button.on{opacity:1;background:linear-gradient(180deg,#5fdcaa,#27a874)}
+.bars button.we{background:linear-gradient(180deg,#f7d98b,#f0b84a)}
+.bars button.we.on{background:linear-gradient(180deg,#5fdcaa,#27a874)}
+.bar-l{display:flex;gap:5px;font-size:10px;color:var(--mute);margin-top:4px}
+.bar-l span{flex:1;text-align:center}
+select{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:10px;padding:8px 10px;font:500 12.5px Inter,system-ui;color:var(--ink)}
+.legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute);margin-top:8px}
+.legend i{flex:1;height:7px;border-radius:4px}
+.floors{display:flex;flex-direction:column-reverse;gap:3px}
+.fl{display:grid;grid-template-columns:62px 1fr 66px;align-items:center;gap:8px;padding:5px 8px;border-radius:9px;cursor:pointer;font-size:12px;border:1px solid transparent}
+.fl:hover{background:rgba(63,123,255,.08)}
+.fl.on{background:rgba(63,123,255,.13);border-color:rgba(63,123,255,.4)}
+.fl b{font-weight:600}
+.fl i{height:8px;border-radius:4px}
+.fl span{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.zone{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.zone span:last-child{font-variant-numeric:tabular-nums;color:var(--mute)}
+.warn{margin-top:10px;border-radius:12px;padding:10px 12px;background:rgba(242,162,69,.13);border:1px solid rgba(242,162,69,.4);font-size:12.5px}
+.back{border:1px solid var(--line);background:rgba(255,255,255,.8);border-radius:9px;padding:5px 10px;font:600 12px Inter,system-ui;color:var(--ink);cursor:pointer;margin-bottom:10px}
+footer{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 14px;width:min(620px,calc(100% - 28px))}
+footer button{border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--ink);border-radius:10px;height:32px;min-width:32px;cursor:pointer;font:600 13px Inter,system-ui}
+input[type=date]{border:1px solid var(--line);background:rgba(255,255,255,.8);border-radius:10px;height:32px;padding:0 8px;font:600 12.5px Inter,system-ui;color:var(--ink)}
+input[type=range]{flex:1;accent-color:var(--lav)}
+#hour{font-weight:700;font-variant-numeric:tabular-nums;width:44px;text-align:right}
+.demo{position:fixed;left:50%;transform:translateX(-50%);bottom:1px;font-size:10px!important;color:var(--mute);font-size:11px}
+/* étiquettes 3D */
+.bt{background:rgba(255,255,255,.88);border:1px solid #fff;border-radius:10px;padding:6px 11px;font:700 13px Inter,system-ui;color:var(--ink);box-shadow:0 6px 20px rgba(30,50,90,.18);white-space:nowrap;transform:translateY(-10px)}
+.bt small{display:block;font-weight:500;font-size:10.5px;color:var(--mute)}
+.ft{pointer-events:none;background:rgba(255,255,255,.92);border-radius:11px;padding:8px 12px;box-shadow:0 8px 26px rgba(30,50,90,.22);font:500 11.5px Inter,system-ui;color:var(--mute);white-space:nowrap;transform:translateX(60%);border:1px solid #fff}
+.ft b{display:block;color:var(--ink);font-size:13px}
+.ft strong{color:var(--ink);font-size:17px;font-weight:700}
+.ft em{font-style:normal;font-weight:650;color:#127a52;margin-left:6px}
+.ft em.up{color:#b4561c}
+.zt{pointer-events:none;background:rgba(29,26,58,.78);color:#fff;border-radius:7px;padding:3px 7px;font:600 10.5px Inter,system-ui;white-space:nowrap}
+.zt small{font-weight:500;opacity:.75;margin-left:4px}
+.toast{position:fixed;left:50%;top:74px;z-index:6;transform:translate(-50%,-80px);transition:transform .45s cubic-bezier(.22,1,.36,1);padding:10px 16px;font-weight:600}
+.toast.show{transform:translate(-50%,0)}
+.vie.v-bat{top:14px;left:346px;right:318px}
+@container app (max-width:980px){.vie.v-bat{left:308px;right:14px}}
+@container app (max-width:640px){.vie.v-bat{left:10px;right:10px;top:10px}}
+@container app (max-width:980px){#right{display:none}.demo{right:18px}aside#left{width:280px}}
+@container app (max-width:980px){body.sel aside#right{display:block}body.sel aside#left{display:none}}
+@container app (max-width:640px){.zt{display:none!important}aside#left,aside#right{top:auto;bottom:112px;height:40vh;width:auto;left:14px;right:14px}}
+@container app (max-width:640px){footer{flex-wrap:wrap;row-gap:8px}footer input[type=range]{flex:1 1 220px}}
+
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="scene"></div>
+
+<aside id="left" class="glass">
+  <div class="head"><img src="../kit/gravitik-icon.svg" alt=""><div><b>Gravitik · Pilotage énergie</b><span>Tour Diagonale · 14 étages · 3 220 m²</span></div></div>
+  <div class="ai" id="ai"></div>
+  <h2>Indicateurs du jour</h2>
+  <div class="kp" id="kp"></div>
+  <h2>Consommation sur 14 jours</h2>
+  <div class="bars" id="bars"></div>
+  <div class="bar-l" id="bar-l"></div>
+  <h2>Couleur des étages</h2>
+  <select id="layer" aria-label="Couleur des étages">
+    <option value="energie">Énergie par m²</option>
+    <option value="occupation">Occupation</option>
+    <option value="temperature">Température</option>
+  </select>
+  <div class="legend"><span id="lg-a"></span><i id="lg"></i><span id="lg-b"></span></div>
+</aside>
+
+<aside id="right" class="glass"></aside>
+
+<footer class="glass">
+  <button id="prev" aria-label="Jour précédent">‹</button>
+  <input type="date" id="date" aria-label="Date">
+  <button id="next" aria-label="Jour suivant">›</button>
+  <button id="play" aria-label="Lecture">▶</button>
+  <input id="slider" type="range" min="0" max="23.75" step="0.25" value="16.25" aria-label="Heure">
+  <span id="hour">10:30</span>
+</footer>
+<div class="demo">Données de démonstration</div>
+<div class="toast glass" id="toast"></div>
+
+<script type="module">
+import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=6';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=6';
+
+/* ---------- moteur ---------- */
+const host = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(VW(), VH());
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+host.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.setSize(VW(), VH());
+Object.assign(labels.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
+host.appendChild(labels.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdfeaf4);
+scene.fog = new THREE.Fog(0xdfeaf4, 340, 950);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.4;
+
+const camera = new THREE.PerspectiveCamera(34, VW() / VH(), 0.5, 900);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.maxPolarAngle = 1.42; controls.minDistance = 25; controls.maxDistance = 260;
+const HOME = { pos: new THREE.Vector3(92, 62, 128), target: new THREE.Vector3(0, 27, 0) };
+HOME.pos.multiplyScalar(Math.max(1, 1.5 / (VW() / VH())));
+camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
+
+const hemi = new THREE.HemisphereLight(0xeaf3ff, 0xd9cdb8, 1.1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff6ec, 2.1);
+sun.position.set(60, 110, 40); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 3;
+Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 20, far: 300 });
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; sun.shadow.camera.far = 420; sun.shadow.camera.updateProjectionMatrix();
+scene.add(sun, sun.target);
+
+/* ---------- ciel, soleil et rayons (léger : un shader de ciel, un sprite, quelques plans additifs) ---------- */
+const sky = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() } },
+  vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform vec3 top, hor, sunCol, sunDir; varying vec3 vD;
+    void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.);
+      vec3 c = mix(hor, top, pow(h, .55));
+      float s = max(dot(d, sunDir), 0.);
+      c += sunCol * (pow(s, 6.) * .45 + pow(s, 60.) * .5);
+      gl_FragColor = vec4(c, 1.);
+      #include <colorspace_fragment>
+    }`
+}));
+sky.renderOrder = -1; scene.add(sky);
+scene.background = null;
+function radial(stops) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([o, col]) => grd.addColorStop(o, col));
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: radial([[0, 'rgba(255,250,235,1)'], [0.12, 'rgba(255,236,190,1)'], [0.3, 'rgba(255,190,110,.45)'], [1, 'rgba(255,160,80,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
+sunDisc.scale.setScalar(150); scene.add(sunDisc);
+const rays = new THREE.Group(); scene.add(rays);
+{
+  const c = document.createElement('canvas'); c.width = 32; c.height = 256; const g = c.getContext('2d');
+  const v = g.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, 'rgba(255,255,255,0)'); v.addColorStop(0.08, 'rgba(255,255,255,1)'); v.addColorStop(0.55, 'rgba(255,255,255,.35)'); v.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = v; g.fillRect(0, 0, 32, 256);
+  g.globalCompositeOperation = 'destination-in';
+  const hz = g.createLinearGradient(0, 0, 32, 0); hz.addColorStop(0, 'rgba(0,0,0,0)'); hz.addColorStop(0.5, 'rgba(0,0,0,1)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = hz; g.fillRect(0, 0, 32, 256);
+  const tex = new THREE.CanvasTexture(c);
+  const L = 520;
+  for (let k = 0; k < 7; k++) {
+    const w = 6 + Math.random() * 14;
+    const geo = new THREE.PlaneGeometry(w, L); geo.rotateX(Math.PI / 2); geo.translate(0, 0, L / 2);
+    const m = new THREE.MeshBasicMaterial({ map: tex, color: 0xffcf8a, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const beam = new THREE.Group(); beam.rotation.set((Math.random() - 0.5) * 0.12, (Math.random() - 0.5) * 0.3, 0);
+    for (let j = 0; j < 2; j++) { const p = new THREE.Mesh(geo, m); p.rotation.z = j * Math.PI / 2 + Math.random(); beam.add(p); }
+    beam.userData = { m, ph: Math.random() * 6, base: 0.6 + Math.random() * 0.6 }; rays.add(beam);
+  }
+}
+const SKY = {
+  topN: new THREE.Color(0x0e1830), topD: new THREE.Color(0x5d9fe0), topG: new THREE.Color(0x6a78b8),
+  horN: new THREE.Color(0x1c2643), horD: new THREE.Color(0xd6e9f6), horG: new THREE.Color(0xff9a52),
+  sunD: new THREE.Color(0xfff1d8), sunG: new THREE.Color(0xff9a45),
+};
+const sunDir = new THREE.Vector3();
+let nightF = 0, goldF = 0, rayK = 0;
+function applySun() {
+  const a = (hour - 8.6) / 8.4 * Math.PI;          // lever 8 h 36, coucher 17 h, décembre à Paris
+  const el = Math.sin(a), elev = Math.max(-0.25, el) * 0.5 + 0.05;
+  const th = -2.1 + (16.25 - hour) * 0.3;            // soleil rasant venant de gauche en fin de journée
+  sunDir.set(Math.sin(th) * Math.cos(elev), Math.sin(elev), -Math.cos(th) * Math.cos(elev)).normalize();
+  const dF = THREE.MathUtils.smoothstep(el, -0.12, 0.5);
+  goldF = Math.exp(-((el - 0.12) ** 2) / 0.06) * (el > -0.2 ? 1 : 0);
+  nightF = 1 - THREE.MathUtils.smoothstep(el, -0.2, 0.15);
+  const u = sky.material.uniforms;
+  u.top.value.copy(SKY.topN).lerp(SKY.topD, dF).lerp(SKY.topG, goldF * 0.6);
+  u.hor.value.copy(SKY.horN).lerp(SKY.horD, dF).lerp(SKY.horG, goldF * 0.85);
+  u.sunCol.value.copy(SKY.sunD).lerp(SKY.sunG, goldF).multiplyScalar(Math.max(0, 1 - nightF * 1.2));
+  u.sunDir.value.copy(sunDir);
+  scene.fog.color.copy(u.hor.value).lerp(u.top.value, 0.25);
+  sun.position.copy(sunDir).multiplyScalar(200); sun.target.position.set(0, 0, 0);
+  sun.color.copy(SKY.sunD).lerp(SKY.sunG, goldF * 0.9);
+  sun.intensity = 0.15 + dF * 1.8 + goldF * 2.6;
+  hemi.intensity = 0.25 + dF * 0.6 - goldF * 0.2;
+  hemi.color.copy(new THREE.Color(0x8aa0d8)).lerp(new THREE.Color(0xeaf3ff), dF).lerp(new THREE.Color(0x9fb3e6), goldF * 0.6);
+  scene.environmentIntensity = 0.08 + dF * 0.25 - goldF * 0.1;
+  renderer.toneMappingExposure = 1.0 + goldF * 0.1;
+  sunDisc.visible = rays.visible = el > -0.12;
+  sunDisc.material.color.copy(sun.color);
+  rayK = goldF * 1.1 + dF * 0.25;
+}
+
+/* ---------- utilitaires ---------- */
+let sd = 11;
+const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; };
+const fmt = (n, d = 0) => n.toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: d });
+const bell = (h, c, w) => Math.exp(-((h - c) ** 2) / (2 * w * w));
+const $ = id => document.getElementById(id);
+
+/* ---------- ville douce autour ---------- */
+const ground = new THREE.Mesh(new THREE.CircleGeometry(260, 64), new THREE.MeshStandardMaterial({ color: 0xe8e1d3, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+{
+  const roadM = new THREE.MeshStandardMaterial({ color: 0xcfcbc4, roughness: 1 });
+  for (const x of [-56, -18, 22, 60]) { const r = new THREE.Mesh(new THREE.PlaneGeometry(7, 400), roadM); r.rotation.x = -Math.PI / 2; r.position.set(x, 0.02, 0); r.receiveShadow = true; scene.add(r); }
+  for (const z of [-58, -20, 22, 62]) { const r = new THREE.Mesh(new THREE.PlaneGeometry(400, 7), roadM); r.rotation.x = -Math.PI / 2; r.position.set(0, 0.03, z); r.receiveShadow = true; scene.add(r); }
+  const blocks = [];
+  for (let gx = -4; gx <= 4; gx++) for (let gz = -4; gz <= 4; gz++) {
+    const cx = gx * 39 + 2, cz = gz * 40 + 1;
+    if (Math.abs(gx) <= 0 && Math.abs(gz) <= 0) continue;
+    const n = 1 + Math.floor(rnd() * 3);
+    for (let k = 0; k < n; k++) {
+      const w = 8 + rnd() * 12, d = 8 + rnd() * 12;
+      const far = Math.hypot(gx, gz);
+      const h = 3 + rnd() * (far < 2 ? 12 : 22);
+      blocks.push([cx + (rnd() - 0.5) * 14, cz + (rnd() - 0.5) * 14, w, d, h]);
+    }
+  }
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75 }), blocks.length);
+  const o = new THREE.Object3D(), cols = [0xe7a98a, 0xf3e3c3, 0xb9d3b0, 0xa9c9e8, 0xf0b4a4, 0xe9d3a6, 0xf6efe4].map(c => new THREE.Color(c));
+  blocks.forEach(([x, z, w, d, h], i) => { o.position.set(x, h / 2, z); o.scale.set(w, h, d); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, cols[i % cols.length]); });
+  im.castShadow = im.receiveShadow = true; scene.add(im);
+  const trees = new THREE.InstancedMesh(new THREE.SphereGeometry(1.6, 10, 8), new THREE.MeshStandardMaterial({ color: 0x7fb77e, roughness: 1 }), 60);
+  for (let i = 0; i < 60; i++) { const side = i % 4; const t = (Math.floor(i / 4) / 15) * 140 - 70; const p = [[t, -13], [t, 15], [-12, t], [15, t]][side]; o.position.set(p[0], 2.2, p[1]); o.scale.setScalar(0.8 + rnd() * 0.5); o.updateMatrix(); trees.setMatrixAt(i, o.matrix); }
+  trees.castShadow = true; scene.add(trees);
+  const plaza = new THREE.Mesh(new THREE.BoxGeometry(30, 0.4, 26), new THREE.MeshStandardMaterial({ color: 0xf7f3ea, roughness: 0.9 }));
+  plaza.position.y = 0.2; plaza.receiveShadow = true; scene.add(plaza);
+}
+
+/* ---------- la tour ---------- */
+const N = 14, FH = 3.6, W = 18, D = 14, Y0 = 4.4;
+const floorNames = i => i === 0 ? 'Accueil · RDC' : i === 1 ? 'Restaurant · étage 1' : i === 13 ? 'Direction · étage 13' : `Étage ${i}`;
+const short = i => i === 0 ? 'RDC' : `É${i}`;
+const tenants = ['Accueil', 'Restaurant d’entreprise', 'Lumen Conseil', 'Lumen Conseil', 'Atelier Nord', 'Atelier Nord', 'Plateau partagé', 'Kora Santé', 'Kora Santé', 'Vega Data', 'Vega Data', 'Vega Data', 'Studio Orée', 'Direction générale'];
+
+function mullionTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, 64); grd.addColorStop(0, '#ffffff'); grd.addColorStop(1, '#eef1f4');
+  g.fillStyle = grd; g.fillRect(0, 0, 512, 64);
+  g.fillStyle = 'rgba(35,45,65,.22)'; for (let x = 0; x < 512; x += 32) g.fillRect(x, 0, 3, 64);
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(0, 0, 512, 5);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const mTex = mullionTex();
+const tower = new THREE.Group(); scene.add(tower);
+// socle et couronnement
+const podium = new THREE.Mesh(new THREE.BoxGeometry(W + 3, Y0, D + 3), new THREE.MeshPhysicalMaterial({ color: 0x3f7bff, roughness: 0.2, metalness: 0.1, clearcoat: 1, emissive: 0x1f4fd0, emissiveIntensity: 0.15 }));
+podium.position.y = Y0 / 2; podium.castShadow = podium.receiveShadow = true; tower.add(podium);
+const crown = new THREE.Group(); tower.add(crown);
+{
+  const top = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, 2.2, D + 0.6), new THREE.MeshPhysicalMaterial({ color: 0x22303f, roughness: 0.3, metalness: 0.3, clearcoat: 1 }));
+  top.position.y = 1.1; top.castShadow = true; crown.add(top);
+  const tech = new THREE.Mesh(new THREE.BoxGeometry(7, 2.4, 5), new THREE.MeshStandardMaterial({ color: 0xe3e6ea, roughness: 0.6 }));
+  tech.position.set(-3, 3.4, 1); tech.castShadow = true; crown.add(tech);
+  const panelM = new THREE.MeshStandardMaterial({ color: 0x1f3f7a, roughness: 0.25, metalness: 0.4 });
+  for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 4), panelM); p.position.set(3 + (i % 2) * 2.8, 2.6, -3.2 + Math.floor(i / 2) * 4.6); p.rotation.x = -0.2; crown.add(p); }
+}
+const bTag = document.createElement('div'); bTag.className = 'bt'; bTag.innerHTML = 'Tour Diagonale<small>Paris 13e · bureaux tertiaires</small>';
+const bLab = new CSS2DObject(bTag); crown.add(bLab); bLab.position.set(0, 6, 0);
+
+// étages
+const floors = [];
+const pickables = [];
+const zoneDefs = [
+  { id: 'os-o', name: 'Open space Ouest', r: [-9, -2, -7, 1.5], kind: 'desk' },
+  { id: 'noyau', name: 'Noyau', r: [-2, 2, -7, 1.5], kind: 'core' },
+  { id: 'os-e', name: 'Open space Est', r: [2, 9, -7, 1.5], kind: 'desk' },
+  { id: 'reu', name: 'Salles de réunion', r: [-9, -1, 1.5, 7], kind: 'meet' },
+  { id: 'det', name: 'Espace détente', r: [-1, 4, 1.5, 7], kind: 'rest' },
+  { id: 'tech', name: 'Sanitaires · local technique', r: [4, 9, 1.5, 7], kind: 'core' },
+];
+for (let i = 0; i < N; i++) {
+  const g = new THREE.Group(); g.position.y = Y0 + i * FH; tower.add(g);
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x9fd6a0, map: mTex, roughness: 0.18, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.15, transparent: true, opacity: 1, emissive: 0x000000 });
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(W, FH - 0.36, D), [glass, glass, new THREE.MeshStandardMaterial({ visible: false }), new THREE.MeshStandardMaterial({ visible: false }), glass, glass]);
+  shell.position.y = 0.36 + (FH - 0.36) / 2; shell.castShadow = shell.receiveShadow = true; g.add(shell);
+  const slabM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, transparent: true });
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.5, 0.36, D + 0.5), slabM);
+  slab.position.y = 0.18; slab.castShadow = slab.receiveShadow = true; g.add(slab);
+  shell.userData.floor = slab.userData.floor = i; pickables.push(shell, slab);
+  // intérieur (visible quand l'étage est ouvert)
+  const inside = new THREE.Group(); inside.visible = false; inside.position.y = 0.37; g.add(inside);
+  const tiles = {};
+  for (const z of zoneDefs) {
+    const [x0, x1, z0, z1] = z.r, w = x1 - x0, d = z1 - z0;
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.2, d - 0.2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
+    t.rotation.x = -Math.PI / 2; t.position.set((x0 + x1) / 2, 0.01, (z0 + z1) / 2); t.receiveShadow = true; inside.add(t); tiles[z.id] = t;
+    const wm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, transparent: true, opacity: 0.85 });
+    for (const [a, b, c2, d2] of [[x0, z0, x1, z0], [x0, z1, x1, z1], [x0, z0, x0, z1], [x1, z0, x1, z1]]) {
+      const len = Math.hypot(c2 - a, d2 - b), wall = new THREE.Mesh(new THREE.BoxGeometry(a === c2 ? 0.12 : len, 1.1, a === c2 ? len : 0.12), wm);
+      wall.position.set((a + c2) / 2, 0.55, (b + d2) / 2); wall.castShadow = true; inside.add(wall);
+    }
+    const el = document.createElement('div'); el.className = 'zt'; const lab = new CSS2DObject(el); lab.position.set((x0 + x1) / 2, 1.6, (z0 + z1) / 2); inside.add(lab); tiles[z.id].userData.el = el;
+  }
+  // bureaux et occupants
+  const deskG = new THREE.BoxGeometry(1.5, 0.75, 0.8), desks = [];
+  for (const zid of ['os-o', 'os-e']) { const [x0, , z0] = zoneDefs.find(z => z.id === zid).r; for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) desks.push([x0 + 1.4 + a * 2.2, z0 + 1.3 + b * 1.8]); }
+  const dm = new THREE.InstancedMesh(deskG, new THREE.MeshStandardMaterial({ color: 0xf4f2fb, roughness: 0.5 }), desks.length);
+  const o = new THREE.Object3D();
+  desks.forEach(([x, z], k) => { o.position.set(x, 0.38, z); o.updateMatrix(); dm.setMatrixAt(k, o.matrix); });
+  dm.castShadow = true; inside.add(dm);
+  const ppl = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.22, 0.7, 3, 8), new THREE.MeshStandardMaterial({ color: 0x3f7bff, roughness: 0.4, emissive: 0x3f7bff, emissiveIntensity: 0.25 }), 40);
+  ppl.castShadow = true; inside.add(ppl);
+  const tip = document.createElement('div'); tip.className = 'ft'; const tipL = new CSS2DObject(tip); tipL.position.set(W / 2, FH / 2, 0); tipL.visible = false; g.add(tipL);
+  floors.push({ i, g, glass, slabM, shell, inside, tiles, ppl, desks, tip, tipL, baseY: Y0 + i * FH, y: Y0 + i * FH });
+}
+const crownBase = Y0 + N * FH; crown.position.y = crownBase;
+
+/* ---------- données de démonstration ---------- */
+const AREA = 230; // m² utiles par étage
+let date = new Date(Date.UTC(2026, 11, 18));
+let hour = 16.25;
+let layer = 'energie';
+let applied = {};
+const key = d => d.toISOString().slice(0, 10);
+const isWE = d => [0, 6].includes(d.getUTCDay());
+function occ(i, h, d = date) {
+  if (i === 0) return isWE(d) ? 0.08 : 0.2 + 0.6 * bell(h, 9, 1.2) + 0.4 * bell(h, 18, 1.2);
+  if (i === 1) return isWE(d) ? 0 : Math.min(1, 1.05 * bell(h, 12.75, 0.8));
+  if (isWE(d)) return hash('we' + i + key(d)) > 0.8 ? 0.12 : 0.02;
+  const base = 0.55 + 0.35 * hash('t' + i);
+  const day = h > 7.5 && h < 19.5 ? Math.max(0, Math.min(1, bell(h, 11, 2.2) * 0.6 + bell(h, 15.5, 2.2) * 0.6 - 0.25 * bell(h, 12.75, 0.6))) : 0;
+  return Math.min(1, base * day * (0.85 + 0.3 * hash(i + key(d))));
+}
+function power(i, h, d = date) {   // kW
+  const o = occ(i, h, d);
+  const hvacOn = !isWE(d) && h > 6.5 && h < 20 ? 1 : 0.25;
+  let p = 3.5 + hvacOn * 6 + o * 11 + (i === 1 ? 14 * bell(h, 11.5, 1.2) : 0) + (i === 13 ? 2 : 0);
+  if (i === 9 && (h < 7 || h > 20)) p += 5.5;                  // salle serveur Vega Data mal réglée
+  if (i === 6 && o < 0.15 && hvacOn === 1) p += 3.2;           // plateau partagé chauffé à vide
+  if (applied['e' + (i + 1)] && (h < 7 || h > 20)) p -= 4.5;
+  return p * (0.94 + 0.12 * hash('p' + i + key(d) + Math.floor(h)));
+}
+function temp(i, h) { return 20.4 + 1.6 * occ(i, h) + (i >= 10 ? 0.6 : 0) + (hash('tp' + i + key(date)) - 0.5) * 0.8 + (i === 6 ? 0.9 : 0); }
+function dayEnergy(i, d = date, upto = 24) { let t = 0; for (let h = 0; h < upto; h += 0.5) t += power(i, h + 0.25, d) * 0.5; return t; }
+function buildingDay(d = date, upto = 24) { let t = 0; for (let i = 0; i < N; i++) t += dayEnergy(i, d, upto); return t; }
+function zoneOcc(fl, z, h) {
+  const o = occ(fl, h);
+  const k = { 'os-o': 1.05, 'os-e': 0.95, reu: 0.7 + 0.6 * hash(z + fl + Math.floor(h)), det: 0.5 + 0.8 * bell(h, 12.75, 0.8), noyau: 0.05, tech: 0.03 }[z];
+  return Math.min(1, o * k);
+}
+
+/* ---------- couleurs ---------- */
+const RAMPS = {
+  energie: { stops: ['#2fbf71', '#a8d94f', '#f5c542', '#f08a3c', '#e5484d'], a: 'Sobre', b: 'Élevé', v: i => power(i, hour) / AREA * 1000, lo: 40, hi: 100, unit: 'W/m²' },
+  occupation: { stops: ['#e6f0fa', '#8cc4f0', '#3f7bff', '#1d3fa8'], a: '0 %', b: '100 %', v: i => occ(i, hour) * 100, lo: 0, hi: 100, unit: '%' },
+  temperature: { stops: ['#3a86ff', '#5ec8e5', '#f5d061', '#f08a3c', '#e5484d'], a: '19 °C', b: '24 °C', v: i => temp(i, hour), lo: 19, hi: 24, unit: '°C' },
+};
+const tmpC = new THREE.Color();
+function ramp(stops, t) {
+  t = Math.max(0, Math.min(1, t)); const n = stops.length - 1, k = Math.min(n - 1, Math.floor(t * n)), f = t * n - k;
+  return tmpC.set(stops[k]).clone().lerp(new THREE.Color(stops[k + 1]), f);
+}
+const layerColor = i => { const R = RAMPS[layer]; return ramp(R.stops, (R.v(i) - R.lo) / (R.hi - R.lo)); };
+
+/* ---------- interface ---------- */
+let sel = null, hover = null;
+function aiReco() {
+  const night = ['e10', 'e7'].filter(k => !applied[k]);
+  if (!night.length) return { done: true };
+  if (night[0] === 'e10') return { k: 'e10', t: 'Passer la climatisation de la salle serveur de l’étage 9 en mode nuit', w: 'Elle tourne à pleine puissance de 20 h à 7 h alors que la charge informatique baisse de 70 %.', g: '−4,5 kW la nuit · ≈ 1 480 €/an' };
+  return { k: 'e7', t: 'Couper le chauffage du plateau partagé (étage 6) quand personne n’a réservé', w: 'Le plateau est chauffé tous les jours, mais réservé 2 jours sur 5.', g: '−3,2 kW · ≈ 960 €/an' };
+}
+function renderAI() {
+  const r = aiReco();
+  $('ai').innerHTML = r.done
+    ? `<small>Recommandation</small><p>Toutes les actions proposées sont appliquées.</p><div class="why">Économie estimée : ≈ 2 440 €/an sur la base de ces données.</div>`
+    : `<small>Recommandation</small><p>${r.t}</p><div class="why">${r.w}</div><div class="ai-row"><span class="pill">${r.g}</span><button class="btn" id="apply">Appliquer</button></div>`;
+  if (!r.done) $('apply').onclick = () => { applied[r.k] = true; toast('Consigne envoyée à la GTB (simulation)'); vie.push({ h: hhmm(hour), txt: 'Consigne appliquée : ' + r.t.charAt(0).toLowerCase() + r.t.slice(1), gain: r.k === 'e10' ? 41 : 27, go: () => select(r.k === 'e10' ? 9 : 6) }); refresh(); };
+}
+function renderKPI() {
+  const upto = hour, e = buildingDay(date, upto);
+  const prev = new Date(date); prev.setUTCDate(prev.getUTCDate() - 7);
+  const ep = buildingDay(prev, upto);
+  const dl = ep ? (e / ep - 1) * 100 : 0;
+  let o = 0; for (let i = 0; i < N; i++) o += occ(i, hour); o /= N;
+  const p = Array.from({ length: N }, (_, i) => power(i, hour)).reduce((a, b) => a + b);
+  $('kp').innerHTML = `
+    <div><small>Énergie depuis minuit</small><strong>${fmt(e)}</strong><span>kWh</span><em class="${dl > 0 ? 'up' : ''}">${dl > 0 ? '+' : '−'}${fmt(Math.abs(dl), 1)} % vs J−7</em></div>
+    <div><small>Puissance instantanée</small><strong>${fmt(p)}</strong><span>kW</span><em>${fmt(p / (N * AREA) * 1000)} W/m²</em></div>
+    <div><small>Occupation</small><strong>${Math.round(o * 100)}</strong><span>%</span><em>${Math.round(o * N * 24)} personnes</em></div>
+    <div><small>Coût du jour</small><strong>${fmt(e * 0.19)}</strong><span>€</span><em>${fmt(e * 0.052)} kg CO₂</em></div>`;
+}
+function renderBars() {
+  const days = []; for (let k = 13; k >= 0; k--) { const d = new Date(date); d.setUTCDate(d.getUTCDate() - k); days.push(d); }
+  const vals = days.map(d => buildingDay(d)), max = Math.max(...vals);
+  $('bars').innerHTML = days.map((d, k) => `<button class="${k === 13 ? 'on' : ''} ${isWE(d) ? 'we' : ''}" style="height:${(vals[k] / max * 100).toFixed(0)}%" title="${d.toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })} · ${fmt(vals[k])} kWh" data-d="${key(d)}"></button>`).join('');
+  $('bar-l').innerHTML = days.map(d => `<span>${'DLMMJVS'[d.getUTCDay()]}</span>`).join('');
+  $('bars').querySelectorAll('button').forEach(b => b.onclick = () => setDate(new Date(b.dataset.d + 'T00:00:00Z')));
+}
+function renderLegend() { const R = RAMPS[layer]; $('lg').style.background = `linear-gradient(90deg,${R.stops.join(',')})`; $('lg-a').textContent = R.a; $('lg-b').textContent = R.b; }
+function floorRow(i) {
+  const R = RAMPS[layer], v = R.v(i), c = '#' + layerColor(i).getHexString();
+  return `<div class="fl ${sel === i ? 'on' : ''}" data-f="${i}"><b>${short(i)}</b><i style="width:${Math.max(6, Math.min(100, (v - R.lo) / (R.hi - R.lo) * 100))}%;background:${c}"></i><span>${fmt(v, layer === 'temperature' ? 1 : 0)} ${R.unit}</span></div>`;
+}
+function renderRight() {
+  const R = $('right');
+  if (sel === null) {
+    R.innerHTML = `<h2 style="margin-top:0">Étages</h2><h3>Choisir un étage</h3><p class="sub">Cliquez sur la tour ou dans la liste.</p><div class="floors" style="margin-top:12px">${Array.from({ length: N }, (_, i) => floorRow(i)).join('')}</div>`;
+  } else {
+    const i = sel, e = dayEnergy(i), prev = new Date(date); prev.setUTCDate(prev.getUTCDate() - 1);
+    const ey = dayEnergy(i, prev, hour), et = dayEnergy(i, date, hour), dl = ey ? (et / ey - 1) * 100 : 0;
+    const warn = i === 9 && (hour < 7 || hour > 20) && !applied.e10 ? 'Salle serveur : climatisation à pleine puissance hors horaires.' : i === 6 && occ(6, hour) < 0.15 && hour > 7 && hour < 20 && !applied.e7 && !isWE(date) ? 'Plateau chauffé sans réservation.' : temp(i, hour) > 23.4 ? 'Température au-dessus de la consigne (23 °C).' : '';
+    R.innerHTML = `<button class="back" id="back">‹ Tout le bâtiment</button><h2 style="margin-top:4px">${tenants[i]}</h2><h3>${floorNames(i)}</h3><p class="sub">${AREA} m² · ${fmt(et)} kWh depuis minuit · ${dl > 0 ? '+' : '−'}${fmt(Math.abs(dl), 1)} % vs veille</p>
+      <div class="kp" style="margin-top:12px"><div><small>Puissance</small><strong>${fmt(power(i, hour), 1)}</strong><span>kW</span></div><div><small>Occupation</small><strong>${Math.round(occ(i, hour) * 100)}</strong><span>%</span></div><div><small>Température</small><strong>${fmt(temp(i, hour), 1)}</strong><span>°C</span></div><div><small>CO₂</small><strong>${Math.round(430 + occ(i, hour) * 520)}</strong><span>ppm</span></div></div>
+      ${warn ? `<div class="warn">${warn}</div>` : ''}
+      <h2>Zones</h2>${zoneDefs.map(z => `<div class="zone"><span>${z.name}</span><span>${Math.round(zoneOcc(i, z.id, hour) * 100)} %</span></div>`).join('')}
+      <h2>Puissance sur la journée</h2>${sparkSVG(i)}`;
+    $('back').onclick = () => select(null);
+  }
+  R.querySelectorAll('[data-f]').forEach(e => { e.onclick = () => select(+e.dataset.f); e.onmouseenter = () => setHover(+e.dataset.f); e.onmouseleave = () => setHover(null); });
+}
+function sparkSVG(i) {
+  const W2 = 256, H = 70, v = []; for (let h = 0; h < 24; h += 0.5) v.push(power(i, h + 0.25)); const mx = Math.max(...v) * 1.1;
+  const d = v.map((y, k) => (k ? 'L' : 'M') + (k / (v.length - 1) * W2).toFixed(1) + ' ' + (H - y / mx * (H - 4)).toFixed(1)).join(' ');
+  const x = hour / 24 * W2;
+  return `<svg viewBox="0 0 ${W2} ${H}" style="width:100%;height:70px" preserveAspectRatio="none"><defs><linearGradient id="sp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3f7bff" stop-opacity=".3"/><stop offset="1" stop-color="#3f7bff" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W2} ${H} L0 ${H}Z" fill="url(#sp)"/><path d="${d}" fill="none" stroke="#3f7bff" stroke-width="1.8"/><line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="#1d1a3a" stroke-opacity=".35" stroke-dasharray="3 3"/></svg>`;
+}
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2600); }
+
+/* ---------- état 3D ---------- */
+function paint() {
+  for (const f of floors) {
+    const c = layerColor(f.i);
+    f.glass.color.copy(c);
+    const dim = sel !== null && f.i !== sel;
+    f.glass.opacity = dim ? 0.28 : 1; f.slabM.opacity = dim ? 0.35 : 1;
+    f.glass.depthWrite = !dim;
+    const hl = f.i === hover || f.i === sel;
+    f.glass.emissive.set(hl ? 0x3f7bff : 0xffb24d);
+    f.glass.emissiveIntensity = hl ? 0.18 + nightF * 0.25 : nightF * (0.12 + 0.3 * occ(f.i, hour)) + goldF * 0.04;
+    const showTip = f.i === hover && f.i !== sel;
+    f.tipL.visible = showTip;
+    if (f.tipL.visible) {
+      const R = RAMPS[layer], v = R.v(f.i);
+      const prev = new Date(date); prev.setUTCDate(prev.getUTCDate() - 1);
+      const dl = (power(f.i, hour) / power(f.i, hour, prev) - 1) * 100;
+      f.tip.innerHTML = `<b>${floorNames(f.i)}</b><strong>${fmt(dayEnergy(f.i, date, hour))}</strong> kWh <em class="${dl > 0 ? 'up' : ''}">${dl > 0 ? '+' : '−'}${fmt(Math.abs(dl))} %</em><br>${fmt(v, layer === 'temperature' ? 1 : 0)} ${R.unit} · ${tenants[f.i]}`;
+    }
+    // intérieur
+    f.inside.visible = f.i === sel;
+    if (f.inside.visible) {
+      for (const z of zoneDefs) {
+        const o = zoneOcc(f.i, z.id, hour), t = f.tiles[z.id];
+        t.material.color.copy(z.kind === 'core' ? new THREE.Color(0xe3e6ea) : ramp(['#eef4ec', '#a8d94f', '#f5c542', '#f08a3c'], o));
+        t.userData.el.innerHTML = z.kind === 'core' ? z.name : `${z.name}<small>${Math.round(o * 100)} %</small>`;
+      }
+      const o = new THREE.Object3D(); let n = 0;
+      for (const zid of ['os-o', 'os-e']) {
+        const zo = zoneOcc(f.i, zid, hour), list = f.desks.filter((_, k) => (zid === 'os-o') === (k < 12));
+        list.forEach(([x, z], k) => { if (hash(zid + k + f.i) < zo && n < 34) { o.position.set(x + (k % 2 ? 0.3 : -0.3), 0.6, z + 0.75); o.updateMatrix(); f.ppl.setMatrixAt(n++, o.matrix); } });
+      }
+      const ro = zoneOcc(f.i, 'reu', hour), dt = zoneOcc(f.i, 'det', hour);
+      for (let k = 0; k < Math.round(ro * 6) && n < 40; k++) { o.position.set(-7.5 + (k % 3) * 2.4, 0.6, 3 + Math.floor(k / 3) * 2.2); o.updateMatrix(); f.ppl.setMatrixAt(n++, o.matrix); }
+      for (let k = 0; k < Math.round(dt * 5) && n < 40; k++) { o.position.set(0 + (k % 3) * 1.4, 0.6, 3 + Math.floor(k / 3) * 2); o.updateMatrix(); f.ppl.setMatrixAt(n++, o.matrix); }
+      f.ppl.count = n; f.ppl.instanceMatrix.needsUpdate = true;
+    }
+  }
+}
+function refresh() { renderAI(); renderKPI(); renderBars(); renderLegend(); renderRight(); paint(); }
+
+/* ---------- sélection ---------- */
+let fly = null;
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+function flyTo(pos, target) { fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: target }; }
+function select(i) {
+  suit(i === null ? null : 'etage', i);
+  sel = i; document.body.classList.toggle('sel', i !== null);
+  if (i === null) flyTo(HOME.pos.clone(), HOME.target.clone());
+  else {
+    const y = Y0 + i * FH;
+    const k = Math.max(1, 1.5 / camera.aspect);
+    const dy = VW() <= 640 ? 10 * k : 0;            // mobile : l'étage remonte au-dessus du panneau du bas
+    flyTo(new THREE.Vector3(44 * k, y + 40 * k - dy, 58 * k), new THREE.Vector3(0, y + 2 - dy, 0));
+  }
+  refresh();
+}
+function setHover(i) { if (hover === i) return; hover = i; paint(); }
+const LIFT = 16;
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+function pickFloor(e) { ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera); const h = ray.intersectObjects(pickables, false).find(h => h.object.material?.opacity !== 0.28 || true); return h ? h.object.userData.floor : null; }
+renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const f = pickFloor(e); select(f === null ? null : f === sel ? null : f); } });
+renderer.domElement.addEventListener('pointermove', e => { const f = pickFloor(e); setHover(f); renderer.domElement.style.cursor = f !== null ? 'pointer' : ''; });
+controls.addEventListener('start', () => fly = null);
+
+/* ---------- temps ---------- */
+function setDate(d) { date = d; $('date').value = key(d); refresh(); }
+function setHour(h) { hour = h; applySun(); $('slider').value = h; $('hour').textContent = String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor((h % 1) * 60)).padStart(2, '0'); }
+$('date').value = key(date);
+$('date').onchange = e => e.target.value && setDate(new Date(e.target.value + 'T00:00:00Z'));
+$('prev').onclick = () => { const d = new Date(date); d.setUTCDate(d.getUTCDate() - 1); setDate(d); };
+$('next').onclick = () => { const d = new Date(date); d.setUTCDate(d.getUTCDate() + 1); setDate(d); };
+$('slider').oninput = e => { setHour(+e.target.value); refresh(); };
+$('layer').onchange = e => { layer = e.target.value; refresh(); };
+let playing = false, acc = 0, lastMin = -1, lastSky = 0;
+
+/* ---------- le bâtiment vit : heure en direct (×10) et fil d'événements fictifs ---------- */
+const vie = fil({ cls: 'v-bat', label: 'évités aujourd’hui', gain0: Math.round(12 + 6.5 * hour), titre: 'En direct · Tour Diagonale' });
+const waves = ondes(THREE, scene);
+const R_ = (a, b) => Math.round(a + Math.random() * (b - a));
+const une = a => a[Math.floor(Math.random() * a.length)];
+const bureaux = [2, 3, 4, 5, 7, 8, 9, 10, 11, 12];
+const EVB = [
+  { si: h => h > 7.5 && h < 10, f: () => ({ i: 0, txt: `Accueil : ${R_(14, 38)} badges en 10 min, pic d’arrivées` }) },
+  { si: h => h > 11.5 && h < 14.2, f: () => ({ i: 1, txt: `Restaurant : ${R_(60, 140)} couverts servis, hotte réglée sur l’affluence`, gain: R_(2, 4) }) },
+  { si: h => h > 8 && h < 18.5, f: () => { const i = une(bureaux); return { i, txt: `${tenants[i]} (${short(i)}) : salle de réunion libérée, ventilation réduite`, gain: R_(2, 5) }; } },
+  { si: h => h > 8 && h < 18.5, f: () => { const i = une(bureaux); return { i, txt: `${short(i)} : CO₂ à ${R_(920, 1080)} ppm en salle de réunion, air neuf augmenté`, lvl: 'warn' }; } },
+  { f: () => { const i = une(bureaux); return { i, txt: `${short(i)} : fenêtre ouverte détectée, chauffage coupé sur la zone`, gain: R_(3, 6), lvl: 'warn' }; } },
+  { si: h => h > 17.5 && h < 21, f: () => { const i = une(bureaux); return { i, txt: `${tenants[i]} (${short(i)}) : dernier départ, éclairage coupé`, gain: R_(3, 7) }; } },
+  { f: () => ({ i: 9, txt: `Salle serveur (É9) : ${(23 + Math.random()).toFixed(1).replace('.', ',')} °C, stable` }) },
+  { si: h => h > 7 && h < 20, f: () => ({ i: 0, txt: `Ascenseurs : ${R_(80, 190)} trajets sur l’heure, cabine B en économie` }) },
+  { si: h => h > 8 && h < 18, f: () => ({ i: 6, txt: `Plateau partagé (É6) : ${R_(2, 9)} postes réservés pour demain` }) },
+  { si: h => h >= 21 || h < 6.5, f: () => ({ i: 0, txt: `Ronde de sécurité terminée : ${N} niveaux vérifiés` }) },
+  { si: h => h >= 20 || h < 7, f: () => ({ i: une(bureaux), txt: 'Plateau vide : ventilation passée en mode nuit', gain: R_(4, 8) }) },
+];
+let lastTxt = '';
+function evenement() {
+  let e = null;
+  for (let k = 0; k < 6 && (!e || e.txt === lastTxt); k++) e = tirer(EVB, hour)?.f();
+  if (!e) return; lastTxt = e.txt;
+  const f = floors[e.i];
+  waves.at(0, f.y + 0.2, 0, 17, e.lvl === 'warn' ? 0xf5a524 : e.gain ? 0x1d9a62 : 0x3f7bff);
+  vie.push({ h: hhmm(hour), ...e, go: () => select(e.i) });
+}
+setTimeout(evenement, 1200); rythme(evenement, 5500, 9500);
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '❚❚' : '▶'; };
+
+/* ---------- boucle ---------- */
+const clock = new THREE.Clock();
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (playing) { acc += dt; if (acc > 0.35) { acc = 0; setHour((hour + 0.25) % 24); refresh(); } }
+  else {                                                   // heure en direct : 1 minute toutes les 6 s
+    hour = (hour + dt / 360) % 24; const tn = clock.elapsedTime;
+    if (tn - lastSky > 0.5) { setHour(hour); lastSky = tn; }
+    const m = Math.floor(hour * 60); if (m !== lastMin) { if (lastMin >= 0) refresh(); lastMin = m; }
+  }
+  waves.update(dt);
+  for (const f of floors) {
+    const ty = f.baseY + (sel !== null && f.i > sel ? LIFT : 0);
+    f.y += (ty - f.y) * Math.min(1, dt * 6); f.g.position.y = f.y;
+  }
+  const cy = crownBase + (sel !== null ? LIFT : 0); crown.position.y += (cy - crown.position.y) * Math.min(1, dt * 6);
+  if (fly) { fly.t = Math.min(1, fly.t + dt / 1.1); const k = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.q0, fly.q1, k); if (fly.t >= 1) fly = null; }
+  controls.update();
+  sky.position.copy(camera.position);
+  sunDisc.position.copy(camera.position).addScaledVector(sunDir, 600);
+  rays.position.set(sunDir.x, Math.max(0.5, sunDir.y + 0.4), sunDir.z).normalize().multiplyScalar(260); rays.lookAt(18, 0, 22);
+  const tt = clock.elapsedTime;
+  for (const b of rays.children) b.userData.m.opacity = rayK * 0.2 * b.userData.base * (0.75 + 0.25 * Math.sin(tt * 0.5 + b.userData.ph));
+  renderer.render(scene, camera); labels.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+addEventListener('resize', () => { camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); renderer.setSize(VW(), VH()); labels.setSize(VW(), VH()); });
+addEventListener('keydown', e => { if (e.key === 'Escape') select(null); if (sel !== null && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); select(Math.max(0, Math.min(N - 1, sel + (e.key === 'ArrowUp' ? 1 : -1)))); } });
+setHour(hour); refresh(); tick();
+nav.etage = v => select(Math.max(0, Math.min(N - 1, +v))); nav.accueil = () => select(null); pret();
+</script>
+</body>
+</html>

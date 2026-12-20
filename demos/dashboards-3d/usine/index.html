@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gravitik · Usine Nord, jumeau numérique</title>
+<link rel="icon" href="../kit/gravitik-icon.svg">
+<style>
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F}
+:root{--bg:#e4e8ee;--glass:rgba(255,255,255,.74);--line:rgba(30,45,70,.11);--txt:#18202e;--mute:#6b7383;--amber:#c97a06;--red:#d9392e;--ok:#1d9a62;--blue:#3f7bff;--r:16px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:12.5px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#scene{position:fixed;inset:0}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.8);border-radius:var(--r);box-shadow:0 12px 40px rgba(30,50,90,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+aside{position:fixed;top:14px;bottom:76px;padding:16px;overflow:auto;scrollbar-width:thin}
+#left{left:14px;width:330px}
+#right{right:14px;width:320px}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.head img{width:32px;height:32px;border-radius:8px}
+.head b{display:block;font-size:14px}
+.head span{color:var(--mute);font-size:11.5px}
+h2{font-size:10.5px;font-weight:650;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:16px 0 8px}
+h3{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.sum{color:var(--amber);font-size:12px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;color:var(--mute);font-weight:500;text-align:right;padding:4px 4px 6px}
+th:first-child{text-align:left}
+td{padding:7px 4px;border-top:1px solid var(--line);text-align:right}
+td:first-child{text-align:left;font-weight:600}
+tr.z{cursor:pointer}
+tr.z:hover td{background:rgba(63,123,255,.06)}
+tr.on td{background:rgba(63,123,255,.13)}
+tr.warn td:first-child,tr.warn td:last-child{color:var(--amber)}
+tr.alert td:first-child,tr.alert td:last-child{color:var(--red)}
+tr.note td{border-top:0;padding-top:0;text-align:left;font-weight:400;font-size:11.5px}
+tr.alert.note td{color:var(--red)}
+tr.warn.note td{color:var(--amber)}
+.tag{display:inline-block;font-size:10.5px;font-weight:650;padding:2px 7px;border-radius:6px;background:rgba(255,90,78,.15);color:var(--red);margin-bottom:6px}
+.tag.warn{background:rgba(245,165,36,.15);color:var(--amber)}
+.tag.ok{background:rgba(95,211,148,.14);color:var(--ok)}
+.blk{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.blk b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin-bottom:4px;font-weight:650}
+.imp{width:100%;margin-top:4px}
+.imp td,.imp th{text-align:center}
+.imp td:first-child,.imp th:first-child{text-align:left;font-weight:500;color:var(--mute)}
+.good{color:var(--ok)!important;font-weight:650}
+.bad{color:var(--red)!important;font-weight:650}
+.tl{list-style:none;padding:0;margin:6px 0 0}
+.tl li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.tl li i{font-style:normal;color:var(--ok)}
+.tl li small{display:block;color:var(--mute);font-size:11px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--txt);border-radius:10px;padding:8px 12px;font:600 12.5px Inter,system-ui;cursor:pointer;width:100%}
+.btn:hover{background:#fff}
+.btn.main{background:var(--blue);color:#fff;border-color:var(--blue)}
+.link{background:none;border:0;color:var(--mute);font:600 12px Inter,system-ui;cursor:pointer;padding:0;margin-bottom:10px}
+.link:hover{color:var(--txt)}
+#toinc{color:var(--blue);margin:8px 0 0}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cells div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.7)}
+.cells small{display:block;color:var(--mute);font-size:11px}
+.cells strong{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+.cells span{font-size:11px;color:var(--mute);margin-left:3px}
+.alist .al{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px;cursor:pointer}
+.alist .al:hover{background:rgba(255,255,255,.7)}
+.alist .al.on{border-color:rgba(255,90,78,.5)}
+.alist .al.w.on{border-color:rgba(245,165,36,.5)}
+.alist .al.d{opacity:.72}.alist .al.d.on{border-color:rgba(29,154,98,.5)}
+.vie.v-usine{top:14px;left:358px;right:348px}
+@container app (max-width:1000px){.vie.v-usine{right:14px}}
+@container app (max-width:640px){.vie.v-usine{left:10px;right:10px;top:10px}}
+footer{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:8px 10px 8px 16px}
+footer .clock{font-variant-numeric:tabular-nums;font-weight:650}
+footer .clock small{color:var(--mute);font-weight:500;margin-left:6px}
+footer .btn{width:auto}
+.demo{position:fixed;left:50%;transform:translateX(-50%);bottom:2px;color:var(--mute);font-size:10px}
+.zl{pointer-events:auto;cursor:pointer;font:650 11px Inter,system-ui;color:#18202e;background:rgba(255,255,255,.9);border:1px solid #fff;box-shadow:0 4px 14px rgba(30,45,70,.18);padding:4px 8px;border-radius:7px;white-space:nowrap}
+.zl small{display:block;font-weight:500;font-size:10px;color:var(--mute)}
+.zl.warn{border-color:rgba(245,165,36,.7)}.zl.warn small{color:var(--amber)}
+.zl.alert{border-color:rgba(255,90,78,.8)}.zl.alert small{color:var(--red)}
+.zl.on{background:rgba(63,123,255,.9);border-color:#9db8ff}.zl.on small{color:#e6edff}
+.mob{display:none}
+@container app (max-width:1000px){#right{display:none}body.side #right{display:block}body.side #left{display:none}.mob{display:inline-block}}
+@container app (max-width:640px){#left,#right{top:auto;height:42vh;width:auto;left:14px;right:14px}}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="scene"></div>
+
+<aside id="left" class="glass">
+  <div class="head"><img src="../kit/gravitik-icon.svg" alt=""><div><b>Gravitik · Usine Nord</b><span>Jumeau numérique · production et stock</span></div></div>
+  <h2 style="margin-top:0">État des zones</h2>
+  <div class="sum" id="sum"></div>
+  <button class="link mob" id="toinc">Voir les alertes ›</button>
+  <table id="zt"></table>
+</aside>
+<aside id="right" class="glass"></aside>
+
+<footer class="glass">
+  <span class="clock" id="clock"></span>
+  <button class="btn main" id="tour">Visite guidée</button>
+</footer>
+<div class="demo">Données de démonstration</div>
+
+<script type="module">
+import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=6';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { fil, rythme, ondes, tirer } from '../kit/vie.js?v=6';
+
+/* ---------- moteur (léger : pas de post-traitement, tout instancié) ---------- */
+const host = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(VW(), VH());
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+host.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.setSize(VW(), VH());
+Object.assign(labels.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
+host.appendChild(labels.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdde4ec);
+scene.fog = new THREE.Fog(0xdde4ec, 230, 460);
+const camera = new THREE.PerspectiveCamera(34, VW() / VH(), 1, 800);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = 1.25; controls.minDistance = 30; controls.maxDistance = 260;
+const HOME = { pos: new THREE.Vector3(18, 118, 128), target: new THREE.Vector3(0, 0, 4) };
+HOME.pos.sub(HOME.target).multiplyScalar(Math.max(1, 1.5 / camera.aspect)).add(HOME.target);
+camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
+
+scene.add(new THREE.HemisphereLight(0xf2f6ff, 0xb9ae9c, 1.25));
+const key = new THREE.DirectionalLight(0xffe0b8, 2.6);
+key.position.set(-95, 85, 60); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -85, right: 85, top: 85, bottom: -85, near: 20, far: 320 });
+key.shadow.camera.updateProjectionMatrix(); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03;
+scene.add(key);
+
+/* ---------- utilitaires ---------- */
+let sd = 3;
+const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
+function box(w, h, d, x, y, z, mat, parent = scene, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z);
+  m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
+}
+const o3 = new THREE.Object3D();
+function instanced(geo, mat, items, set, shadow = true) {   // items: tableau ; set(o3, item, i) -> couleur facultative
+  const im = new THREE.InstancedMesh(geo, mat, items.length);
+  items.forEach((it, i) => { o3.position.set(0, 0, 0); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1); const c = set(o3, it, i); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); if (c && c.isColor) im.setColorAt(i, c); });
+  im.castShadow = shadow; im.receiveShadow = true; scene.add(im); return im;
+}
+
+/* ---------- sol, cour, murs ---------- */
+const outside = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), M(0xd8d2c6, { roughness: 1 }));
+outside.rotation.x = -Math.PI / 2; outside.position.y = -0.05; outside.receiveShadow = true; scene.add(outside);
+function gridTex(bg, line, cells) {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 512, 512); g.strokeStyle = line; g.lineWidth = 2;
+  for (let i = 0; i <= cells; i++) { const p = i * 512 / cells; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.moveTo(0, p); g.lineTo(512, p); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const ft = gridTex('#ecebe6', '#dedbd3', 8); ft.repeat.set(15, 9);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 70), M(0xffffff, { map: ft, roughness: 0.9 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const yard = new THREE.Mesh(new THREE.PlaneGeometry(150, 42), M(0x9da2a9, { roughness: 1 }));
+yard.rotation.x = -Math.PI / 2; yard.position.set(0, 0.01, 56); yard.receiveShadow = true; scene.add(yard);
+// marquages au sol de la cour
+instanced(new THREE.BoxGeometry(0.25, 0.02, 14), new THREE.MeshBasicMaterial({ color: 0xf6f6f4 }), [-58, -52, -46, -40, -34, 27, 33, 39, 45, 51, 57], (o, x) => o.position.set(x, 0.03, 43), false);
+const parkX = []; for (let x = -24; x <= 20; x += 2.8) parkX.push(x);
+instanced(new THREE.BoxGeometry(0.15, 0.02, 4.6), new THREE.MeshBasicMaterial({ color: 0xf6f6f4 }), parkX.flatMap(x => [[x, 60], [x, 68]]), (o, [x, z]) => o.position.set(x, 0.03, z), false);
+// murs bas (vue en coupe)
+const wallM = M(0xc8ccd3, { roughness: 0.7 });
+box(120.8, 3.2, 0.4, 0, 0, -35.2, wallM); box(0.4, 3.2, 70.8, -60.2, 0, 0, wallM); box(0.4, 3.2, 70.8, 60.2, 0, 0, wallM);
+for (const [a, b] of [[-60.4, -60], [-32, 25.5], [60, 60.4]]) if (b > a) box(b - a, 3.2, 0.4, (a + b) / 2, 0, 35.2, wallM);
+const capM = new THREE.MeshBasicMaterial({ color: 0xffffff });
+box(121, 0.08, 0.5, 0, 3.2, -35.2, capM, scene, false); box(0.5, 0.08, 71, -60.2, 3.2, 0, capM, scene, false); box(0.5, 0.08, 71, 60.2, 3.2, 0, capM, scene, false);
+
+/* ---------- zones ---------- */
+const ZONES = [
+  { id: 'stock', name: 'Stockage automatisé', r: [-58, -2, -33, -6], st: 'alert', run: 3, q: 4, fin: '13:57', note: 'Allée 4 : transstockeur à l’arrêt.' },
+  { id: 'prep', name: 'Préparation', r: [1, 24, -33, -6], st: 'ok', run: 1, q: 2, fin: '13:32' },
+  { id: 'l1', name: 'Ligne 1', r: [27, 58, -33, -21], st: 'ok', run: 1, q: 0, fin: '14:00' },
+  { id: 'l2', name: 'Ligne 2', r: [27, 58, -18, -6], st: 'warn', run: 0, q: 3, fin: '13:46', note: 'Changement de format : +18 min.' },
+  { id: 'recep', name: 'Réception', r: [-58, -32, -3, 33], st: 'ok', run: 2, q: 1, fin: '13:20' },
+  { id: 'qc', name: 'Contrôle qualité', r: [-29, -5, -3, 33], st: 'ok', run: 2, q: 1, fin: '13:38' },
+  { id: 'emb', name: 'Emballage', r: [-2, 24, -3, 33], st: 'warn', run: 2, q: 3, fin: '13:41', note: 'Attend la ligne 2.' },
+  { id: 'exp', name: 'Expédition', r: [27, 58, -3, 33], st: 'alert', run: 1, q: 3, fin: '13:45', note: 'Quai 15 : départ 13 h 20, 11 commandes menacées.' },
+];
+const COL = { ok: 0x3f7bff, warn: 0xf5a524, alert: 0xff5a4e };
+const zonePick = [];
+for (const z of ZONES) {
+  const [x0, x1, z0, z1] = z.r, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  z.c = new THREE.Vector3(cx, 0, cz); z.size = Math.max(w, d);
+  const bm = new THREE.MeshBasicMaterial({ color: COL[z.st], transparent: true, opacity: z.st === 'ok' ? 0.45 : 0.95 });
+  z.border = [box(w, 0.06, 0.3, cx, 0.02, z0, bm, scene, false), box(w, 0.06, 0.3, cx, 0.02, z1, bm, scene, false), box(0.3, 0.06, d, x0, 0.02, cz, bm, scene, false), box(0.3, 0.06, d, x1, 0.02, cz, bm, scene, false)];
+  z.bm = bm;
+  const tint = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: COL[z.st], transparent: true, opacity: z.st === 'ok' ? 0.0 : 0.08, depthWrite: false }));
+  tint.rotation.x = -Math.PI / 2; tint.position.set(cx, 0.03, cz); tint.userData.zone = z.id; scene.add(tint); zonePick.push(tint); z.tint = tint;
+  const el = document.createElement('div'); el.className = 'zl ' + (z.st === 'ok' ? '' : z.st);
+  el.innerHTML = `${z.name}<small>${z.st === 'ok' ? 'Fin estimée ' + z.fin : z.note.split(':')[0]}</small>`;
+  el.onclick = e => { e.stopPropagation(); selectZone(z.id); };
+  const lab = new CSS2DObject(el); lab.position.set(cx, z.id === 'stock' ? 12 : 7, z0 + 2); scene.add(lab); z.el = el;
+}
+
+/* ---------- stockage automatisé : racks, palettes, transstockeurs ---------- */
+const aisles = [-29.8, -23.4, -17, -10.6];
+const rows = aisles.flatMap(a => [a - 2.1, a + 2.1]);
+const LV = 5, LH = 1.65, POS = [];
+for (let x = -56; x <= -4.5; x += 1.3) POS.push(x);
+{
+  const ups = [];
+  rows.forEach(z => POS.forEach((x, i) => { if (i % 2 === 0) { ups.push([x - 0.6, z - 0.6], [x - 0.6, z + 0.6]); } }));
+  instanced(new THREE.BoxGeometry(0.12, LV * LH + 0.4, 0.12), M(0x4c6fd1, { roughness: 0.5 }), ups, (o, [x, z]) => o.position.set(x, (LV * LH + 0.4) / 2, z));
+  const beams = []; rows.forEach(z => { for (let l = 1; l <= LV; l++) beams.push([z, l]); });
+  instanced(new THREE.BoxGeometry(POS.at(-1) - POS[0] + 1.3, 0.12, 1.3), M(0xf08a24, { roughness: 0.5 }), beams, (o, [z, l]) => o.position.set((POS[0] + POS.at(-1)) / 2, l * LH - 0.06, z), false);
+  const pal = [], cols = [0xc9a27a, 0xd8b98f, 0xb98b5f, 0xe9dcc8, 0x8fa9c9, 0xd6d0c4].map(c => new THREE.Color(c));
+  rows.forEach(z => POS.forEach(x => { for (let l = 0; l < LV; l++) if (rnd() < 0.86) pal.push([x, l, z]); }));
+  instanced(new THREE.BoxGeometry(1.05, 1.15, 1.1), M(0xffffff, { roughness: 0.9 }), pal, (o, [x, l, z]) => { o.position.set(x, l * LH + 0.04 + 0.575, z); o.scale.y = 0.7 + rnd() * 0.3; o.position.y -= (1 - o.scale.y) * 0.575; return cols[Math.floor(rnd() * cols.length)]; });
+}
+const cranes = aisles.map((z, i) => {
+  const g = new THREE.Group(); g.position.set(-30, 0, z); scene.add(g);
+  const stuck = i === 3, c = stuck ? 0xff5a4e : 0xf5d24a;
+  box(0.5, LV * LH + 1.2, 0.5, 0, 0, 0, M(c, { roughness: 0.4 }), g);
+  box(1.6, 0.4, 1.4, 0, LV * LH + 1.2, 0, M(c, { roughness: 0.4 }), g);
+  box(1.8, 0.5, 1.4, 0, 0, 0, M(0x2b2d31), g);
+  const car = box(1.3, 0.5, 1.2, 0.6, 2, 0, M(0xe8e8e8), g);
+  const beacon = box(0.4, 0.4, 0.4, 0, LV * LH + 1.6, 0, new THREE.MeshBasicMaterial({ color: stuck ? 0xff3b30 : 0x5fd394 }), g, false);
+  return { g, car, stuck, beacon, ph: rnd() * 6, sp: 0.18 + rnd() * 0.1 };
+});
+// rails des allées
+instanced(new THREE.BoxGeometry(POS.at(-1) - POS[0] + 2, 0.08, 0.25), M(0x6b6f78), aisles, (o, z) => o.position.set((POS[0] + POS.at(-1)) / 2, 0.04, z), false);
+
+/* ---------- préparation ---------- */
+{
+  const shelves = [4, 8.5, 13, 17.5, 22];
+  instanced(new THREE.BoxGeometry(1.3, 2.2, 24), M(0x3a5fbf, { roughness: 0.6 }), shelves, (o, x) => o.position.set(x, 1.1, -19.5));
+  const bins = []; shelves.forEach(x => { for (let z = -31; z <= -8; z += 0.9) for (let l = 0; l < 3; l++) if (rnd() < 0.8) bins.push([x, l, z]); });
+  const bc = [0xf2c14e, 0x5fd394, 0x8fb3ff, 0xe8e8e8].map(c => new THREE.Color(c));
+  instanced(new THREE.BoxGeometry(1.15, 0.45, 0.7), M(0xffffff), bins, (o, [x, l, z]) => { o.position.set(x, 0.35 + l * 0.72, z); return bc[Math.floor(rnd() * bc.length)]; }, false);
+}
+
+/* ---------- lignes de production ---------- */
+const lines = [];
+function line(z, running, accent) {
+  box(30, 0.9, 1.6, 42.5, 0, z, M(0x55595f, { roughness: 0.5 }));
+  box(30, 0.06, 1.3, 42.5, 0.9, z, M(0x30343b, { roughness: 0.4 }), scene, false);
+  const lights = [];
+  for (const [x, w] of [[31, 4], [38.5, 3.5], [46, 4.5], [53.5, 3.5]]) {
+    box(w, 3.2, 4.2, x, 0, z, M(0xd9dbe0, { roughness: 0.5 }));
+    box(w + 0.1, 0.35, 4.3, x, 3.2, z, M(accent, { roughness: 0.4 }));
+    lights.push(box(0.35, 0.8, 0.35, x + w / 2 - 0.4, 3.55, z - 1.6, new THREE.MeshBasicMaterial({ color: running ? 0x5fd394 : 0xf5a524 }), scene, false));
+  }
+  const arm = new THREE.Group(); arm.position.set(42.3, 0, z + 2.6); scene.add(arm);
+  box(1, 0.6, 1, 0, 0, 0, M(0xf08a24), arm);
+  const a1 = new THREE.Group(); a1.position.y = 0.6; arm.add(a1);
+  box(0.4, 2.4, 0.4, 0, 0, 0, M(0xf08a24), a1);
+  const a2 = new THREE.Group(); a2.position.y = 2.4; a1.add(a2);
+  box(0.3, 0.3, 2, 0, 0, 1, M(0xf08a24), a2);
+  const cartons = new THREE.InstancedMesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), M(0xc9a27a), 16); cartons.castShadow = true; scene.add(cartons);
+  lines.push({ z, running, cartons, arm, a1, a2, lights, off: rnd() });
+}
+line(-27, true, 0x3f7bff); line(-12, false, 0x3f7bff);
+
+/* ---------- réception, contrôle qualité, emballage, expédition ---------- */
+{
+  const pc = [0xc9a27a, 0xd8b98f, 0xe9dcc8, 0x8fa9c9].map(c => new THREE.Color(c));
+  const staged = [];
+  for (let x = -56; x <= -36; x += 2.2) for (let z = 4; z <= 26; z += 2.4) if (rnd() < 0.55) staged.push([x, z]);
+  for (let lane = 0; lane < 5; lane++) for (let z = 4; z <= 28; z += 2.2) if (rnd() < (lane >= 3 ? 0.95 : 0.6)) staged.push([30 + lane * 6, z]);
+  instanced(new THREE.BoxGeometry(1.4, 1.3, 1.4), M(0xffffff, { roughness: 0.9 }), staged, (o, [x, z]) => { o.position.set(x, 0.65, z); o.scale.y = 0.7 + rnd() * 0.5; o.position.y *= o.scale.y; return pc[Math.floor(rnd() * pc.length)]; });
+  // contrôle qualité
+  for (const [x, z] of [[-24, 6], [-14, 6], [-24, 18], [-14, 18]]) { box(6, 0.9, 2.4, x, 0, z, M(0xe3e5ea, { roughness: 0.5 })); box(0.2, 2.6, 2.8, x + 3.6, 0, z, M(0x3f7bff)); box(1.2, 0.3, 2.8, x + 3.6, 2.6, z, M(0x3f7bff)); }
+  box(4, 2.4, 6, -9, 0, 28, M(0x9aa0ab, { roughness: 0.4 }));
+  // emballage
+  for (const x of [3, 11, 19]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 0.3, 24), M(0x5f636b)); c.position.set(x, 0.15, 10); c.receiveShadow = true; scene.add(c); box(0.4, 3.4, 0.4, x + 2.2, 0, 10, M(0xf08a24)); }
+  box(24, 0.9, 1.4, 11, 0, 22, M(0x55595f));
+  instanced(new THREE.BoxGeometry(0.9, 0.7, 0.9), M(0xc9a27a), Array.from({ length: 12 }, (_, i) => i), (o, i) => o.position.set(1 + i * 1.9, 1.25, 22));
+  // quais et camions
+  const doorX = [-55, -49, -43, -37, 30, 36, 42, 48, 54];
+  doorX.forEach((x, i) => {
+    const late = x === 48 || x === 54;
+    box(3.6, 0.15, 0.6, x, 3.2, 35.2, new THREE.MeshBasicMaterial({ color: late ? 0xff5a4e : 0x5b5f67 }), scene, false);
+    if (i === 2 || i === 6) return;
+    const t = new THREE.Group(); t.position.set(x, 0, 44); scene.add(t);
+    box(2.5, 3, 12, 0, 0.6, 0, M(i < 4 ? 0xe8e8ea : (late ? 0xd9d9dc : 0x3f7bff), { roughness: 0.6 }), t);
+    box(2.4, 2.4, 2.6, 0, 0.5, 7.6, M(0x2b2e35, { roughness: 0.4 }), t);
+    box(2.2, 0.8, 0.1, 0, 2.1, 8.92, M(0x9bb7d9, { roughness: 0.1 }), t, false);
+  });
+  // parking
+  const cars = []; parkX.slice(0, -1).forEach(x => { if (rnd() < 0.7) cars.push([x + 1.4, 60]); if (rnd() < 0.55) cars.push([x + 1.4, 68]); });
+  const cc = [0xe8e8ea, 0x2b2e35, 0x9aa0ab, 0x5a6a8a, 0xb04a3c].map(c => new THREE.Color(c));
+  instanced(new THREE.BoxGeometry(1.7, 1.2, 4), M(0xffffff, { roughness: 0.4 }), cars, (o, [x, z]) => { o.position.set(x, 0.6, z); return cc[Math.floor(rnd() * cc.length)]; });
+}
+
+/* ---------- engins mobiles : chariots, AGV, préparateurs ---------- */
+const movers = [];
+function mover(kind, path, speed) {
+  const g = new THREE.Group(); scene.add(g);
+  if (kind === 'chariot') { box(1.4, 1.2, 2.2, 0, 0.2, 0, M(0xf5d24a, { roughness: 0.4 }), g); box(1.3, 1.2, 0.15, 0, 1.4, -0.4, M(0x1e1f22), g); box(1.2, 1, 1.2, 0, 0.2, 1.8, M(0xc9a27a), g); }
+  else if (kind === 'agv') { box(1.6, 0.4, 2.2, 0, 0.05, 0, M(0xf08a24, { roughness: 0.4 }), g); box(1.2, 0.9, 1.2, 0, 0.45, 0, M(0xd8b98f), g); }
+  else { const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.9, 3, 8), M(0x3f7bff, { roughness: 0.5 })); c.position.y = 0.75; c.castShadow = true; g.add(c); }
+  const curve = new THREE.CatmullRomCurve3(path.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'catmullrom', 0.2);
+  movers.push({ g, curve, len: curve.getLength(), u: rnd(), speed });
+}
+mover('chariot', [[-50, 30], [-50, -2], [-40, -4], [-40, 28]], 5);
+mover('chariot', [[-45, 31], [-45, 0], [-34, 2], [-34, 30]], 4.5);
+mover('chariot', [[33, 31], [33, 0], [45, 0], [45, 31]], 5);
+mover('chariot', [[51, 31], [51, 1], [57, 1], [57, 31]], 4);
+mover('agv', [[-1, -4], [26, -4], [26, 1], [-1, 1]], 4);
+mover('agv', [[-30, -4.5], [-1, -4.5], [-1, 2], [-30, 2]], 3.5);
+mover('agv', [[25, -8], [25, 30], [26.5, 30], [26.5, -8]], 3);
+for (const x of [6.2, 10.7, 15.2, 19.7]) mover('pers', [[x, -31], [x, -8], [x + 0.3, -8], [x + 0.3, -31]], 1.2);
+for (const [x, z] of [[-22, 9], [-12, 9], [-22, 21], [-12, 21], [5, 14], [14, 14]]) mover('pers', [[x, z], [x + 2, z], [x + 2, z + 1], [x, z + 1]], 0.5);
+
+/* ---------- incidents et données ---------- */
+const INC = [
+  { id: 'i1', zone: 'stock', lvl: 'alert', t: 'Transstockeur de l’allée 4 à l’arrêt', open: 'Ouvert automatiquement à 12 h 22 · alerte prioritaire',
+    diag: 'Défaut du capteur de position du transstockeur 4, remonté par le système de stockage automatisé.',
+    fix: 'Prélèvements redirigés vers les allées 3 et 5. Appliqué automatiquement par Gravitik à 12 h 29 (simulation).',
+    imp: [['Quais qui ratent le départ de 13 h 20', 'aucun', 'quais 15 et 16'], ['Commandes livrées avec un jour de retard', '2', '11']],
+    tl: [['12:22', 'Alarme du transstockeur', 'Détectée par le système de stockage'], ['12:24', 'Maintenance prévenue', 'Message envoyé avec la cause de l’arrêt'], ['12:29', 'Redirection des prélèvements', 'Allées 3 et 5'], ['12:41', 'Technicien sur place', 'Remise en service estimée 13 h 10']],
+    at: new THREE.Vector3(-30, 4, -10.6) },
+  { id: 'i2', zone: 'l2', lvl: 'warn', t: 'Ligne 2 : changement de format plus long que prévu', open: 'Ouvert à 12 h 35 · à surveiller',
+    diag: 'Réglage de la remplisseuse au format 75 cl : 18 minutes de plus que le standard.',
+    fix: 'Emballage réorganisé : priorité aux commandes de la ligne 1 jusqu’à 13 h 45.',
+    imp: [['Fin de l’emballage', '13:41', '14:05'], ['Commandes reportées à demain', '0', '6']],
+    tl: [['12:35', 'Arrêt de la ligne 2', 'Changement de format lancé'], ['12:53', 'Dépassement du temps standard', 'Signalé au chef d’équipe']],
+    at: new THREE.Vector3(42, 2, -12) },
+];
+let selZone = null, selInc = 'i1', simMin = 12 * 60 + 41;
+
+/* ---------- l'usine vit : l'équipe avance, les incidents se règlent, le fil raconte ---------- */
+const hm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+function setZone(id, st, o = {}) {
+  const z = ZONES.find(x => x.id === id); Object.assign(z, { st }, o); if (st === 'ok' && !('note' in o)) z.note = undefined;
+  z.bm.color.setHex(COL[st]); z.bm.opacity = st === 'ok' ? 0.45 : 0.95;
+  z.tint.material.color.setHex(COL[st]); z.tint.material.opacity = st === 'ok' ? 0 : 0.08;
+  z.el.className = 'zl ' + (st === 'ok' ? '' : st) + (selZone === id ? ' on' : '');
+  z.el.innerHTML = `${z.name}<small>${st === 'ok' ? 'Fin estimée ' + z.fin : (z.note || '').split(':')[0]}</small>`;
+  renderLeft(); if (selZone === id) renderZone(z); else if (!selZone) renderInc();
+}
+function resolve(id, tl) { const i = INC.find(x => x.id === id); i.done = hm(simMin); i.tl.push(tl); if (!selZone) renderInc(); renderLeft(); }
+const vie = fil({ cls: 'v-usine', label: 'de retards évités', gain0: 420, titre: 'En direct · Usine Nord' });
+const waves = ondes(THREE, scene);
+const R_ = (a, b) => Math.round(a + Math.random() * (b - a));
+const Z = id => ZONES.find(z => z.id === id);
+function say(zone, txt, o = {}) {
+  const z = Z(zone); waves.at(z.c.x, 0.15, z.c.z, z.size * 0.7, o.lvl === 'warn' ? 0xf5a524 : o.gain ? 0x1d9a62 : 0x3f7bff);
+  vie.push({ h: hm(simMin), txt, ...o, go: () => selectZone(zone) });
+}
+const STORY = [
+  [12 * 60 + 44, () => say('stock', 'Technicien allée 4 : capteur de position en cours de remplacement', { lvl: 'warn' })],
+  [12 * 60 + 58, () => {
+    lines[1].running = true; lines[1].lights.forEach(l => { l.visible = true; l.material.color.setHex(0x5fd394); });
+    setZone('l2', 'ok', { run: 1, q: 2, fin: '13:52' });
+    resolve('i2', ['12:58', 'Ligne 2 relancée', 'Format 75 cl réglé, cadence 380 u/h']);
+    say('l2', 'Ligne 2 relancée au format 75 cl : 6 commandes restent pour aujourd’hui', { gain: 180 });
+  }],
+  [13 * 60 + 8, () => {
+    const c = cranes[3]; c.stuck = false; c.beacon.visible = true; c.beacon.material.color.setHex(0x5fd394);
+    c.g.traverse(o => { if (o.isMesh && o !== c.beacon && o.material.color?.getHex() === 0xff5a4e) o.material.color.setHex(0xf5d24a); });
+    setZone('stock', 'warn', { run: 4, q: 2, fin: '13:51', note: 'Rattrapage des prélèvements : +6 min.' });
+    resolve('i1', ['13:08', 'Transstockeur 4 relancé', 'Capteur remplacé, prélèvements répartis à nouveau']);
+    say('stock', 'Transstockeur 4 relancé : capteur remplacé, rattrapage en cours', { gain: 340 });
+  }],
+  [13 * 60 + 16, () => { setZone('stock', 'ok', { run: 3, q: 1, fin: '13:49' }); setZone('emb', 'ok', { run: 3, q: 1, fin: '13:40' }); say('emb', 'Emballage revenu dans les temps : fin estimée 13 h 40'); }],
+  [13 * 60 + 19, () => { setZone('exp', 'ok', { run: 1, q: 1, fin: '13:45' }); say('exp', 'Quai 15 parti à 13 h 20 avec ses 11 commandes', { gain: 560 }); }],
+  [13 * 60 + 55, () => say('exp', 'Fin d’équipe dans 5 min : 98 % des commandes du jour sont parties')],
+  [14 * 60, () => say('recep', 'Relève : l’équipe d’après-midi est en poste')],
+];
+let storyK = 0;
+const ROUT = [
+  { si: () => lines[0].running, f: () => ['l1', `Ligne 1 : lot ${R_(4470, 4499)} terminé, ${(R_(10, 14) * 100).toLocaleString("fr-FR")} bouteilles`] },
+  { si: () => lines[1].running, f: () => ['l2', `Ligne 2 : lot ${R_(4500, 4520)} lancé au format 75 cl`] },
+  { f: () => ['recep', `Réception : camion ${['Ferrand', 'Rhône Fret', 'TLM Provence'][R_(0, 2)]} déchargé, ${R_(12, 26)} palettes`] },
+  { f: () => ['prep', `Préparation : commande ${R_(8800, 8899)} prête, quai ${R_(11, 16)}`] },
+  { f: () => ['qc', `Contrôle qualité : lot ${R_(4460, 4475)} validé, 0 défaut`] },
+  { f: () => ['exp', `Expédition : quai ${R_(11, 14)} parti à l’heure, ${R_(4, 12)} commandes`] },
+  { f: () => ['prep', `Robot de transport ${R_(1, 3)} en recharge, robot ${R_(4, 6)} prend le relais`] },
+  { si: () => !cranes[3].stuck, f: () => ['stock', `Stockage : ${R_(40, 70)} mouvements sur le dernier quart d’heure`] },
+  { si: () => !lines[1].running, f: () => ['l2', 'Compresseur d’air réduit pendant l’arrêt de la ligne 2', 22] },
+];
+let lastR = '';
+function routine() { let e; for (let k = 0; k < 5 && (!e || e[1] === lastR); k++) e = tirer(ROUT)?.f(); if (!e) return; lastR = e[1]; say(e[0], e[1], e[2] ? { gain: e[2] } : {}); }
+setTimeout(routine, 1500); rythme(routine, 6000, 10000);
+const $ = id => document.getElementById(id);
+function renderLeft() {
+  const late = ZONES.filter(z => z.st !== 'ok').length;
+  const stops = INC.filter(i => !i.done && i.lvl === 'alert').length;
+  $('sum').textContent = late ? `${late} zone${late > 1 ? 's' : ''} sous surveillance avant la fin d’équipe (14 h)${stops ? ' · ' + stops + ' arrêt en cours' : ''}` : 'Toutes les zones sont dans les temps.';
+  $('sum').style.color = late ? '' : 'var(--ok)';
+  $('zt').innerHTML = `<tr><th>Zone</th><th>En cours</th><th>En file</th><th>Fin estimée</th></tr>` +
+    ZONES.map(z => `<tr class="z ${z.st === 'ok' ? '' : z.st} ${selZone === z.id ? 'on' : ''}" data-z="${z.id}"><td>${z.name}</td><td>${z.run}</td><td>${z.q}</td><td>${z.fin}</td></tr>` + (z.note ? `<tr class="note ${z.st}"><td colspan="4">${z.note}</td></tr>` : '')).join('');
+  $('zt').querySelectorAll('[data-z]').forEach(r => r.onclick = () => selectZone(r.dataset.z));
+}
+const side = on => document.body.classList.toggle('side', on);
+function renderInc() {
+  const i = INC.find(x => x.id === selInc);
+  $('right').innerHTML = `<button class="link mob" id="tozones">‹ Zones</button><h2 style="margin-top:0">${(n => n ? `Alertes · ${n} ouverte${n > 1 ? 's' : ''}` : 'Alertes · aucune ouverte')(INC.filter(x => !x.done).length)}</h2>
+    <div class="alist">${[...INC].sort((a, b) => !!a.done - !!b.done).map(x => `<div class="al ${x.done ? 'd' : x.lvl === 'warn' ? 'w' : ''} ${x.id === selInc ? 'on' : ''}" data-i="${x.id}"><span class="tag ${x.done ? 'ok' : x.lvl === 'warn' ? 'warn' : ''}">${x.done ? 'Résolu à ' + x.done : x.lvl === 'warn' ? 'À surveiller' : 'Arrêt'}</span><div>${x.t}</div></div>`).join('')}</div>
+    <button class="btn" id="goto">Voir sur la maquette</button>
+    <div class="blk"><b>Diagnostic</b>${i.diag}<div style="color:var(--mute);font-size:11px;margin-top:4px">${i.open}</div></div>
+    <div class="blk"><b>Correction</b>${i.fix}</div>
+    <div class="blk"><b>Impact estimé</b><table class="imp"><tr><th></th><th>Avec</th><th>Sans</th></tr>${i.imp.map(([k, a, b]) => `<tr><td>${k}</td><td class="good">${a}</td><td class="bad">${b}</td></tr>`).join('')}</table></div>
+    <div class="blk"><b>Chronologie</b><ul class="tl">${i.tl.map(([h, a, b]) => `<li><i>✓</i><div>${a}<small>${h} · ${b}</small></div></li>`).join('')}</ul></div>`;
+  $('right').querySelectorAll('[data-i]').forEach(e => e.onclick = () => { selInc = e.dataset.i; renderInc(); });
+  $('tozones').onclick = () => { side(false); selZone = null; highlight(null); renderLeft(); };
+  $('goto').onclick = () => { const x = INC.find(v => v.id === selInc); highlight(x.zone); flyTo(x.at, 48); };
+}
+function renderZone(z) {
+  const cad = { stock: ['Mouvements / h', 186, ''], prep: ['Lignes préparées', 742, ''], l1: ['Cadence', 412, 'u/h'], l2: ['Cadence', 0, 'u/h'], recep: ['Palettes reçues', 38, ''], qc: ['Lots contrôlés', 27, ''], emb: ['Colis fermés', 615, ''], exp: ['Camions partis', 7, '/ 12'] }[z.id];
+  const inc = INC.find(i => i.zone === z.id);
+  $('right').innerHTML = `<button class="link" id="back">‹ Alertes</button><span class="tag ${z.st === 'ok' ? 'ok' : z.st === 'warn' ? 'warn' : ''}">${z.st === 'ok' ? 'Normal' : z.st === 'warn' ? 'À surveiller' : 'Arrêt ou retard'}</span><h3>${z.name}</h3>
+    <div class="cells"><div><small>${cad[0]}</small><strong>${cad[1]}</strong><span>${cad[2]}</span></div><div><small>Fin estimée</small><strong>${z.fin}</strong></div><div><small>Tâches en cours</small><strong>${z.run}</strong></div><div><small>En file</small><strong>${z.q}</strong></div></div>
+    ${z.note ? `<div class="blk"><b>Situation</b>${z.note}</div>` : '<div class="blk"><b>Situation</b>Rien à signaler sur cette zone.</div>'}
+    ${inc ? `<div class="blk"><button class="btn" id="seeinc">Ouvrir l’alerte liée</button></div>` : ''}`;
+  $('back').onclick = () => { selZone = null; highlight(null); renderLeft(); renderInc(); };
+  if (inc) $('seeinc').onclick = () => { selInc = inc.id; selZone = null; renderLeft(); renderInc(); };
+}
+
+/* ---------- sélection et caméra ---------- */
+let fly = null;
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+function flyTo(target, dist) {
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), q1: target.clone(), p1: target.clone().add(dir.multiplyScalar(dist)) };
+}
+function highlight(id) { ZONES.forEach(z => z.el.classList.toggle('on', z.id === id)); }
+function selectZone(id) {
+  const z = ZONES.find(x => x.id === id); selZone = id; highlight(id); side(true); suit('zone', id);
+  flyTo(z.c.clone(), 30 + z.size * 1.1); renderLeft(); renderZone(z);
+}
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const h = ray.intersectObjects(zonePick, false)[0];
+  if (h) selectZone(h.object.userData.zone);
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const h = ray.intersectObjects(zonePick, false)[0];
+  ZONES.forEach(z => z.tint.material.opacity = (h && h.object === z.tint ? 0.1 : 0) + (z.st === 'ok' ? 0 : 0.08));
+  renderer.domElement.style.cursor = h ? 'pointer' : '';
+});
+controls.addEventListener('start', () => { fly = null; stopTour(); });
+
+// visite guidée
+let tour = null;
+const TOUR = ['recep', 'stock', 'prep', 'l1', 'l2', 'qc', 'emb', 'exp'];
+function stopTour() { if (tour) { clearInterval(tour); tour = null; $('tour').textContent = 'Visite guidée'; } }
+$('tour').onclick = () => {
+  if (tour) { stopTour(); selZone = null; highlight(null); renderLeft(); renderInc(); flyTo(HOME.target, HOME.pos.distanceTo(HOME.target)); return; }
+  let k = 0; selectZone(TOUR[k]); $('tour').textContent = 'Arrêter la visite';
+  tour = setInterval(() => { k = (k + 1) % TOUR.length; selectZone(TOUR[k]); }, 4500);
+};
+function renderClock() { const h = Math.floor(simMin / 60) % 24, m = Math.floor(simMin % 60); $('clock').innerHTML = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}<small>${simMin < 14 * 60 ? 'équipe du matin · fin 14:00' : 'équipe d’après-midi · fin 21:00'}</small>`; }
+
+/* ---------- boucle ---------- */
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  simMin += dt / 3; renderClock();
+  while (storyK < STORY.length && simMin >= STORY[storyK][0]) STORY[storyK++][1]();
+  waves.update(dt);
+  for (const c of cranes) {
+    if (c.stuck) { c.beacon.visible = Math.sin(t * 6) > 0; continue; }
+    const k = (Math.sin(t * c.sp + c.ph) + 1) / 2;
+    c.g.position.x = POS[0] + 1 + k * (POS.at(-1) - POS[0] - 2);
+    c.car.position.y = 0.5 + ((Math.sin(t * c.sp * 2.3 + c.ph) + 1) / 2) * (LV * LH - 1.5);
+  }
+  for (const L of lines) {
+    for (let i = 0; i < 16; i++) {
+      const f = ((L.running ? t * 0.06 : 0) + i / 16 + L.off) % 1;
+      o3.position.set(28 + f * 29, 1.25, L.z); o3.rotation.set(0, 0, 0); o3.scale.setScalar(1); o3.updateMatrix(); L.cartons.setMatrixAt(i, o3.matrix);
+    }
+    L.cartons.instanceMatrix.needsUpdate = true;
+    if (L.running) { L.arm.rotation.y = Math.sin(t * 1.4) * 1.2; L.a1.rotation.z = 0.3 + Math.sin(t * 2.1) * 0.25; L.a2.rotation.x = Math.sin(t * 1.7) * 0.4; }
+    else L.lights.forEach((l, i) => l.visible = i !== 1 || Math.sin(t * 5) > 0);
+  }
+  for (const m of movers) {
+    m.u = (m.u + dt * m.speed / m.len) % 1; m.curve.getPointAt(m.u, tmp); m.curve.getTangentAt(m.u, tan);
+    m.g.position.set(tmp.x, 0, tmp.z); m.g.rotation.y = Math.atan2(tan.x, tan.z);
+  }
+  const pulse = 0.55 + 0.45 * Math.sin(t * 4);
+  ZONES.forEach(z => { if (z.st === 'alert') z.bm.opacity = 0.4 + 0.6 * pulse; });
+  if (fly) { fly.t = Math.min(1, fly.t + dt / 1.1); const k = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.q0, fly.q1, k); if (fly.t >= 1) fly = null; }
+  controls.update();
+  renderer.render(scene, camera); labels.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+addEventListener('resize', () => { camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); renderer.setSize(VW(), VH()); labels.setSize(VW(), VH()); });
+function accueil() { stopTour(); side(false); selZone = null; highlight(null); renderLeft(); renderInc(); flyTo(HOME.target, HOME.pos.distanceTo(HOME.target)); suit(null); }
+addEventListener('keydown', e => { if (e.key === 'Escape') accueil(); });
+// ombres calculées une seule fois : les engins mobiles n'en projettent pas (allège beaucoup le rendu)
+cranes.forEach(c => c.g.traverse(o => o.castShadow = false));
+movers.forEach(m => m.g.traverse(o => o.castShadow = false));
+lines.forEach(L => { L.cartons.castShadow = false; L.arm.traverse(o => o.castShadow = false); });
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+$('toinc').onclick = () => { side(true); renderInc(); };
+renderLeft(); renderInc(); renderClock(); tick();
+nav.zone = selectZone; nav.accueil = accueil; pret();
+</script>
+</body>
+</html>
