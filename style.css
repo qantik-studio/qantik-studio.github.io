@@ -1719,3 +1719,25 @@ main :is(.qui-q p,.fd-m,.fd-g){font-family:"Instrument Sans",Geist,system-ui,san
 .ft-w{font-family:"Instrument Sans",Geist,system-ui,sans-serif;font-weight:600}
 /* Accueil, bloc Tarifs sur téléphone : titre et texte sur toute la largeur, bouton dessous (il les serrait dans une demi-colonne) */
 @media (max-width:640px){.tarifs-a .ta-t{grid-template-columns:1fr}.tarifs-a .ta-t .btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:4px}}
+
+/* ===== 21/12/2026 : blocs repliables sur téléphone (tarifs/replis.js) ===== */
+.pli-t{all:unset;display:block;font:inherit;color:inherit;letter-spacing:inherit}
+.pli-i,.pli-b{display:none}
+@media (min-width:761px){.pli-t{pointer-events:none}}
+@media (max-width:760px){
+  .pli-s .pli-t{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pli-s .pli-t:focus-visible{outline:2px solid var(--bleu,#2f6bff);outline-offset:6px;border-radius:8px}
+  .pli-i{position:relative}
+  .pli-i::before{content:"";position:absolute;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+  .pli-s .pli-i{display:block;flex:none;width:36px;height:36px;border-radius:12px;background:#f1f2f4;color:#0a0a0a;transition:transform .35s cubic-bezier(.32,.72,0,1)}
+  .pli-s .pli-i::before{left:13px;top:11px;width:8px;height:8px}
+  .pli-s.ouvert .pli-i{transform:rotate(180deg)}
+  .pli-s:not(.ouvert)>:not(h2){display:none}
+  .pli-s:not(.ouvert)>h2{margin-bottom:0}
+  .pli-s:not(.ouvert){padding-top:30px;padding-bottom:30px}
+  .pli-b{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0;border:0;background:none;font:500 14px/1 Geist,system-ui,sans-serif;letter-spacing:-.007em;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pli-b .pli-i{display:block;width:14px;height:14px;transition:transform .3s cubic-bezier(.32,.72,0,1)}
+  .pli-b .pli-i::before{left:3px;top:1px;width:6px;height:6px}
+  .pli-b[aria-expanded=true] .pli-i{transform:rotate(180deg)}
+  .pli-u:not(.ouvert){display:none}
+}

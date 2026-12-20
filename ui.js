@@ -53,7 +53,12 @@
   /* retour en haut */
   const haut = $('.haut');
   if (haut) {
-    let vis = false; const maj = () => { const v = scrollY > innerHeight * .9; if (v !== vis) { vis = v; haut.classList.toggle('on', v); } };
+    /* il n'apparaît que lorsqu'on remonte la page, ou tout en bas : il ne cache plus le texte pendant la lecture */
+    let vis = false, monte = false, y0 = scrollY;
+    const maj = () => { const y = scrollY;
+      if (Math.abs(y - y0) > 6) { monte = y < y0; y0 = y; }
+      const v = y > innerHeight * .9 && (monte || y + innerHeight >= document.documentElement.scrollHeight - 60);
+      if (v !== vis) { vis = v; haut.classList.toggle('on', v); } };
     addEventListener('scroll', maj, { passive: true }); maj();
     haut.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   }
