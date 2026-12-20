@@ -1,0 +1,60 @@
+// Formulaire de devis en trois étapes (20/12/2026).
+// Sans ce script, les trois blocs .et restent affichés à la suite : le formulaire marche tel quel.
+// L'envoi reste fait par devis.js, les fichiers par depot.js.
+(() => {
+  const form = document.querySelector('#devis'); if (!form) return;
+  const etapes = [...form.querySelectorAll(':scope > .et')]; if (etapes.length < 2) return;
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+  let ici = 0;
+
+  const tete = document.createElement('div'); tete.className = 'et-h';
+  const liste = document.createElement('ol');
+  const barre = document.createElement('div'); barre.className = 'et-b'; barre.append(document.createElement('i'));
+  etapes.forEach((e, n) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = '<span>' + (n + 1) + '</span>'; b.append(e.dataset.t);
+    b.addEventListener('click', () => { if (n < ici || valider(ici, n)) aller(n); });
+    li.append(b); liste.append(li);
+    e.setAttribute('role', 'group'); e.setAttribute('aria-label', 'Étape ' + (n + 1) + ' sur ' + etapes.length + ' : ' + e.dataset.t);
+
+    const nav = document.createElement('div'); nav.className = 'et-a';
+    if (n > 0) { const r = document.createElement('button'); r.type = 'button'; r.className = 'btn o et-r'; r.textContent = 'Retour'; r.addEventListener('click', () => aller(n - 1)); nav.append(r); }
+    if (n < etapes.length - 1) {
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'btn et-c'; c.textContent = 'Continuer';
+      c.addEventListener('click', () => { if (valider(n, n + 1)) aller(n + 1); });
+      nav.append(c); e.append(nav);
+    } else {
+      const fin = e.querySelector('.dm-e'); if (fin && nav.firstChild) fin.prepend(nav.firstChild);
+    }
+  });
+  tete.append(liste, barre); form.prepend(tete); form.classList.add('et-js');
+
+  // On ne passe à une étape plus loin que si toutes celles d'avant sont remplies.
+  function valider(de, vers) {
+    for (let n = de; n < vers; n++) {
+      const faux = [...etapes[n].querySelectorAll('input,select,textarea')].find(c => !c.checkValidity());
+      if (faux) { if (n !== ici) aller(n); faux.reportValidity(); return false; }
+    }
+    return true;
+  }
+  function aller(n, sansDefiler) {
+    ici = n;
+    etapes.forEach((e, k) => { e.hidden = k !== n; });
+    [...liste.children].forEach((li, k) => { li.classList.toggle('ici', k === n); li.classList.toggle('fait', k < n); li.firstChild.setAttribute('aria-current', k === n ? 'step' : 'false'); });
+    barre.firstChild.style.transform = 'scaleX(' + (n + 1) / etapes.length + ')';
+    if (sansDefiler) return;
+    const haut = form.getBoundingClientRect().top;
+    if (haut < 80 || haut > innerHeight * .6) scrollTo({ top: scrollY + haut - 96, behavior: calme.matches ? 'auto' : 'smooth' });
+  }
+
+  // Entrée dans un champ d'une étape intermédiaire : étape suivante, pas un envoi incomplet.
+  form.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || ici === etapes.length - 1) return;
+    if (e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]),select')) { e.preventDefault(); if (valider(ici, ici + 1)) aller(ici + 1); }
+  });
+  // Un envoi refusé par le navigateur pour un champ d'une autre étape : on y revient.
+  form.addEventListener('invalid', e => { const n = etapes.findIndex(x => x.contains(e.target)); if (n > -1 && n !== ici) aller(n); }, true);
+  form.addEventListener('reset', () => aller(0, true));
+  document.querySelectorAll('[data-pack]').forEach(a => a.addEventListener('click', () => aller(0, true)));
+  aller(0, true);
+})();
