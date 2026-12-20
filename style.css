@@ -1551,3 +1551,25 @@ button.btn{font-family:inherit}
 .nav-s{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
 .nav-s a{padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.28);font-size:14px;font-weight:600}
 .nav-s a:hover{background:rgba(255,255,255,.12)}
+
+/* Zone de dépôt des fichiers du formulaire de devis (20/12/2026) */
+.dz{display:grid;gap:10px}
+.dz-i{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.dz-z{display:grid;justify-items:center;gap:4px;padding:26px 18px;border:1.5px dashed #c9c9c4;border-radius:18px;background:#fff;text-align:center;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.dz-z svg{width:30px;height:30px;padding:8px;box-sizing:content-box;border-radius:99px;background:#eef3ff;color:#2f6bff;margin-bottom:6px}
+.dm-c .dz-z b{font-size:16px;font-weight:650}
+.dz-z span{font-size:14px;font-weight:500;color:var(--mute)}
+.dz-z u{color:#2f6bff;text-underline-offset:3px}
+.dz-z:hover,.dz.survol .dz-z{border-color:#2f6bff;background:#f5f8ff}
+.dz.survol .dz-z{transform:scale(1.01)}
+.dz-i:focus-visible+.dz-z{outline:2px solid #3f7bff;outline-offset:3px}
+.dz.plein .dz-z{padding:16px 18px}
+.dz-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dz-l li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:#fff;border:1px solid #dcdcd8}
+.dz-l b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dz-l span{font-size:13px;color:var(--mute)}
+.dz-l button{padding:6px 10px;border:0;border-radius:99px;background:#f1f1ee;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.dz-l button:hover{background:#0b0b0b;color:#fff}
+.dz-n{font-size:13px;color:var(--mute)}
+.dz-n.err{color:#b3261e;font-weight:600}
+@media (hover:none){.dz-z b{font-size:15px}}
