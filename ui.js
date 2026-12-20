@@ -33,7 +33,16 @@
   const sm = $('#sm-tarifs'), lienT = fl && $('a[href="/tarifs/"]', fl);
   if (sm && lienT) {
     let doigt = false;
-    const fermer = () => { sm.classList.remove('ouvert'); lienT.setAttribute('aria-expanded', 'false'); };
+    let delai = 0;
+    const fermer = () => { clearTimeout(delai); sm.classList.remove('ouvert'); lienT.setAttribute('aria-expanded', 'false'); };
+    const ouvrir = () => { clearTimeout(delai); sm.classList.add('ouvert'); lienT.setAttribute('aria-expanded', 'true'); };
+    /* à la souris : ouverture au survol, fermeture un court instant après la sortie, pour laisser passer du mot au panneau */
+    [lienT, sm].forEach(el => {
+      el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') ouvrir(); });
+      el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { clearTimeout(delai); delai = setTimeout(fermer, 260); } });
+    });
+    /* un choix dans le panneau le referme, même quand le lien mène plus bas sur la même page */
+    sm.addEventListener('click', e => { if (e.target.closest('a')) { fermer(); if (sm.contains(document.activeElement)) document.activeElement.blur(); } });
     lienT.setAttribute('aria-controls', 'sm-tarifs'); lienT.setAttribute('aria-expanded', 'false');
     lienT.addEventListener('pointerdown', e => { doigt = e.pointerType === 'touch' || e.pointerType === 'pen'; });
     lienT.addEventListener('click', e => { if (!doigt || sm.classList.contains('ouvert')) return; e.preventDefault(); sm.classList.add('ouvert'); lienT.setAttribute('aria-expanded', 'true'); });

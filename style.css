@@ -1542,7 +1542,7 @@ button.btn{font-family:inherit}
 /* Menu déroulant Tarifs dans l’en-tête, et sous-liens du menu mobile (20/12/2026) */
 .fl a[href="/tarifs/"]::after{content:"";width:6px;height:6px;margin:-3px 0 0 8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);opacity:.7}
 .sm{position:absolute;left:50%;top:100%;z-index:5;width:min(660px,calc(100vw - 24px));padding-top:10px;transform:translate(-50%,-6px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .25s var(--ease),visibility 0s linear .25s}
-.fb:has(.fl a[href="/tarifs/"]:hover) .sm,.fb:has(.fl a[href="/tarifs/"]:focus-visible) .sm,.sm:hover,.sm:focus-within{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition-delay:0s}
+.fb:has(.fl a[href="/tarifs/"]:focus-visible) .sm,.sm:has(:focus-visible){opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition-delay:0s}
 .sm-b{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;padding:16px;border-radius:22px;background:#fff;color:#0b0b0b;border:1px solid rgba(0,0,0,.08);box-shadow:0 24px 60px -24px rgba(7,9,15,.45)}
 .sm-b p{margin:0 0 6px;padding:0 10px;font-size:12px;font-weight:650;color:#6b6b6b}
 .sm-b a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 10px;border-radius:12px;font-size:15px}
@@ -1717,3 +1717,5 @@ main .g-groupe h3{color:#0a0a0a}
 main :is(.qui-q p,.fd-m,.fd-g){font-family:"Instrument Sans",Geist,system-ui,sans-serif;font-weight:600;letter-spacing:-.042em}
 /* grand « Gravitik » du bas de page : police des titres */
 .ft-w{font-family:"Instrument Sans",Geist,system-ui,sans-serif;font-weight:600}
+/* Accueil, bloc Tarifs sur téléphone : titre et texte sur toute la largeur, bouton dessous (il les serrait dans une demi-colonne) */
+@media (max-width:640px){.tarifs-a .ta-t{grid-template-columns:1fr}.tarifs-a .ta-t .btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:4px}}
