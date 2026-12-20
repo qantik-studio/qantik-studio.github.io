@@ -1,0 +1,29 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Gravitik · lecteur hybride (prototype local)</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0b0b;color:#f2f2f2;font:15px system-ui,sans-serif}
+#vue{position:relative;height:100%;overflow:hidden}
+#pano{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#pano img{height:100%;width:auto;display:block}
+#splat{position:absolute;inset:0;display:none}
+#splat canvas{width:100%;height:100%;display:block;touch-action:none}
+#barre{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;padding:10px 14px;border:0;border-radius:6px;background:#e8ff3a;color:#111;cursor:pointer}
+button[disabled]{opacity:.5;cursor:default}
+#message:empty{display:none}
+#message{background:rgba(0,0,0,.6);padding:8px 10px;border-radius:6px}
+</style>
+<div id="vue">
+ <!-- Le panorama est dans le HTML : il s'affiche avant tout script, sans WebGL. -->
+ <div id="pano"><img id="pano-img" src="./media/riviera-d0/repli.png" onload="window.panoPret=performance.now()" alt="Vue de la scène" decoding="async" fetchpriority="high"></div>
+ <div id="splat"></div>
+ <div id="barre">
+  <button id="b3d" type="button">Voir en 3D</button>
+  <button id="bpano" type="button" hidden>Revenir au panorama</button>
+  <button id="bscene" type="button">Scène suivante</button>
+  <span id="message" role="status" aria-live="polite"></span>
+ </div>
+</div>
+<script src="./mesure.js"></script>
+<script type="module" src="./lecteur.js"></script>
+</html>
