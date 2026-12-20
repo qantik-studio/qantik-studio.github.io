@@ -1,0 +1,20 @@
+@media(min-width:1101px){.page.tarifs{max-width:1390px}.tarifs .prix{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.tarifs .offre .ph{min-height:4.6em}}
+.tarifs .offre h2{font-size:clamp(23px,2.1vw,32px)}
+.tarifs .offre .ap{aspect-ratio:1.88}
+.ranges{max-width:990px;margin:86px auto 16px}
+.ranges h2{font-size:clamp(34px,4vw,54px);letter-spacing:-.055em;line-height:1.1;margin:0}
+.ranges p,.notice{font-size:15px;line-height:1.55;color:#555;margin:6px 0 20px}
+.range{border-bottom:1px solid #d5d9e3;scroll-margin-top:100px}
+.range summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:clamp(20px,2.1vw,28px);letter-spacing:-.04em;font-weight:650;gap:12px;padding:24px 0}
+.range summary::-webkit-details-marker{display:none}
+.range summary:after{content:'+';background:#eef3ff;color:#215bee;border-radius:100%;width:40px;height:40px;text-align:center;line-height:40px;flex-shrink:0;font-size:25px}
+.range[open] summary:after{content:'−';background:#101010;color:white}
+.line{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 0;border-top:1px solid #e6e8ed}
+.line p{margin:4px 0 0}.line a{color:#174dcc;font-weight:600}.line>a{white-space:nowrap}.try{font-size:14px;display:inline-block;margin-left:6px}.line a:hover{text-decoration:underline}
+#devis{scroll-margin-top:100px}.notice{background:#eff4ff;padding:14px;border-radius:14px}.dm-ok:not(:empty){padding:18px;border-radius:14px;background:#eff8e0}.dm-ok.error{background:#fff0eb;color:#962b0a}
+@media(max-width:600px){.line{display:block}.line>a{display:inline-block;margin-top:8px}.ranges{margin-top:48px}.tarifs .resume a{font-size:13px;padding:8px 11px}.range summary{padding:18px 0}}
+@media(max-width:700px){.tarifs .resume{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tarifs .resume a{padding:9px 12px;line-height:1.35;gap:2px}.resume a span{white-space:nowrap}}
+@media(min-width:1101px){.page.tarifs>.l{max-width:65ch}.tarifs .resume{display:flex}.tarifs .prix{margin-top:32px}.tarifs .offre .ph{min-height:3.85em}}
+.tarifs .resume a span{white-space:nowrap}
+#devis>.dm-c{margin-bottom:20px}
+@media(min-width:701px){#devis .qr-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#devis .qr-t span{width:100%}}
