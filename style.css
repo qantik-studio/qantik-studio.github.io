@@ -1602,3 +1602,9 @@ button.btn{font-family:inherit}
 #devis .notice{font-size:15px;line-height:1.55;color:#555;margin:0;background:#eff4ff;padding:14px;border-radius:14px}
 #devis .dm-ok:not(:empty){padding:18px;border-radius:14px;background:#eff8e0}
 #devis .dm-ok.error{background:#fff0eb;color:#962b0a}
+
+/* Accueil : prix de départ dès le premier écran, en une seule ligne (20/12/2026) */
+.hero.hx .in .hx-prix{margin:18px 0 0;font-size:15px;font-weight:500;color:rgba(255,255,255,.8)}
+.hx-prix b{font-weight:700;color:#eeff1f}
+.hx-prix a{margin-left:10px;font-weight:650;color:#fff;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.hx-prix a:hover{text-decoration-thickness:2px}
