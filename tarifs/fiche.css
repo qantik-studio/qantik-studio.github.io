@@ -66,3 +66,33 @@
 .blk.fiche .etapes{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
 .blk.fiche .etapes p{max-width:none}
 }
+/* Niveaux interactifs, comparatif, page Options (20/12/2026) */
+.fi-promo .g-promo{margin:0}
+.fi-comp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.fi-c{display:flex;flex-direction:column;padding:20px;border-radius:22px;background:#fff;border:1px solid var(--line)}
+.fi-c.fi-ici{border-color:var(--bleu);box-shadow:0 0 0 1px var(--bleu) inset}
+.fi-cn{margin:0 0 12px;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.fi-cn span{display:block;margin-top:2px;font-size:14px;font-weight:650;letter-spacing:0;color:var(--bleu)}
+.fi-c dl{margin:0;flex:1}
+.fi-c dt{margin-top:12px;font-size:12.5px;font-weight:650;color:var(--mute)}
+.fi-c dd{margin:2px 0 0;font-size:15px;line-height:1.4}
+.fi-cl{margin-top:16px;font-size:14px;font-weight:650;color:var(--bleu)}
+span.fi-cl{color:var(--mute)}
+a.fi-cl{text-decoration:underline;text-underline-offset:3px}
+.fi-som{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.fi-som a{padding:10px 16px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:15px;font-weight:600}
+.fi-som a:hover{border-color:var(--bleu);color:var(--bleu)}
+.page.fiche.fi-opt{display:block}
+.fi-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.fi-o{display:flex;flex-direction:column;padding:22px;border-radius:24px;background:#fff;border:1px solid var(--line)}
+.fi-o h3{font-size:20px;letter-spacing:-.02em;margin:14px 0 0}
+.fi-op{margin:2px 0 10px;font-weight:650;color:var(--bleu)}
+.fi-o p{margin:0;color:var(--mute);font-size:15px;line-height:1.5}
+.fi-o .fi-si{margin-top:10px;color:#0b0b0b}
+.fi-oa{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:18px}
+.fi-oa .btn{min-height:42px;padding:0 18px;font-size:14px}
+.blk.fiche[id]{scroll-margin-top:90px}
+@media (max-width:1100px){.fi-comp{grid-template-columns:repeat(2,minmax(0,1fr))}.fi-opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.fi-comp,.fi-opts{grid-template-columns:1fr}}
+.fi-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#eef3ff;color:#2f6bff}
+.fi-ic svg{width:25px;height:25px}

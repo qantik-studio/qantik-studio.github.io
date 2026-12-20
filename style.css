@@ -1536,3 +1536,18 @@ button.btn{font-family:inherit}
 .offre .detail{display:inline-flex;gap:6px;align-items:center;justify-content:center;width:100%;margin-top:10px;font-size:14px;font-weight:600;color:#2f6bff;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .offre .detail:hover{text-decoration-thickness:2px}
 .offre .detail span{transition:transform .3s}.offre .detail:hover span{transform:translateX(4px)}
+
+/* Menu déroulant Tarifs dans l’en-tête, et sous-liens du menu mobile (20/12/2026) */
+.fl a[href="/tarifs/"]::after{content:"";width:6px;height:6px;margin:-3px 0 0 8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);opacity:.7}
+.sm{position:absolute;left:50%;top:100%;z-index:5;width:min(660px,calc(100vw - 24px));padding-top:10px;transform:translate(-50%,-6px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .25s var(--ease),visibility 0s linear .25s}
+.fb:has(.fl a[href="/tarifs/"]:hover) .sm,.fb:has(.fl a[href="/tarifs/"]:focus-visible) .sm,.sm:hover,.sm:focus-within{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition-delay:0s}
+.sm-b{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;padding:16px;border-radius:22px;background:#fff;color:#0b0b0b;border:1px solid rgba(0,0,0,.08);box-shadow:0 24px 60px -24px rgba(7,9,15,.45)}
+.sm-b p{margin:0 0 6px;padding:0 10px;font-size:12px;font-weight:650;color:#6b6b6b}
+.sm-b a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 10px;border-radius:12px;font-size:15px}
+.sm-b a:hover,.sm-b a:focus-visible{background:#f1f3f8}
+.sm-b b{font-weight:650}
+.sm-b span{font-size:13px;color:#6b6b6b;white-space:nowrap}
+@media (hover:none){.sm{display:none}.fl a[href="/tarifs/"]::after{display:none}}
+.nav-s{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.nav-s a{padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.28);font-size:14px;font-weight:600}
+.nav-s a:hover{background:rgba(255,255,255,.12)}
