@@ -1547,7 +1547,8 @@ button.btn{font-family:inherit}
 .sm-b a:hover,.sm-b a:focus-visible{background:#f1f3f8}
 .sm-b b{font-weight:650}
 .sm-b span{font-size:13px;color:#6b6b6b;white-space:nowrap}
-@media (hover:none){.sm{display:none}.fl a[href="/tarifs/"]::after{display:none}}
+.sm.ouvert{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition-delay:0s}
+@media (hover:none){.sm:not(.ouvert){opacity:0;visibility:hidden;pointer-events:none}}
 .nav-s{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
 .nav-s a{padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.28);font-size:14px;font-weight:600}
 .nav-s a:hover{background:rgba(255,255,255,.12)}

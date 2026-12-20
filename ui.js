@@ -29,6 +29,18 @@
     }
   }
 
+  /* menu Tarifs : au doigt, le premier toucher ouvre le panneau, le second suit le lien (à la souris, le survol suffit) */
+  const sm = $('#sm-tarifs'), lienT = fl && $('a[href="/tarifs/"]', fl);
+  if (sm && lienT) {
+    let doigt = false;
+    const fermer = () => { sm.classList.remove('ouvert'); lienT.setAttribute('aria-expanded', 'false'); };
+    lienT.setAttribute('aria-controls', 'sm-tarifs'); lienT.setAttribute('aria-expanded', 'false');
+    lienT.addEventListener('pointerdown', e => { doigt = e.pointerType === 'touch' || e.pointerType === 'pen'; });
+    lienT.addEventListener('click', e => { if (!doigt || sm.classList.contains('ouvert')) return; e.preventDefault(); sm.classList.add('ouvert'); lienT.setAttribute('aria-expanded', 'true'); });
+    document.addEventListener('pointerdown', e => { if (sm.classList.contains('ouvert') && !sm.contains(e.target) && e.target !== lienT) fermer(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
+  }
+
   /* retour en haut */
   const haut = $('.haut');
   if (haut) {
