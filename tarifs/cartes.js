@@ -1,4 +1,4 @@
-// Page Tarifs : cartes interactives, bloc Promoteurs et défilement amorti (20/12/2026). Styles : cartes.css.
+// Page Tarifs : cartes interactives et bloc Promoteurs (20/12/2026). Styles : cartes.css.
 // La soie est le shader des sections noires (shader.js), avec une réaction à la souris. Deux canevas WebGL : un pour le
 // bloc Promoteurs, un seul pour toutes les cartes (glissé dans la carte active). 30 images par seconde au plus, à
 // l'arrêt hors écran ; image fixe et pas d'inclinaison si l'utilisateur réduit les animations.
@@ -134,27 +134,7 @@ void main(){
   });
 
 
-  // ---- Défilement amorti (même principe que Lenis) : la molette donne une cible, la page la rejoint en freinant ----
-  // Souris et pavé tactile seulement ; au doigt, le téléphone garde son défilement naturel.
-  let vit = 0;
-  if (survol && !calme) {
-    let cible = scrollY, pos = scrollY, enCours = 0, avant = 0;
-    const max = () => document.documentElement.scrollHeight - innerHeight;
-    const pas = now => { const dt = Math.min(.05, (now - avant) / 1000); avant = now;
-      const p0 = pos; pos += (cible - pos) * (1 - Math.exp(-dt * 7.5)); vit = (pos - p0) / Math.max(dt, .001);
-      if (Math.abs(cible - pos) < .4) { pos = cible; vit = 0; scrollTo({ top: pos, behavior: 'instant' }); enCours = 0; return; }
-      scrollTo({ top: pos, behavior: 'instant' }); enCours = requestAnimationFrame(pas); };
-    // la molette laisse la main au menu, à la fenêtre de démo et aux zones qui défilent seules (formulaire, listes)
-    const libre = el => { if (document.body.classList.contains('menu') || document.documentElement.classList.contains('essai-ouvert') || document.querySelector('dialog[open]')) return true;
-      for (; el && el !== document.body && el.nodeType === 1; el = el.parentNode) { const s = getComputedStyle(el).overflowY; if ((s === 'auto' || s === 'scroll') && el.scrollHeight > el.clientHeight + 1) return true; } return false; };
-    addEventListener('wheel', e => { if (e.ctrlKey || libre(e.target)) return; e.preventDefault();
-      const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-      if (!enCours) { pos = cible = scrollY; avant = performance.now(); }
-      cible = Math.max(0, Math.min(max(), cible + d));
-      if (!enCours) enCours = requestAnimationFrame(pas); }, { passive: false });
-    // clavier, barre de défilement, ancres : on se recale sans animer
-    addEventListener('scroll', () => { if (!enCours) pos = cible = scrollY; }, { passive: true });
-  }
+  // Défilement amorti : défile.js, commun à tout le site.
 
   // ---- Images qui glissent dans leur cadre pendant le défilement ----
   if (!calme) { const vis = [...document.querySelectorAll('.g-visuel')]; let prevu = 0;

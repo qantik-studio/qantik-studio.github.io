@@ -25,6 +25,8 @@
 .g-niv strong{font-size:22px;letter-spacing:-.03em}
 .g-niv .g-lots{font-size:14px;color:rgba(255,255,255,.62);margin-top:2px}
 .g-niv .g-gros{font-size:clamp(36px,3.6vw,50px);font-weight:700;letter-spacing:-.055em;line-height:1;margin:18px 0 6px;font-variant-numeric:tabular-nums}
+.g-niv .g-parlot{font-size:14px;color:rgba(255,255,255,.62);margin:0 0 4px;font-variant-numeric:tabular-nums}
+.g-niv.g-mise .g-parlot{color:var(--fluo)}
 .g-niv ul{list-style:none;margin:14px 0 20px;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.14);font-size:14.5px;line-height:1.4;flex:1}
 .g-niv li{position:relative;padding:5px 0 5px 24px;color:rgba(255,255,255,.88)}
 .g-niv li::before{content:"";position:absolute;left:2px;top:11px;width:10px;height:5px;border-left:2px solid var(--fluo);border-bottom:2px solid var(--fluo);transform:rotate(-45deg)}
