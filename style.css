@@ -1767,3 +1767,6 @@ main :is(.qui-q p,.fd-m,.fd-g){font-family:"Instrument Sans",Geist,system-ui,san
 @media (min-width:901px){.ech-c img{aspect-ratio:3/1}}
 .essai.choix .et{visibility:hidden}
 @media (min-width:901px){.ech-g{grid-template-columns:repeat(4,minmax(0,1fr))}.ech-c img{aspect-ratio:16/10}}
+/* 21/12/2026 : la démo mise en avant (première du choix) prend une grande tuile ; 9 démos remplissent 4 x 3 */
+.ech-c:first-child{grid-column:span 2}
+@media (min-width:901px){.ech-c:first-child{grid-row:span 2}.ech-c:first-child img{flex:1 1 0;min-height:0;aspect-ratio:auto}.ech-c:first-child b{font-size:20px}.ech-c:first-child small{font-size:15px}}
