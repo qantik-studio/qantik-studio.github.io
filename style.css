@@ -1770,3 +1770,6 @@ main :is(.qui-q p,.fd-m,.fd-g){font-family:"Instrument Sans",Geist,system-ui,san
 /* 21/12/2026 : la démo mise en avant (première du choix) prend une grande tuile ; 9 démos remplissent 4 x 3 */
 .ech-c:first-child{grid-column:span 2}
 @media (min-width:901px){.ech-c:first-child{grid-row:span 2}.ech-c:first-child img{flex:1 1 0;min-height:0;aspect-ratio:auto}.ech-c:first-child b{font-size:20px}.ech-c:first-child small{font-size:15px}}
+/* 21/12/2026, Teddy : les cartes ont leur ombre au repos, pas seulement au survol */
+.card{box-shadow:0 18px 44px -24px rgba(20,26,40,.26),0 2px 6px rgba(20,26,40,.05)}
+.card:hover{box-shadow:0 28px 64px -26px rgba(20,26,40,.38),0 2px 6px rgba(20,26,40,.06)}
