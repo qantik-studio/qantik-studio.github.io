@@ -188,3 +188,8 @@
 /* Boutons du bloc sombre alignés sur les autres boutons du site : Geist 600, arrondi 14 px (20/12/2026) */
 .g-promo .g-btn,.g-btn{border-radius:14px;font-weight:600;letter-spacing:-.007em}
 .g-promo .g-btn span,.g-btn span{border-radius:10px}
+/* Formes harmonisées (21/12/2026) : grandes cartes 28 px, éléments cliquables 14 px ; cartes du bloc sombre éclairées de l’intérieur comme chez trendtrack */
+.g-niv,.g-groupe{border-radius:28px}
+.g-detail{border-radius:14px}
+.g-niv{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 70px rgba(255,255,255,.025),inset 0 0 12px rgba(255,255,255,.05)}
+.g-niv.g-mise{border-color:rgba(238,255,31,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 70px rgba(238,255,31,.05),inset 0 0 12px rgba(238,255,31,.08),0 30px 60px -30px rgba(238,255,31,.25)}
