@@ -106,7 +106,26 @@
   /* fenêtre « Essayer en direct » */
   const dlg = $('#essai'), data = $('#demos');
   if (!dlg || !data || !dlg.showModal) return;
-  const { demos } = JSON.parse(data.textContent);
+  const { demos, onglets = [] } = JSON.parse(data.textContent);
+  /* 21/12/2026, Teddy : « Essayer en direct » ouvre d'abord « Que voulez-vous essayer ? », chaque démo mise en avant
+     à un clic ; un petit bouton met la démo en plein écran */
+  const choixListe = [...onglets.map(([k, l]) => [k, l]), ['film', 'Film immersif']].filter(([k]) => demos[k]);
+  const ech = document.createElement('div'); ech.className = 'ech';
+  const echT = document.createElement('p'); echT.className = 'ech-t'; echT.textContent = 'Que voulez-vous essayer ?';
+  const echG = document.createElement('div'); echG.className = 'ech-g';
+  choixListe.forEach(([k, l]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ech-c'; b.dataset.k = k;
+    const im = document.createElement('img'); im.src = demos[k].p; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+    const t = document.createElement('span'); const bb = document.createElement('b'); bb.textContent = l; const sm = document.createElement('small'); sm.textContent = demos[k].t;
+    t.append(bb); if (demos[k].t !== l) t.append(sm); b.append(im, t); echG.append(b); });
+  ech.append(echT, echG); $('.ef', dlg).before(ech);
+  const plein = document.createElement('button'); plein.type = 'button'; plein.className = 'plein'; plein.setAttribute('aria-label', 'Plein écran');
+  plein.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const ef0 = $('.ef', dlg), peutPlein = !!(ef0.requestFullscreen || ef0.webkitRequestFullscreen);
+  if (peutPlein) $('.eh', dlg).append(plein);
+  const enPlein = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const sortirPlein = () => { if (enPlein()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); };
+  plein.addEventListener('click', () => { if (enPlein()) sortirPlein(); else (ef0.requestFullscreen || ef0.webkitRequestFullscreen).call(ef0); });
+  let depuisChoix = false;
   const vid = $('video', dlg), ep = $('.ep', dlg), vp = $('.vp', dlg), titre = $('.et', dlg); let fr = $('iframe', dlg);
   // une iframe neuve à chaque démo (jamais src changé ni retiré) : aucune entrée d'historique ajoutée ; elle apparaît
   // une fois ses propres animations d'arrivée passées (sinon ses cartes semblaient coupées en glissant du haut, 13/12)
@@ -149,20 +168,24 @@
       minuteur = setTimeout(() => { if (courant === k && ouvert) remplacer(d.u); }, delai); }
   };
   fr.addEventListener('load', surCharge);
+  const montrerChoix = () => { clearTimeout(minuteur); remplacer(); vid.pause(); vid.removeAttribute('src'); courant = null;
+    dlg.classList.remove('pret', 'film'); dlg.classList.add('choix'); titre.textContent = 'Démo en direct'; if (vp) vp.hidden = true; };
+  echG.addEventListener('click', e => { const b = e.target.closest('.ech-c'); if (!b) return; depuisChoix = true; dlg.classList.remove('choix'); charger(b.dataset.k, 250); });
   const ouvrir = (k, src) => {
-    if (!demos[k]) return false;
+    if (k !== 'choix' && !demos[k]) return false;
     if (!ouvert) { jeton++; source = src || null; dlg.getAnimations().forEach(a => a.cancel()); dlg.classList.remove('sort'); dlg.classList.add('morph');
       if (!dlg.open) dlg.showModal(); ouvert = true; document.documentElement.classList.add('essai-ouvert'); history.pushState({ essai: k }, '');
       const an = morph(true); an.onfinish = () => an.cancel(); }
-    charger(k, 700); return true;
+    if (k === 'choix') { depuisChoix = false; montrerChoix(); } else { depuisChoix = false; dlg.classList.remove('choix'); charger(k, 700); }
+    return true;
   };
-  const nettoyer = () => { dlg.close(); dlg.classList.remove('sort', 'pret', 'film', 'morph'); dlg.getAnimations().forEach(a => a.cancel()); remplacer(); vid.pause(); vid.removeAttribute('src'); courant = null; document.documentElement.classList.remove('essai-ouvert'); };
+  const nettoyer = () => { sortirPlein(); dlg.close(); dlg.classList.remove('sort', 'pret', 'film', 'morph', 'choix'); dlg.getAnimations().forEach(a => a.cancel()); remplacer(); vid.pause(); vid.removeAttribute('src'); courant = null; document.documentElement.classList.remove('essai-ouvert'); };
   const fermer = (depuisHistorique) => {
     if (!ouvert) return; ouvert = false; clearTimeout(minuteur); dlg.classList.add('sort'); fr.style.pointerEvents = 'none'; vid.pause();
     const j = ++jeton, an = morph(false); an.onfinish = () => { if (j === jeton) nettoyer(); };
     if (!depuisHistorique && history.state && history.state.essai) history.back();
   };
-  $('.ret', dlg).addEventListener('click', () => fermer());
+  $('.ret', dlg).addEventListener('click', () => { if (depuisChoix && !dlg.classList.contains('choix')) { depuisChoix = false; sortirPlein(); montrerChoix(); } else fermer(); });
   // « Le projet » : la page du projet remplace l'entrée d'historique de la fenêtre (un seul retour ramène à la page
   // d'où l'on a ouvert la démo) ; la fenêtre reste affichée jusqu'au fondu vers la nouvelle page
   if (vp) vp.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); clearTimeout(minuteur); location.replace(vp.href); });

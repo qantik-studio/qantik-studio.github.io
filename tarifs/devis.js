@@ -5,7 +5,7 @@ function clearPrefix(){if(prefix && f.elements.projet.value.startsWith(prefix))f
 f.addEventListener('change',e=>{if(e.target.name==='type')clearPrefix()})
 document.querySelectorAll('[data-pack]').forEach(a=>a.addEventListener('click',()=>{
  clearPrefix();f.elements.type.value=a.dataset.pack;
- if(a.dataset.item){prefix=a.dataset.item+' — ';f.elements.projet.value=prefix+f.elements.projet.value}
+ if(a.dataset.item){prefix=a.dataset.item+' : ';f.elements.projet.value=prefix+f.elements.projet.value}
  status.textContent=''
 }))
 const carte=document.querySelector('#carte');

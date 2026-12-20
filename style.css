@@ -1741,3 +1741,29 @@ main :is(.qui-q p,.fd-m,.fd-g){font-family:"Instrument Sans",Geist,system-ui,san
   .pli-b[aria-expanded=true] .pli-i{transform:rotate(180deg)}
   .pli-u:not(.ouvert){display:none}
 }
+/* Grand écran (21/12/2026) : le haut de chaque page s'aligne sur la largeur utile des sections (1760 px) ; la page Tarifs garde sa largeur centrée */
+@media (min-width:901px){main>.page:not(.tarifs){padding-inline:max(var(--pad),calc((100vw - 1760px) / 2))}}
+
+/* ===== 21/12/2026 : « Que voulez-vous essayer ? » et bouton plein écran dans la fenêtre des démos ===== */
+.essai .ech{flex:1;min-height:0;overflow:auto;padding:4px clamp(16px,3vw,40px) clamp(20px,3vw,40px);overscroll-behavior:contain}
+.essai:not(.choix) .ech,.essai.choix .ef,.essai.choix .plein{display:none}
+.ech-t{margin:4px 0 22px;font:600 clamp(28px,3.4vw,44px)/1.1 "Instrument Sans",Geist,system-ui,sans-serif;letter-spacing:-.042em;color:#fff}
+.ech-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.ech-c{all:unset;box-sizing:border-box;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);cursor:pointer;transition:transform .35s var(--ease),border-color .3s,background .3s;-webkit-tap-highlight-color:transparent}
+.ech-c img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#16161c}
+.ech-c span{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px}
+.ech-c b{font:600 16px/1.2 Geist,system-ui,sans-serif;letter-spacing:-.01em;color:#fff}
+.ech-c small{font:400 14px/1.3 Geist,system-ui,sans-serif;color:rgba(255,255,255,.62)}
+.ech-c:focus-visible{outline:2px solid var(--fluo);outline-offset:3px}
+@media (hover:hover){.ech-c:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1)}}
+@media (max-width:600px){.ech-g{grid-template-columns:1fr 1fr;gap:10px}.ech-c{border-radius:16px}.ech-c span{padding:10px 12px 12px}.ech-c b{font-size:15px}.ech-c small{font-size:13px}}
+.essai .plein{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;transition:background .3s}
+.essai .plein svg{width:18px;height:18px}
+.essai .plein:hover{background:rgba(255,255,255,.16)}
+.essai .vp[hidden]+.plein,.essai .eh>.plein:only-of-type{margin-left:auto}
+.ef:fullscreen{margin:0;border-radius:0}
+.ef:-webkit-full-screen{margin:0;border-radius:0}
+@media (min-width:901px){.ech-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ech-c img{aspect-ratio:12/5}.ech-c span{padding:11px 14px 13px}.ech-t{margin-bottom:16px}}
+@media (min-width:901px){.ech-c img{aspect-ratio:3/1}}
+.essai.choix .et{visibility:hidden}
+@media (min-width:901px){.ech-g{grid-template-columns:repeat(4,minmax(0,1fr))}.ech-c img{aspect-ratio:16/10}}
