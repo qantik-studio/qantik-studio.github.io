@@ -55,6 +55,13 @@
   // Un envoi refusé par le navigateur pour un champ d'une autre étape : on y revient.
   form.addEventListener('invalid', e => { const n = etapes.findIndex(x => x.contains(e.target)); if (n > -1 && n !== ici) aller(n); }, true);
   form.addEventListener('reset', () => aller(0, true));
-  document.querySelectorAll('[data-pack]').forEach(a => a.addEventListener('click', () => aller(0, true)));
+  // Maquette d'essai gratuite : le serveur reçoit le type « Sur mesure » ; la demande elle-même commence par la mention, pour qu'elle se lise à la réception.
+  const essai = form.querySelector('input[name=type][data-prefixe]');
+  const mention = () => { if (!essai) return; const t = form.elements.projet, pre = essai.dataset.prefixe;
+    if (essai.checked) { if (!t.value.includes(pre)) t.value = pre + t.value; }
+    else if (t.value.includes(pre)) t.value = t.value.replace(pre, ''); };
+  form.addEventListener('change', e => { if (e.target.name !== 'type') return; mention(); if (!e.isTrusted) aller(0, true); });
+  // Un bouton d'offre (data-pack) change le type sans événement : devis.js passe d'abord, puis la mention suit.
+  document.querySelectorAll('[data-pack]').forEach(a => a.addEventListener('click', () => { mention(); aller(0, true); }));
   aller(0, true);
 })();

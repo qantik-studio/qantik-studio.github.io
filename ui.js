@@ -249,6 +249,10 @@ for (const f of document.querySelectorAll('form.qr')) {
     if (e.key === 'Tab') { const z = [...c.querySelectorAll('button, input, a[href]')].filter(x => x.offsetParent); const a = z[0], b = z[z.length - 1];
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); } } });
   f.addEventListener('submit', e => { e.preventDefault(); const q = champ.value.trim(); if (!q) return champ.focus();
+    // 20/12 (Teddy : on garde la maquette d'essai) : quand la page a le formulaire de devis, la pastille le remplit au lieu d'ouvrir la messagerie
+    const dv = document.getElementById('devis'), choix = dv && dv.querySelector('input[name=type][data-prefixe]');
+    if (choix) { choix.checked = true; dv.elements.projet.value = q; choix.dispatchEvent(new Event('change', { bubbles: true })); fermer();
+      const cible = document.getElementById('contact') || dv; cible.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
     location.href = `mailto:${mail}?subject=${encodeURIComponent('Maquette d’essai gratuite')}&body=${encodeURIComponent('Mon projet : ' + q + '\n\n(Page : ' + document.title + ')')}`;
     r.classList.add('envoye'); localStorage.setItem('rl-fait', '1'); });
   // déclenchement : à la moitié de la page (au milieu du défilement), au plus tôt 8 s après l'arrivée, une fois par visite
