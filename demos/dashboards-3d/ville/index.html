@@ -38,6 +38,7 @@ aside{position:fixed;top:96px;bottom:92px;width:300px;padding:16px;overflow:auto
 .gbig{font-size:22px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .gbig small{font-size:12px;font-weight:500;color:var(--mute);margin-left:4px}
 #detail{right:14px}
+#detail .gk-red{right:46px;top:13px}
 h2{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin-bottom:10px}
 h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
 .sub{color:var(--mute);font-size:12px;margin:2px 0 14px}
@@ -102,11 +103,13 @@ input[type=range]{flex:1;accent-color:var(--blue)}
   .brand span{display:none}
 }
 @container app (max-width:640px){
-  header{top:10px;left:10px;right:10px;gap:8px}
-  .brand{padding:8px}.brand b{display:none}
-  .kpi{padding:6px 10px}.kpi .ks{display:none}.kpi small{font-size:10px}.kpi strong{font-size:15px}.kpi em{display:none}
-  aside{bottom:112px;height:38vh}
-  .vie.v-ville{top:136px;left:10px;right:10px}
+  header{top:10px;left:58px!important;right:10px;gap:8px}
+  .brand{display:none}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .kpi{padding:6px 7px;min-height:0}.kpi .ks{display:none}.kpi em{display:none}
+  .kpi small{font-size:9px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi strong{font-size:14px}
+  aside{bottom:112px;height:36vh}
+  .vie.v-ville{top:66px;left:10px;right:10px}
 }
 @container app (max-width:640px){footer{flex-wrap:wrap;row-gap:8px}footer input[type=range]{flex:1 1 220px}}
 /* téléphone à l'horizontale : panneau sur le côté, indicateurs sur une ligne */
@@ -139,7 +142,6 @@ input[type=range]{flex:1;accent-color:var(--blue)}
   </div>
 </header>
 
-<aside id="fleet" class="glass"><h2>Flotte en mouvement</h2><div id="fleet-list"></div></aside>
 <aside id="detail" class="glass"></aside>
 <aside id="goal" class="glass"></aside>
 
@@ -154,7 +156,7 @@ input[type=range]{flex:1;accent-color:var(--blue)}
 <div class="demo">Données de démonstration</div>
 
 <script type="module">
-import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=7';
+import { on as nav, pret, suit, reduire, deplie, VW, VH, OX, OY } from '../kit/rail.js?v=9';
 import { chaine, reflets, MOBILE } from '../kit/rendu.js?v=3';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -693,6 +695,7 @@ function renderVeh(f) {
   detail.querySelector('.close').onclick = clearSel;
 }
 function renderFleet() {
+  if (!$('fleet-list')) return;
   $('fleet-list').innerHTML = fleet.map(f => {
     const d = vehData(f);
     return `<div class="veh ${selected?.id === f.id ? 'on' : ''}" data-v="${f.id}"><b>${f.name}</b><span class="state ${!d.active ? 'idle' : d.late ? 'late' : ''}">${!d.active ? 'Au dépôt' : d.late ? 'Retard' : 'En route'}</span><small>${f.mission}</small><div class="bar"><i style="width:${f.load}%"></i></div></div>`;
@@ -761,6 +764,7 @@ function flyTo(target, dist) {
   fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: target.clone(), p1: target.clone().add(dir.multiplyScalar(dist)) };
 }
 function selectSite(id) {
+  deplie('detail');
   const s = sites.find(x => x.id === id); selected = { kind: 'site', id }; follow = null;
   sites.forEach(x => x.el.classList.toggle('on', x.id === id));
   ring.visible = true; ring.position.set(s.x, 0.5, s.z); ring.scale.setScalar(Math.max(s.fw, s.fd) * 0.62);
@@ -768,6 +772,7 @@ function selectSite(id) {
   refresh(); suit('site', id);
 }
 function selectVeh(id) {
+  deplie('detail');
   suit('veh', id);
   selected = { kind: 'veh', id }; follow = fleet.find(f => f.id === id);
   sites.forEach(x => x.el.classList.remove('on'));
@@ -925,6 +930,7 @@ addEventListener('resize', () => {
 });
 const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 2.4, thickness: 3, intensity: 0.85 }, bloom: { force: 0.42, rayon: 0.5, seuil: 1.5 }, cache: [sky, sunDisc, rays] });
 applyTime(); refresh(); tick();
+reduire([['detail', 'Détail'], ['goal', 'Budget énergie', 'bas']]);
 nav.site = selectSite; nav.veh = selectVeh; nav.accueil = clearSel; pret();
 </script>
 </body>

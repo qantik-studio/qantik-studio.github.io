@@ -275,3 +275,43 @@ export function badge(cle, n) { rail.querySelectorAll(`[data-b="${cle}"]`).forEa
 
 export const VW = () => app.clientWidth, VH = () => app.clientHeight;
 export const OX = () => app.getBoundingClientRect().left, OY = () => app.getBoundingClientRect().top;
+
+/* ---------- panneaux réductibles ----------
+   reduire([['left', 'Énergie'], ['right', 'Étages'], ['budget', 'Budget', 'bas']]) : 'bas' garde le panneau collé en bas ; chaque panneau reçoit une flèche en haut à droite.
+   Réduit, il ne garde que son titre ; un clic le rouvre. L'état est retenu pour la page.
+   Sur petit écran (moins de 900 px), les panneaux gardent leur comportement habituel. */
+const CSS_RED = `
+.gk-red{position:absolute;top:10px;right:10px;z-index:3;width:26px;height:26px;border:0;border-radius:8px;background:rgba(255,255,255,.7);color:#5b6475;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit}
+.gk-red:hover{background:#fff;color:#1d1a3a}
+.gk-red svg{width:14px;height:14px;transition:transform .2s}
+.gk-red span{display:none}
+aside.gk-reduit{height:auto!important;overflow:hidden!important;padding:0!important}
+aside.gk-reduit>*:not(.gk-red){display:none!important}
+aside.gk-reduit .gk-red{position:static;width:100%;height:auto;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 16px;background:none;border-radius:inherit;font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:var(--mute,#6f7684);white-space:nowrap}
+aside.gk-reduit .gk-red span{display:inline}
+aside.gk-reduit .gk-red svg{transform:rotate(180deg)}
+@container app (min-width:901px){aside.gk-reduit:not(.gk-bas){bottom:auto!important}}
+@container app (max-width:900px){.gk-red{top:8px;right:8px}aside.gk-reduit{top:auto!important}aside.gk-reduit .gk-red svg{transform:none}aside:not(.gk-reduit) .gk-red svg{transform:rotate(180deg)}}
+`;
+const FLECHE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"/></svg>';
+export function reduire(liste) {
+  if (!document.getElementById('gk-red-css')) { const s = document.createElement('style'); s.id = 'gk-red-css'; s.textContent = CSS_RED; document.head.appendChild(s); }
+  for (const [id, titre, bas] of liste) {
+    const el = document.getElementById(id); if (!el) continue;
+    if (bas) el.classList.add('gk-bas');
+    const cle = () => `gk-reduit:${PAGE}:${id}:${app.clientWidth > 900 ? 'grand' : 'petit'}`;
+    const pose = () => {
+      if (el.querySelector(':scope>.gk-red')) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'gk-red';
+      b.innerHTML = `<span>${titre}</span>${FLECHE}`;
+      const maj = () => { const r = el.classList.contains('gk-reduit'); b.title = r ? `Afficher ${titre.toLowerCase()}` : 'Réduire'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', String(!r)); };
+      b.onclick = e => { e.stopPropagation(); const r = el.classList.toggle('gk-reduit'); try { localStorage.setItem(cle(), r ? '1' : ''); } catch {} maj(); };
+      maj(); el.prepend(b);
+    };
+    try { if (localStorage.getItem(cle())) el.classList.add('gk-reduit'); } catch {}
+    pose();
+    new MutationObserver(pose).observe(el, { childList: true });
+  }
+}
+/** rouvre un panneau réduit quand l'utilisateur choisit quelque chose qui s'y affiche */
+export function deplie(id) { const el = document.getElementById(id); if (el && el.classList.contains('gk-reduit')) el.querySelector(':scope>.gk-red')?.click(); }

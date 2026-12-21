@@ -17,7 +17,7 @@ aside{position:fixed;top:14px;bottom:76px;padding:16px;overflow:auto;scrollbar-w
 #left{left:14px;width:330px}
 #right{right:14px;width:320px}
 .head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-@media (min-width:700px){#left .head{display:none}}
+#left .head{display:none}
 .head img{width:32px;height:32px;border-radius:8px}
 .head b{display:block;font-size:14px}
 .head span{color:var(--mute);font-size:11.5px}
@@ -82,7 +82,7 @@ footer .btn{width:auto}
 .zl.on{background:rgba(63,123,255,.9);border-color:#9db8ff}.zl.on small{color:#e6edff}
 .mob{display:none}
 @container app (max-width:1000px){#right{display:none}body.side #right{display:block}body.side #left{display:none}.mob{display:inline-block}}
-@container app (max-width:640px){#left,#right{top:auto;height:42vh;width:auto;left:14px;right:14px}}
+@container app (max-width:640px){#left,#right{top:auto;bottom:96px;height:40vh;width:auto;left:14px;right:14px}}
 </style>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
@@ -105,7 +105,7 @@ footer .btn{width:auto}
 <div class="demo">Données de démonstration</div>
 
 <script type="module">
-import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=7';
+import { on as nav, pret, suit, badge, reduire, deplie, VW, VH, OX, OY } from '../kit/rail.js?v=9';
 import { chaine, MOBILE } from '../kit/rendu.js?v=3';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as THREE from 'three';
@@ -422,6 +422,7 @@ function renderInc() {
   $('goto').onclick = () => { const x = INC.find(v => v.id === selInc); highlight(x.zone); flyTo(x.at, 48); };
 }
 function renderZone(z) {
+  deplie('right');
   const cad = { stock: ['Mouvements / h', 186, ''], prep: ['Lignes préparées', 742, ''], l1: ['Cadence', 412, 'u/h'], l2: ['Cadence', 0, 'u/h'], recep: ['Palettes reçues', 38, ''], qc: ['Lots contrôlés', 27, ''], emb: ['Colis fermés', 615, ''], exp: ['Camions partis', 7, '/ 12'] }[z.id];
   const inc = INC.find(i => i.zone === z.id);
   $('right').innerHTML = `<button class="link" id="back">‹ Alertes</button><span class="tag ${z.st === 'ok' ? 'ok' : z.st === 'warn' ? 'warn' : ''}">${z.st === 'ok' ? 'Normal' : z.st === 'warn' ? 'À surveiller' : 'Arrêt ou retard'}</span><h3>${z.name}</h3>
@@ -517,7 +518,8 @@ renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 $('toinc').onclick = () => { side(true); renderInc(); };
 renderLeft(); renderInc(); renderClock(); tick();
 nav.zone = selectZone; nav.accueil = accueil;
-nav.alertes = () => { stopTour(); selZone = null; highlight(null); renderLeft(); renderInc(); side(true); const i = INC.find(x => x.id === selInc); if (i) flyTo(i.at, 70); suit('alertes', 1); };
+nav.alertes = () => { deplie('right'); stopTour(); selZone = null; highlight(null); renderLeft(); renderInc(); side(true); const i = INC.find(x => x.id === selInc); if (i) flyTo(i.at, 70); suit('alertes', 1); };
+reduire([['left', 'État des zones'], ['right', 'Alertes']]);
 badge('alertes', INC.filter(x => !x.done).length); pret();
 </script>
 </body>
