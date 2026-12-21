@@ -126,10 +126,17 @@ input[type=range]{flex:1;accent-color:var(--blue)}
   .demo{left:auto;right:8px;width:310px;text-align:center;transform:none;bottom:5px}
 }
 
+#gk-charge{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(120% 90% at 50% 40%,#f7f9fc 0%,#e7edf4 100%);color:#6f7684;font:500 13px/1.4 Inter,system-ui,sans-serif;transition:opacity .45s ease,visibility .45s}
+#gk-charge img{width:52px;height:52px;border-radius:14px;box-shadow:0 10px 30px rgba(30,50,90,.16);animation:gk-respire 1.6s ease-in-out infinite}
+#gk-charge.fini{opacity:0;visibility:hidden}
+@keyframes gk-respire{50%{transform:scale(.94);opacity:.82}}
+@media (prefers-reduced-motion:reduce){#gk-charge img{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
+<div id="gk-charge" role="status"><img src="../kit/gravitik-icon.svg" alt=""><span>Chargement de la maquette</span></div>
+<script>setTimeout(function(){var c=document.getElementById('gk-charge');if(c)c.className='fini'},15000)</script>
 <div id="scene"></div>
 
 <header>
@@ -156,7 +163,7 @@ input[type=range]{flex:1;accent-color:var(--blue)}
 <div class="demo">Données de démonstration</div>
 
 <script type="module">
-import { on as nav, pret, suit, reduire, deplie, VW, VH, OX, OY } from '../kit/rail.js?v=9';
+import { on as nav, pret, suit, reduire, deplie, VW, VH, OX, OY } from '../kit/rail.js?v=10';
 import { chaine, reflets, MOBILE } from '../kit/rendu.js?v=3';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

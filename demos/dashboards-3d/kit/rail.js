@@ -186,6 +186,8 @@ const st = document.createElement('style'); st.id = 'rail-css'; st.textContent =
 const app = document.createElement('div'); app.id = 'app';
 while (document.body.firstChild) app.appendChild(document.body.firstChild);
 document.body.appendChild(app);
+// l'écran de chargement reste au-dessus de tout (hors de #app, qui crée son propre repère)
+const charge = document.getElementById('gk-charge'); if (charge) document.body.appendChild(charge);
 
 const here = new URLSearchParams(location.search);
 const estActif = it => (it.q ? here.toString() === it.q : !here.toString());
@@ -259,7 +261,11 @@ rail.addEventListener('click', e => {
   document.body.classList.remove('r-ouvert');
 });
 /** à appeler une fois les fonctions rangées dans `on` : ouvre ce que l'adresse demande */
-export function pret() { if (here.toString()) applique(here.toString()); }
+/** la page est construite : on applique l'adresse, puis on retire l'écran de chargement après la première image dessinée */
+export function pret() {
+  if (here.toString()) applique(here.toString());
+  if (charge) requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { charge.className = 'fini'; setTimeout(() => charge.remove(), 600); })));
+}
 /** la page signale ce qui est sélectionné, le menu suit */
 export function suit(cle, val) {
   const qs = cle ? `${cle}=${val}` : '';
