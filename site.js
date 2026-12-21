@@ -389,8 +389,12 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
     if (dedans) charger();
     if (dedans && !ok) { ok = true; tPrec = 0; id = requestAnimationFrame(image); } else if (!dedans && ok) { ok = false; cancelAnimationFrame(id); } },
     { rootMargin: '60% 0px' }).observe(s);
-  // chargé dès que la page est prête, pour que le film soit là quand on y arrive
-  if (document.readyState === 'complete') setTimeout(charger, 300); else addEventListener('load', () => setTimeout(charger, 300));
+  // ordinateur : chargé dès que la page est prête, pour que le film soit là quand on y arrive ; téléphone : au premier
+  // geste (toucher ou défilement), pour qu'un visiteur qui repart sans faire défiler ne télécharge pas les 12 Mo du film
+  const tot = () => setTimeout(charger, 300);
+  if (tel) { const geste = () => { removeEventListener('scroll', geste); removeEventListener('touchstart', geste); charger(); };
+    addEventListener('scroll', geste, { passive: true }); addEventListener('touchstart', geste, { passive: true }); }
+  else if (document.readyState === 'complete') tot(); else addEventListener('load', tot);
 })();
 
 // sections empilées (14/12, Teddy, d'après le reel « 500 € vs 20 000 € », n° 1 « transitions entre sections ») : sur
