@@ -33,10 +33,19 @@
   function valider(de, vers) {
     for (let n = de; n < vers; n++) {
       const faux = [...etapes[n].querySelectorAll('input,select,textarea')].find(c => !c.checkValidity());
-      if (faux) { if (n !== ici) aller(n); faux.reportValidity(); return false; }
+      if (faux) { if (n !== ici) aller(n); signaler(faux); return false; }
     }
     return true;
   }
+  // Le champ bloquant est encadré en rouge, avec une phrase sous lui : la bulle du navigateur seule passe inaperçue sur téléphone.
+  function signaler(c) {
+    const bloc = c.closest('.dm-c') || c.parentNode; bloc.classList.add('manque');
+    let m = bloc.querySelector('.et-m'); if (!m) { m = document.createElement('p'); m.className = 'et-m'; m.setAttribute('role', 'alert'); bloc.append(m); }
+    m.textContent = c.validity.valueMissing ? 'À remplir pour continuer.' : c.type === 'email' ? 'Vérifiez votre adresse e-mail.' : 'À vérifier pour continuer.';
+    c.setAttribute('aria-invalid', 'true'); c.focus();
+  }
+  form.addEventListener('input', e => { const c = e.target; if (!c.matches('[aria-invalid]') || !c.checkValidity()) return;
+    c.removeAttribute('aria-invalid'); const bloc = c.closest('.dm-c') || c.parentNode; bloc.classList.remove('manque'); const m = bloc.querySelector('.et-m'); if (m) m.remove(); });
   function aller(n, sansDefiler) {
     ici = n;
     etapes.forEach((e, k) => { e.hidden = k !== n; });
