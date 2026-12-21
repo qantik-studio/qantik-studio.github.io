@@ -607,7 +607,7 @@ $('layer').onchange = e => { setLayer(e.target.value); suit('couche', layer); };
 let playing = false, acc = 0, lastMin = -1, lastSky = 0;
 
 /* ---------- le bâtiment vit : heure en direct (×10) et fil d'événements fictifs ---------- */
-const vie = fil({ cls: 'v-bat', label: 'évités aujourd’hui', gain0: Math.round(12 + 6.5 * hour), titre: 'En direct · Tour Diagonale' });
+const vie = fil({ cls: 'v-bat', label: 'Évités aujourd’hui', gain0: Math.round(12 + 6.5 * hour), titre: 'En direct · Tour Diagonale' });
 const waves = ondes(THREE, scene);
 const R_ = (a, b) => Math.round(a + Math.random() * (b - a));
 const une = a => a[Math.floor(Math.random() * a.length)];

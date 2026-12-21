@@ -839,7 +839,7 @@ function applyTime() {
 let playing = false, lastRefresh = 0, lastMin = -1, lastSky = 0;
 
 /* ---------- la ville vit : heure en direct (×10) et fil d'événements fictifs ---------- */
-const vie = fil({ cls: 'v-ville', label: 'évités aujourd’hui', gain0: Math.round(40 + 17 * hour), titre: 'En direct · Groupe Horizon' });
+const vie = fil({ cls: 'v-ville', label: 'Évités aujourd’hui', gain0: Math.round(40 + 17 * hour), titre: 'En direct · Groupe Horizon' });
 const waves = ondes(THREE, scene);
 const R = (a, b) => Math.round(a + Math.random() * (b - a));
 const S = id => sites.find(s => s.id === id);

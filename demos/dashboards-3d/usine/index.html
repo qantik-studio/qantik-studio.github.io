@@ -331,7 +331,7 @@ const INC = [
   { id: 'i1', zone: 'stock', lvl: 'alert', t: 'Transstockeur de l’allée 4 à l’arrêt', open: 'Ouvert automatiquement à 12 h 22 · alerte prioritaire',
     diag: 'Défaut du capteur de position du transstockeur 4, remonté par le système de stockage automatisé.',
     fix: 'Prélèvements redirigés vers les allées 3 et 5. Appliqué automatiquement par Gravitik à 12 h 29 (simulation).',
-    imp: [['Quais qui ratent le départ de 13 h 20', 'aucun', 'quais 15 et 16'], ['Commandes livrées avec un jour de retard', '2', '11']],
+    imp: [['Quais qui ratent le départ de 13 h 20', 'Aucun', 'Quais 15 et 16'], ['Commandes livrées avec un jour de retard', '2', '11']],
     tl: [['12:22', 'Alarme du transstockeur', 'Détectée par le système de stockage'], ['12:24', 'Maintenance prévenue', 'Message envoyé avec la cause de l’arrêt'], ['12:29', 'Redirection des prélèvements', 'Allées 3 et 5'], ['12:41', 'Technicien sur place', 'Remise en service estimée 13 h 10']],
     at: new THREE.Vector3(-30, 4, -10.6) },
   { id: 'i2', zone: 'l2', lvl: 'warn', t: 'Ligne 2 : changement de format plus long que prévu', open: 'Ouvert à 12 h 35 · à surveiller',
@@ -354,7 +354,7 @@ function setZone(id, st, o = {}) {
   renderLeft(); if (selZone === id) renderZone(z); else if (!selZone) renderInc();
 }
 function resolve(id, tl) { const i = INC.find(x => x.id === id); i.done = hm(simMin); i.tl.push(tl); if (!selZone) renderInc(); renderLeft(); badge('alertes', INC.filter(x => !x.done).length); }
-const vie = fil({ cls: 'v-usine', label: 'de retards évités', gain0: 420, titre: 'En direct · Usine Nord' });
+const vie = fil({ cls: 'v-usine', label: 'De retards évités', gain0: 420, titre: 'En direct · Usine Nord' });
 const waves = ondes(THREE, scene);
 const R_ = (a, b) => Math.round(a + Math.random() * (b - a));
 const Z = id => ZONES.find(z => z.id === id);
@@ -469,7 +469,7 @@ $('tour').onclick = () => {
   let k = 0; selectZone(TOUR[k]); $('tour').textContent = 'Arrêter la visite';
   tour = setInterval(() => { k = (k + 1) % TOUR.length; selectZone(TOUR[k]); }, 4500);
 };
-function renderClock() { const h = Math.floor(simMin / 60) % 24, m = Math.floor(simMin % 60); $('clock').innerHTML = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}<small>${simMin < 14 * 60 ? 'équipe du matin · fin 14:00' : 'équipe d’après-midi · fin 21:00'}</small>`; }
+function renderClock() { const h = Math.floor(simMin / 60) % 24, m = Math.floor(simMin % 60); $('clock').innerHTML = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}<small>${simMin < 14 * 60 ? 'Équipe du matin · fin 14:00' : 'Équipe d’après-midi · fin 21:00'}</small>`; }
 
 /* ---------- boucle ---------- */
 const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 1.6, thickness: 2, intensity: 0.9 }, bloom: { force: 0.35, rayon: 0.4, seuil: 1.8 } });
