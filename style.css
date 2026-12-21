@@ -1781,3 +1781,6 @@ main :is(.qui-q p,.fd-m,.fd-g){font-family:"Instrument Sans",Geist,system-ui,san
 .rcat-h a{font-size:15px;color:var(--mute);white-space:nowrap;text-decoration:underline;text-underline-offset:4px}.rcat-h a:hover{color:inherit}
 .reals .rcat .grid{margin-top:24px}
 .reals .rcat{scroll-margin-top:96px}
+
+/* Carte Faire visiter : lien vers Standard ou Ultra sous la liste, pour garder les listes alignées (21/12/2026) */
+.offre .detail.niv{margin-top:auto;padding-top:14px}

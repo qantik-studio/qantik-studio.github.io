@@ -111,3 +111,8 @@ a.fi-cl{text-decoration:underline;text-underline-offset:3px}
    et la démo garde son format 16/9 : en 4/3 elle était rognée sur les côtés (titre « Villa Soléa » coupé) */
 @media (min-width:901px){.page.fiche{padding-inline:max(var(--pad),calc((100vw - 1760px) / 2))}}
 @media (min-width:1200px){.page.fiche>.fi-media{aspect-ratio:16/9}}
+
+/* Faire visiter : Standard ou Ultra, le même appartement en deux niveaux (21/12/2026) */
+.fi-niv{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fi-niv .fi-o img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin-bottom:6px}
+@media (max-width:640px){.fi-niv{grid-template-columns:1fr}}
