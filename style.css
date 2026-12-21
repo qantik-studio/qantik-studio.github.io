@@ -1805,3 +1805,8 @@ main :is(.qui-q p,.fd-m,.fd-g){font-family:"Instrument Sans",Geist,system-ui,san
 @media (max-width:1000px){.vis2-g{grid-template-columns:1fr}}
 @media (max-width:520px){.vis2-c{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:12px;padding:8px 14px 8px 8px;border-radius:22px}.vis2-i{aspect-ratio:1/1;border-radius:16px}.vis2-e{left:6px;bottom:6px;height:28px;padding:0 10px;font-size:12px}.vis2-t b{font-size:18px}.vis2-t small{font-size:13.5px}.vis2-t strong{font-size:15px}}
 .vis2-t strong span{display:block;margin-top:2px;font-size:13.5px;font-weight:500;color:var(--mute)}
+/* Menu ouvert sur iPhone (21/12/2026) : centré par marges automatiques et non par justify-content,
+   pour qu'un contenu plus haut que l'écran visible (barres de Safari) commence sous la barre au lieu de passer dessous */
+.nav{justify-content:flex-start}
+.nav>:first-child{margin-top:auto}
+.nav>:last-child{margin-bottom:auto}
