@@ -321,3 +321,19 @@ export function reduire(liste) {
 }
 /** rouvre un panneau réduit quand l'utilisateur choisit quelque chose qui s'y affiche */
 export function deplie(id) { const el = document.getElementById(id); if (el && el.classList.contains('gk-reduit')) el.querySelector(':scope>.gk-red')?.click(); }
+
+/* ---------- pas de zoom de la page sur téléphone ----------
+   La page est un logiciel plein écran : seul le zoom de la maquette 3D (deux doigts sur la 3D) doit agir.
+   Safari ignore user-scalable=no : on bloque ici le pincement, le double tap et l'agrandissement
+   automatique quand on touche un champ (texte de moins de 16 px). */
+{
+  const s = document.createElement('style'); s.id = 'gk-zoom-css';
+  s.textContent = `html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}`;
+  document.head.appendChild(s);
+  const non = e => e.preventDefault();
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, non, { passive: false }));
+  // pincement hors de la 3D (panneaux, menu) : on l'arrête ; sur le canvas, OrbitControls le gère
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !(e.target instanceof HTMLCanvasElement)) e.preventDefault(); }, { passive: false });
+  // double tap : touch-action:manipulation suffit (Safari 13 et plus), les clics restent immédiats
+}

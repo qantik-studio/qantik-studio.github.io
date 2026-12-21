@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Pilotage multi-sites</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
 <style>
@@ -108,7 +108,7 @@ input[type=range]{flex:1;accent-color:var(--blue)}
   .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
   .kpi{padding:6px 7px;min-height:0}.kpi .ks{display:none}.kpi em{display:none}
   .kpi small{font-size:9px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi strong{font-size:14px}
-  aside{bottom:112px;height:auto;max-height:30vh}
+  aside{bottom:112px;height:auto;max-height:30vh} /* la maquette reste visible derrière (21/12) */
   .vie.v-ville{top:66px;left:10px;right:10px}
 }
 @container app (max-width:640px){footer{flex-wrap:wrap;row-gap:8px}footer input[type=range]{flex:1 1 220px}}
@@ -163,7 +163,7 @@ input[type=range]{flex:1;accent-color:var(--blue)}
 <div class="demo">Données de démonstration</div>
 
 <script type="module">
-import { on as nav, pret, suit, reduire, deplie, VW, VH, OX, OY } from '../kit/rail.js?v=10';
+import { on as nav, pret, suit, reduire, deplie, VW, VH, OX, OY } from '../kit/rail.js?v=11';
 import { chaine, reflets, MOBILE } from '../kit/rendu.js?v=3';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

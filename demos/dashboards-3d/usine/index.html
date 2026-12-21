@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Usine Nord, jumeau numérique</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
 <style>
@@ -82,6 +82,7 @@ footer .btn{width:auto}
 .zl.on{background:rgba(63,123,255,.9);border-color:#9db8ff}.zl.on small{color:#e6edff}
 .mob{display:none}
 @container app (max-width:1000px){#right{display:none}body.side #right{display:block}body.side #left{display:none}.mob{display:inline-block}}
+/* Téléphone : le panneau ne dépasse pas 30 % de l'écran, la maquette reste visible derrière (demande de Teddy, 21/12). */
 @container app (max-width:640px){#left,#right{top:auto;bottom:96px;height:auto;max-height:30vh;width:auto;left:14px;right:14px}}
 #gk-charge{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(120% 90% at 50% 40%,#f7f9fc 0%,#e7edf4 100%);color:#6f7684;font:500 13px/1.4 Inter,system-ui,sans-serif;transition:opacity .45s ease,visibility .45s}
 #gk-charge img{width:52px;height:52px;border-radius:14px;box-shadow:0 10px 30px rgba(30,50,90,.16);animation:gk-respire 1.6s ease-in-out infinite}
@@ -112,7 +113,7 @@ footer .btn{width:auto}
 <div class="demo">Données de démonstration</div>
 
 <script type="module">
-import { on as nav, pret, suit, badge, reduire, deplie, VW, VH, OX, OY } from '../kit/rail.js?v=10';
+import { on as nav, pret, suit, badge, reduire, deplie, VW, VH, OX, OY } from '../kit/rail.js?v=11';
 import { chaine, MOBILE } from '../kit/rendu.js?v=3';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as THREE from 'three';
