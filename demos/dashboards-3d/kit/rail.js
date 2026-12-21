@@ -1,10 +1,10 @@
-/* Gravitik · menu latéral commun des tableaux de bord (vue d'ensemble, sites, thèmes, récents).
+/* Gravitik · menu latéral du logiciel de chaque maquette.
+   Chaque tableau de bord est un logiciel à part (énergie d'une tour, production d'une usine, flotte et sites d'un groupe) :
+   le menu ne mène qu'à des vues de ce logiciel, jamais vers une autre maquette.
    À importer en premier dans la page : il place la page dans #app, à droite du menu.
    Les pages lisent leur taille avec VW() / VH() et la position du pointeur avec OX() / OY(). */
 
 const PAGE = /batiment/.test(location.pathname) ? 'batiment' : /usine/.test(location.pathname) ? 'usine' : 'ville';
-const url = p => /\.html$/.test(location.pathname) ? `${p}.html` : `../${p}/`;   // maquettes locales ou site
-
 const I = {
   vue: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',
   alerte: '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.2v.1"/>',
@@ -24,40 +24,95 @@ const I = {
   recent: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   replier: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
   chercher: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  temp: '<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 10v6"/>',
+  reco: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  etage: '<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 13l9 5 9-5M3 17.5l9 5 9-5"/>',
+  ligne: '<path d="M3 17h18M5 17V9h4v8M11 17V5h4v12M17 17v-6h3"/>',
+  stock: '<path d="M4 21V4M20 21V4M4 9h16M4 15h16"/><path d="M7 6.5h3M14 12h3M8 18h4"/>',
+  quai: '<path d="M2 18h20M5 18V8h9v10M14 11h4l2 3v4"/>',
+  qualite: '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+  colis: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   plus: '<path d="m6 9 6 6 6-6"/>',
 };
 const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
-// arborescence : page, paramètre, libellé, icône
-const NAV = [
-  { titre: 'Pilotage', items: [
-    { p: 'ville', label: 'Vue d’ensemble', ic: 'vue' },
-    { p: 'usine', label: 'Alertes', ic: 'alerte', badge: 2 },
-  ] },
-  { titre: 'Sites', compte: 7, items: [
-    { p: 'ville', q: 'site=siege', label: 'Siège Horizon', ic: 'siege' },
-    { p: 'usine', label: 'Usine Nord', ic: 'usine', sous: 'Jumeau numérique' },
-    { p: 'batiment', label: 'Tour Diagonale', ic: 'tour', sous: '14 étages' },
-    { p: 'ville', q: 'site=entrepot', label: 'Entrepôt logistique', ic: 'entrepot' },
-    { p: 'ville', q: 'site=magasin', label: 'Magasin Centre', ic: 'magasin' },
-    { p: 'ville', q: 'site=depot', label: 'Dépôt transports', ic: 'depot', plus: 1 },
-    { p: 'ville', q: 'site=commerces', label: 'Commerces de la Place', ic: 'commerces', plus: 1 },
-    { p: 'ville', q: 'site=residence', label: 'Résidence Les Tilleuls', ic: 'residence', plus: 1 },
-  ] },
-  { titre: 'Thèmes', items: [
-    { p: 'batiment', label: 'Énergie', ic: 'energie' },
-    { p: 'ville', q: 'veh=C01', label: 'Flotte et livraisons', ic: 'flotte' },
-    { p: 'usine', q: 'zone=l2', label: 'Production', ic: 'prod' },
-    { p: 'batiment', q: 'etage=7', label: 'Occupation', ic: 'occup' },
-  ] },
-  { titre: 'Récents', items: [
-    { p: 'usine', q: 'zone=stock', label: 'Transstockeur 4, allée 4', ic: 'recent' },
-    { p: 'batiment', q: 'etage=9', label: 'Salle serveur, étage 9', ic: 'recent' },
-    { p: 'ville', q: 'veh=B07', label: 'Navette B07, ligne gare', ic: 'recent' },
-    { p: 'usine', q: 'zone=exp', label: 'Quai 15, départ 13 h 20', ic: 'recent' },
-  ] },
-];
+// un logiciel par maquette : nom, carte du lieu suivi, arborescence (paramètre d'adresse, libellé, icône), profil
+const LOGICIELS = {
+  batiment: {
+    nom: 'Gravitik Énergie', lieu: 'Tour Diagonale', detail: 'Paris 13e · 14 niveaux · 3 220 m²', profil: ['RE', 'Responsable énergie'],
+    nav: [
+      { titre: 'Pilotage', items: [
+        { label: 'Vue d’ensemble', ic: 'vue' },
+        { q: 'reco=1', label: 'Recommandations', ic: 'reco', badge: 2, cle: 'reco' },
+      ] },
+      { titre: 'Mesures', items: [
+        { q: 'couche=energie', label: 'Énergie par m²', ic: 'energie' },
+        { q: 'couche=occupation', label: 'Occupation', ic: 'occup' },
+        { q: 'couche=temperature', label: 'Température', ic: 'temp' },
+      ] },
+      { titre: 'Étages', compte: 14, mini: 'non', items: [
+        { q: 'etage=13', label: 'Direction générale', ic: 'etage', sous: 'Étage 13' },
+        { q: 'etage=9', label: 'Vega Data', ic: 'etage', sous: 'Étages 9 à 11 · salle serveur' },
+        { q: 'etage=7', label: 'Kora Santé', ic: 'etage', sous: 'Étages 7 et 8' },
+        { q: 'etage=6', label: 'Plateau partagé', ic: 'etage', sous: 'Étage 6' },
+        { q: 'etage=4', label: 'Atelier Nord', ic: 'etage', sous: 'Étages 4 et 5', plus: 1 },
+        { q: 'etage=2', label: 'Lumen Conseil', ic: 'etage', sous: 'Étages 2 et 3', plus: 1 },
+        { q: 'etage=12', label: 'Studio Orée', ic: 'etage', sous: 'Étage 12', plus: 1 },
+        { q: 'etage=1', label: 'Restaurant d’entreprise', ic: 'etage', sous: 'Étage 1', plus: 1 },
+        { q: 'etage=0', label: 'Accueil', ic: 'etage', sous: 'Rez-de-chaussée', plus: 1 },
+      ] },
+    ],
+  },
+  usine: {
+    nom: 'Gravitik Production', lieu: 'Usine Nord', detail: 'Jumeau numérique · 8 zones', profil: ['CP', 'Chef de production'],
+    nav: [
+      { titre: 'Pilotage', items: [
+        { label: 'Vue d’ensemble', ic: 'vue' },
+        { q: 'alertes=1', label: 'Alertes', ic: 'alerte', badge: 2, cle: 'alertes' },
+      ] },
+      { titre: 'Production', items: [
+        { q: 'zone=l1', label: 'Ligne 1', ic: 'ligne' },
+        { q: 'zone=l2', label: 'Ligne 2', ic: 'ligne', sous: 'Changement de format' },
+        { q: 'zone=prep', label: 'Préparation', ic: 'prod' },
+        { q: 'zone=qc', label: 'Contrôle qualité', ic: 'qualite' },
+        { q: 'zone=emb', label: 'Emballage', ic: 'colis' },
+      ] },
+      { titre: 'Logistique', items: [
+        { q: 'zone=recep', label: 'Réception', ic: 'quai' },
+        { q: 'zone=stock', label: 'Stockage automatisé', ic: 'stock', sous: '4 allées · transstockeurs' },
+        { q: 'zone=exp', label: 'Expédition', ic: 'flotte', sous: 'Quais 15 et 16' },
+      ] },
+    ],
+  },
+  ville: {
+    nom: 'Gravitik Flotte et sites', lieu: 'Groupe Horizon', detail: '7 sites · 7 véhicules suivis', profil: ['DO', 'Direction des opérations'],
+    nav: [
+      { titre: 'Pilotage', items: [
+        { label: 'Vue d’ensemble', ic: 'vue' },
+      ] },
+      { titre: 'Flotte', compte: 7, items: [
+        { q: 'veh=C01', label: 'Camion C01', ic: 'depot', sous: 'Entrepôt → Magasin Centre' },
+        { q: 'veh=C02', label: 'Camion C02', ic: 'depot', sous: 'Usine Nord → Entrepôt' },
+        { q: 'veh=B07', label: 'Navette B07', ic: 'flotte', sous: 'Ligne gare' },
+        { q: 'veh=V04', label: 'Utilitaire V04', ic: 'flotte', sous: 'Maintenance Résidence' },
+        { q: 'veh=C03', label: 'Camion C03', ic: 'depot', plus: 1 },
+        { q: 'veh=V05', label: 'Utilitaire V05', ic: 'flotte', plus: 1 },
+        { q: 'veh=B06', label: 'Navette B06', ic: 'flotte', plus: 1 },
+      ] },
+      { titre: 'Sites', compte: 7, items: [
+        { q: 'site=siege', label: 'Siège Horizon', ic: 'siege' },
+        { q: 'site=usine', label: 'Usine Nord', ic: 'usine' },
+        { q: 'site=entrepot', label: 'Entrepôt logistique', ic: 'entrepot' },
+        { q: 'site=magasin', label: 'Magasin Centre', ic: 'magasin', plus: 1 },
+        { q: 'site=depot', label: 'Dépôt transports', ic: 'depot', plus: 1 },
+        { q: 'site=commerces', label: 'Commerces de la Place', ic: 'commerces', plus: 1 },
+        { q: 'site=residence', label: 'Résidence Les Tilleuls', ic: 'residence', plus: 1 },
+      ] },
+    ],
+  },
+};
+const L = LOGICIELS[PAGE];
 
 const CSS = `
 :root{--rw:0px}
@@ -103,14 +158,14 @@ body.r-pret #rail{transition:width .28s cubic-bezier(.3,.7,.2,1),transform .28s 
 #rail-voile{position:fixed;inset:0;z-index:39;background:rgba(20,28,40,.28);opacity:0;pointer-events:none;transition:opacity .25s}
 /* replié : icônes seules */
 body.r-mini #rail .r-top b,body.r-mini #rail .r-ws,body.r-mini #rail .r-find,body.r-mini #rail .r-h,body.r-mini #rail .t,body.r-mini #rail .r-b,
-body.r-mini #rail .r-me div,body.r-mini #rail .r-demo,body.r-mini #rail .r-i.more,body.r-mini #rail .r-g[data-g="Récents"]{display:none}
+body.r-mini #rail .r-me div,body.r-mini #rail .r-demo,body.r-mini #rail .r-i.more{display:none}
 body.r-mini #rail .r-top{flex-direction:column;padding:12px 0 6px;gap:8px}
 body.r-mini #rail .r-ico{margin:0}
 body.r-mini #rail .r-i{justify-content:center;padding:9px 0}
 body.r-mini #rail .r-g{margin-top:6px;padding-top:6px;border-top:1px solid rgba(30,45,70,.07)}
 body.r-mini #rail .r-g:first-child{border-top:0}
 body.r-mini #rail .r-me{justify-content:center}
-body.r-mini #rail .r-i.cache{display:none}
+body.r-mini #rail .r-i.cache,body.r-mini #rail .r-g[data-mini="non"]{display:none}
 /* téléphone : tiroir */
 body.r-tiroir #rail{width:280px;transform:translateX(-100%);box-shadow:none}
 body.r-tiroir.r-ouvert #rail{transform:none;box-shadow:0 20px 60px rgba(20,28,40,.25)}
@@ -133,23 +188,23 @@ while (document.body.firstChild) app.appendChild(document.body.firstChild);
 document.body.appendChild(app);
 
 const here = new URLSearchParams(location.search);
-const estActif = it => it.p === PAGE && (it.q ? here.toString() === it.q : !here.toString()) && !it.badge;
+const estActif = it => (it.q ? here.toString() === it.q : !here.toString());
 const logo = document.querySelector('link[rel=icon]')?.getAttribute('href') || 'icon.svg';
 
-const nav = NAV.map(g => {
+const nav = L.nav.map(g => {
   const cache = g.items.some(i => i.plus);
-  return `<div class="r-g" data-g="${g.titre}"><div class="r-h"><span>${g.titre}</span>${g.compte ? `<span>${g.compte}</span>` : ''}</div>` +
-    g.items.map(it => `<a class="r-i${it.plus ? ' cache' : ''}${estActif(it) ? ' on' : ''}" href="${url(it.p)}${it.q ? '?' + it.q : ''}" data-p="${it.p}" data-q="${it.q || ''}" title="${it.label}">${ic(it.ic)}<span class="t">${it.label}${it.sous ? `<small>${it.sous}</small>` : ''}</span>${it.badge ? `<span class="r-b">${it.badge}</span>` : ''}</a>`).join('') +
+  return `<div class="r-g" data-g="${g.titre}" data-mini="${g.mini || ''}"><div class="r-h"><span>${g.titre}</span>${g.compte ? `<span>${g.compte}</span>` : ''}</div>` +
+    g.items.map(it => `<a class="r-i${it.plus ? ' cache' : ''}${estActif(it) ? ' on' : ''}" href="${location.pathname}${it.q ? '?' + it.q : ''}" data-q="${it.q || ''}" title="${it.label}">${ic(it.ic)}<span class="t">${it.label}${it.sous ? `<small>${it.sous}</small>` : ''}</span>${it.badge ? `<span class="r-b" data-b="${it.cle}">${it.badge}</span>` : ''}</a>`).join('') +
     (cache ? `<button class="r-i more" type="button">${ic('plus')}<span class="t">Afficher plus</span></button>` : '') + '</div>';
 }).join('');
 
 const rail = document.createElement('nav'); rail.id = 'rail'; rail.setAttribute('aria-label', 'Navigation du tableau de bord');
 rail.innerHTML = `
-  <div class="r-top"><img src="${logo}" alt=""><b>Gravitik</b><button class="r-ico" id="r-plier" type="button" title="Replier le menu" aria-label="Replier le menu">${ic('replier')}</button></div>
-  <div class="r-ws"><strong>Groupe Horizon</strong><span>7 sites · 7 véhicules suivis</span></div>
+  <div class="r-top"><img src="${logo}" alt=""><b>${L.nom}</b><button class="r-ico" id="r-plier" type="button" title="Replier le menu" aria-label="Replier le menu">${ic('replier')}</button></div>
+  <div class="r-ws"><strong>${L.lieu}</strong><span>${L.detail}</span></div>
   <label class="r-find">${ic('chercher')}<input id="r-q" type="search" placeholder="Rechercher…" autocomplete="off"></label>
   <div class="r-nav">${nav}</div>
-  <div class="r-foot"><div class="r-me"><span class="r-av">DO</span><div><strong>Vous</strong><span>Direction des opérations</span></div></div>
+  <div class="r-foot"><div class="r-me"><span class="r-av">${L.profil[0]}</span><div><strong>Vous</strong><span>${L.profil[1]}</span></div></div>
   <div class="r-demo">Données de démonstration</div></div>`;
 document.body.appendChild(rail);
 { const ons = [...rail.querySelectorAll('a.r-i.on')]; ons.slice(1).forEach(x => x.classList.remove('on')); }
@@ -199,7 +254,7 @@ function applique(qs) {
   if (!fait && on.accueil) on.accueil();
 }
 rail.addEventListener('click', e => {
-  const a = e.target.closest('a.r-i'); if (!a || a.dataset.p !== PAGE || e.metaKey || e.ctrlKey) return;
+  const a = e.target.closest('a.r-i'); if (!a || e.metaKey || e.ctrlKey) return;
   e.preventDefault(); marque(a); history.replaceState(null, '', a.getAttribute('href')); applique(a.dataset.q);
   document.body.classList.remove('r-ouvert');
 });
@@ -208,12 +263,15 @@ export function pret() { if (here.toString()) applique(here.toString()); }
 /** la page signale ce qui est sélectionné, le menu suit */
 export function suit(cle, val) {
   const qs = cle ? `${cle}=${val}` : '';
-  const liens = [...rail.querySelectorAll('a.r-i')].filter(x => x.dataset.p === PAGE && x.dataset.q === qs && !x.querySelector('.r-b'));
-  const a = liens.find(x => !x.closest('[data-g="Récents"]')) || liens[0];
-  if (a) marque(a); else if (!cle) marque(rail.querySelector(`a.r-i[data-p="${PAGE}"][data-q=""]`));
+  const liens = [...rail.querySelectorAll('a.r-i')].filter(x => x.dataset.q === qs);
+  const a = liens[0];
+  if (a) marque(a); else if (!cle) marque(rail.querySelector('a.r-i[data-q=""]'));
   else marque(null);
   history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
 }
+
+/** la page met à jour un compteur du menu (alertes ouvertes, recommandations restantes) */
+export function badge(cle, n) { rail.querySelectorAll(`[data-b="${cle}"]`).forEach(b => { b.textContent = n; b.style.display = n ? '' : 'none'; }); }
 
 export const VW = () => app.clientWidth, VH = () => app.clientHeight;
 export const OX = () => app.getBoundingClientRect().left, OY = () => app.getBoundingClientRect().top;

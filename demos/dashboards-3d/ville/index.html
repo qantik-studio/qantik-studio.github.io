@@ -154,7 +154,8 @@ input[type=range]{flex:1;accent-color:var(--blue)}
 <div class="demo">Données de démonstration</div>
 
 <script type="module">
-import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=6';
+import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=7';
+import { chaine, reflets, MOBILE } from '../kit/rendu.js?v=3';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -162,8 +163,8 @@ import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=6';
 
 /* ---------- moteur ---------- */
 const host = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 2 : 1.5));
 renderer.setSize(VW(), VH());
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -195,7 +196,7 @@ const hemi = new THREE.HemisphereLight(0xbfc6ff, 0x4a3a2e, 0.9);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffd2a0, 2.2);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.setScalar(MOBILE ? 2048 : 4096); sun.shadow.radius = 2.5;
 Object.assign(sun.shadow.camera, { left: -105, right: 105, top: 90, bottom: -90, near: 10, far: 420 });
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.04; sun.shadow.camera.updateProjectionMatrix();
@@ -677,7 +678,7 @@ function renderSite(s) {
     <div class="chart">${spark(curve, hour)}<div class="lbl"><span>0 h</span><span>Puissance sur 24 h</span><span>24 h</span></div></div>
     ${d.alerts.map(a => `<div class="note"><b>Alerte</b>${a}</div>`).join('')}
     <div class="note ai"><b>Recommandation</b>${d.reco}</div>
-    ${s.id === 'usine' ? '<a class="enter" href="../usine/">Entrer dans l’usine</a>' : ''}`;
+    `;
   detail.querySelector('.close').onclick = clearSel;
 }
 function renderVeh(f) {
@@ -800,7 +801,9 @@ const SKY = {
   horN: new THREE.Color(0x1c2643), horD: new THREE.Color(0xd6e9f6), horG: new THREE.Color(0xff9a52),
   sunD: new THREE.Color(0xfff1d8), sunG: new THREE.Color(0xff9a45),
 };
+let envH = -1, env = null;
 function applyTime() {
+  env ||= reflets(renderer, scene, sky.material);
   const a = (hour - 8.6) / 8.4 * Math.PI;               // lever 8 h 36, coucher 17 h (décembre)
   const el = Math.sin(a), elev = Math.max(-0.25, el) * 0.5 + 0.05;
   const th = -2.1 + (16.25 - hour) * 0.3;               // soleil rasant venant de gauche en fin de journée
@@ -822,10 +825,12 @@ function applyTime() {
   hemi.groundColor.set(0x9a8a72);
   winMats.forEach(m => m.emissiveIntensity = (0.02 + night * 0.85) * m.userData.gain);
   glowMats.forEach(m => m.emissiveIntensity = (0.15 + night * 1.2) * m.userData.gain);
-  renderer.toneMappingExposure = 1.0 + goldF * 0.08;
+  renderer.toneMappingExposure = 0.95 + goldF * 0.08;
   sunDisc.visible = rays.visible = el > -0.12;
-  sunDisc.material.color.copy(sun.color);
+  sunDisc.material.color.copy(sun.color).multiplyScalar(2.2);
   rayK = goldF * 1.1 + dF * 0.25;
+  scene.environmentIntensity = 0.2 + dF * 0.45;
+  if (Math.abs(hour - envH) > 0.08 || envH < 0) { envH = hour; env.maj(scene.fog.color.clone().multiplyScalar(0.45 + dF * 0.2)); }
   const hh = Math.floor(hour) % 24, mm = Math.floor((hour % 1) * 60);
   $('hour').textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
   $('date').textContent = day.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -910,14 +915,15 @@ function tick() {
   sunDisc.position.copy(camera.position).addScaledVector(sunDir, 800);
   rays.position.set(sunDir.x, Math.max(0.5, sunDir.y + 0.4), sunDir.z).normalize().multiplyScalar(320); rays.lookAt(20, 0, 25);
   for (const b of rays.children) b.userData.m.opacity = rayK * 0.2 * b.userData.base * (0.75 + 0.25 * Math.sin(t * 0.5 + b.userData.ph));
-  renderer.render(scene, camera);
+  rendu.rendre();
   labels.render(scene, camera);
   requestAnimationFrame(tick);
 }
 addEventListener('resize', () => {
   camera.aspect = VW() / VH(); camera.updateProjectionMatrix();
-  renderer.setSize(VW(), VH()); labels.setSize(VW(), VH());
+  renderer.setSize(VW(), VH()); rendu.taille(VW(), VH()); labels.setSize(VW(), VH());
 });
+const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 2.4, thickness: 3, intensity: 0.85 }, bloom: { force: 0.42, rayon: 0.5, seuil: 1.5 }, cache: [sky, sunDisc, rays] });
 applyTime(); refresh(); tick();
 nav.site = selectSite; nav.veh = selectVeh; nav.accueil = clearSel; pret();
 </script>

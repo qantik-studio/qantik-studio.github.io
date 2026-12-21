@@ -17,6 +17,7 @@ aside{position:fixed;top:14px;bottom:76px;padding:16px;overflow:auto;scrollbar-w
 #left{left:14px;width:330px}
 #right{right:14px;width:320px}
 .head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+@media (min-width:700px){#left .head{display:none}}
 .head img{width:32px;height:32px;border-radius:8px}
 .head b{display:block;font-size:14px}
 .head span{color:var(--mute);font-size:11.5px}
@@ -104,7 +105,9 @@ footer .btn{width:auto}
 <div class="demo">Données de démonstration</div>
 
 <script type="module">
-import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=6';
+import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=7';
+import { chaine, MOBILE } from '../kit/rendu.js?v=3';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -112,8 +115,8 @@ import { fil, rythme, ondes, tirer } from '../kit/vie.js?v=6';
 
 /* ---------- moteur (léger : pas de post-traitement, tout instancié) ---------- */
 const host = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 2 : 1.5));
 renderer.setSize(VW(), VH());
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -127,6 +130,9 @@ host.appendChild(labels.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xdde4ec);
 scene.fog = new THREE.Fog(0xdde4ec, 230, 460);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+renderer.toneMappingExposure = 0.95;
 const camera = new THREE.PerspectiveCamera(34, VW() / VH(), 1, 800);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
@@ -135,10 +141,10 @@ const HOME = { pos: new THREE.Vector3(18, 118, 128), target: new THREE.Vector3(0
 HOME.pos.sub(HOME.target).multiplyScalar(Math.max(1, 1.5 / camera.aspect)).add(HOME.target);
 camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
 
-scene.add(new THREE.HemisphereLight(0xf2f6ff, 0xb9ae9c, 1.25));
-const key = new THREE.DirectionalLight(0xffe0b8, 2.6);
+scene.add(new THREE.HemisphereLight(0xf2f6ff, 0x9c9384, 0.85));
+const key = new THREE.DirectionalLight(0xffe0b8, 3.1);
 key.position.set(-95, 85, 60); key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
+key.shadow.mapSize.setScalar(MOBILE ? 2048 : 4096); key.shadow.radius = 2.5;
 Object.assign(key.shadow.camera, { left: -85, right: 85, top: 85, bottom: -85, near: 20, far: 320 });
 key.shadow.camera.updateProjectionMatrix(); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03;
 scene.add(key);
@@ -159,7 +165,7 @@ function instanced(geo, mat, items, set, shadow = true) {   // items: tableau ; 
 }
 
 /* ---------- sol, cour, murs ---------- */
-const outside = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), M(0xd8d2c6, { roughness: 1 }));
+const outside = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), M(0xb4b2a8, { roughness: 1 }));
 outside.rotation.x = -Math.PI / 2; outside.position.y = -0.05; outside.receiveShadow = true; scene.add(outside);
 function gridTex(bg, line, cells) {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
@@ -167,10 +173,10 @@ function gridTex(bg, line, cells) {
   for (let i = 0; i <= cells; i++) { const p = i * 512 / cells; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.moveTo(0, p); g.lineTo(512, p); g.stroke(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const ft = gridTex('#ecebe6', '#dedbd3', 8); ft.repeat.set(15, 9);
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 70), M(0xffffff, { map: ft, roughness: 0.9 }));
+const ft = gridTex('#d3d5d4', '#c2c5c5', 8); ft.repeat.set(15, 9);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 70), M(0xaeb3b8, { map: ft, roughness: 0.5, metalness: 0.05 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-const yard = new THREE.Mesh(new THREE.PlaneGeometry(150, 42), M(0x9da2a9, { roughness: 1 }));
+const yard = new THREE.Mesh(new THREE.PlaneGeometry(150, 42), M(0x777c84, { roughness: 0.95 }));
 yard.rotation.x = -Math.PI / 2; yard.position.set(0, 0.01, 56); yard.receiveShadow = true; scene.add(yard);
 // marquages au sol de la cour
 instanced(new THREE.BoxGeometry(0.25, 0.02, 14), new THREE.MeshBasicMaterial({ color: 0xf6f6f4 }), [-58, -52, -46, -40, -34, 27, 33, 39, 45, 51, 57], (o, x) => o.position.set(x, 0.03, 43), false);
@@ -347,7 +353,7 @@ function setZone(id, st, o = {}) {
   z.el.innerHTML = `${z.name}<small>${st === 'ok' ? 'Fin estimée ' + z.fin : (z.note || '').split(':')[0]}</small>`;
   renderLeft(); if (selZone === id) renderZone(z); else if (!selZone) renderInc();
 }
-function resolve(id, tl) { const i = INC.find(x => x.id === id); i.done = hm(simMin); i.tl.push(tl); if (!selZone) renderInc(); renderLeft(); }
+function resolve(id, tl) { const i = INC.find(x => x.id === id); i.done = hm(simMin); i.tl.push(tl); if (!selZone) renderInc(); renderLeft(); badge('alertes', INC.filter(x => !x.done).length); }
 const vie = fil({ cls: 'v-usine', label: 'de retards évités', gain0: 420, titre: 'En direct · Usine Nord' });
 const waves = ondes(THREE, scene);
 const R_ = (a, b) => Math.round(a + Math.random() * (b - a));
@@ -466,6 +472,7 @@ $('tour').onclick = () => {
 function renderClock() { const h = Math.floor(simMin / 60) % 24, m = Math.floor(simMin % 60); $('clock').innerHTML = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}<small>${simMin < 14 * 60 ? 'équipe du matin · fin 14:00' : 'équipe d’après-midi · fin 21:00'}</small>`; }
 
 /* ---------- boucle ---------- */
+const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 1.6, thickness: 2, intensity: 0.9 }, bloom: { force: 0.35, rayon: 0.4, seuil: 1.8 } });
 const clock = new THREE.Clock();
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 function tick() {
@@ -496,10 +503,10 @@ function tick() {
   ZONES.forEach(z => { if (z.st === 'alert') z.bm.opacity = 0.4 + 0.6 * pulse; });
   if (fly) { fly.t = Math.min(1, fly.t + dt / 1.1); const k = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.q0, fly.q1, k); if (fly.t >= 1) fly = null; }
   controls.update();
-  renderer.render(scene, camera); labels.render(scene, camera);
+  rendu.rendre(); labels.render(scene, camera);
   requestAnimationFrame(tick);
 }
-addEventListener('resize', () => { camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); renderer.setSize(VW(), VH()); labels.setSize(VW(), VH()); });
+addEventListener('resize', () => { camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); renderer.setSize(VW(), VH()); rendu.taille(VW(), VH()); labels.setSize(VW(), VH()); });
 function accueil() { stopTour(); side(false); selZone = null; highlight(null); renderLeft(); renderInc(); flyTo(HOME.target, HOME.pos.distanceTo(HOME.target)); suit(null); }
 addEventListener('keydown', e => { if (e.key === 'Escape') accueil(); });
 // ombres calculées une seule fois : les engins mobiles n'en projettent pas (allège beaucoup le rendu)
@@ -509,7 +516,9 @@ lines.forEach(L => { L.cartons.castShadow = false; L.arm.traverse(o => o.castSha
 renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 $('toinc').onclick = () => { side(true); renderInc(); };
 renderLeft(); renderInc(); renderClock(); tick();
-nav.zone = selectZone; nav.accueil = accueil; pret();
+nav.zone = selectZone; nav.accueil = accueil;
+nav.alertes = () => { stopTour(); selZone = null; highlight(null); renderLeft(); renderInc(); side(true); const i = INC.find(x => x.id === selInc); if (i) flyTo(i.at, 70); suit('alertes', 1); };
+badge('alertes', INC.filter(x => !x.done).length); pret();
 </script>
 </body>
 </html>
