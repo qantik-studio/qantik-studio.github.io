@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Pilotage d’une usine en 3D</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
-<link rel="stylesheet" href="../kit/interface.css?v=13">
+<link rel="stylesheet" href="../kit/interface.css?v=14">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -28,13 +28,14 @@
 </footer>
 
 <script type="module">
-import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=15';
+import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=16';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { appui, prise, recule, degager, moteur, chaine, ciel, cadreur, vitrage, grain, arbres, circulation, boite, fusion, geoVoiture, nappe, miroir, reflechit, poidsLourd, geoPersonne, geoPalette, geoChariot, geoRobot, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=15';
+import { appui, prise, recule, degager, moteur, chaine, ciel, cadreur, vitrage, grain, arbres, circulation, boite, fusion, geoVoiture, nappe, miroir, reflechit, poidsLourd, geoPersonne, geoPalette, geoChariot, geoRobot, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=16';
 import { fil, rythme, ondes, tirer } from '../kit/vie.js?v=10';
-import { recit } from '../kit/recit.js?v=6';
+import { recit, fine } from '../kit/recit.js?v=7';
+import { paysage, trace } from '../kit/paysage.js?v=1';
 
 /* ---------- moteur ---------- */
 document.documentElement.style.setProperty('--fw', '380px');
@@ -43,14 +44,15 @@ const renderer = moteur(host, VW(), VH());
 const labels = new CSS2DRenderer(); labels.setSize(VW(), VH());
 Object.assign(labels.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
 host.appendChild(labels.domElement); degager(labels.domElement);
-const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xdde4ec, 260, 620);
-const camera = new THREE.PerspectiveCamera(28, VW() / VH(), 1, 1000);
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xdde4ec, 300, 980);
+const camera = new THREE.PerspectiveCamera(28, VW() / VH(), 2, 4800);
 const controls = new OrbitControls(camera, renderer.domElement);
 Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, maxPolarAngle: 1.3, minDistance: 22, maxDistance: 450 });
-const CIBLE = new THREE.Vector3(0, 0, 3), REGARD = new THREE.Vector3(38, 104, 138).normalize(), homeDist = () => Math.min(440, 242 * Math.max(1, 1.42 / camera.aspect));
+const CIBLE = new THREE.Vector3(0, 4, 3), REGARD = new THREE.Vector3().setFromSphericalCoords(1, 1.12, 0.269), homeDist = () => Math.min(440, 242 * Math.max(1, 1.42 / camera.aspect));
+Object.assign(controls, { screenSpacePanning: false, maxTargetRadius: 100 }).cursor.copy(CIBLE);            // à deux doigts ou au clic droit, la vue glisse à plat et reste sur l'usine
 controls.target.copy(CIBLE); camera.position.copy(CIBLE).addScaledVector(REGARD, homeDist());
 const cadre = cadreur(camera, 'recit', VW, VH);
-const meteo = ciel(renderer, scene, camera, { rayon: 800, ombre: 96, expo: 1.08 });
+const meteo = ciel(renderer, scene, camera, { rayon: 4300, ombre: 96, expo: 1.08 });
 
 /* ---------- utilitaires et matières ---------- */
 let sd = 3;
@@ -75,11 +77,15 @@ const vc = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 
 const KRAFT = [0xc7a67e, 0xd2b48c, 0xb99670, 0xdcc6a4, 0xe9e6df, 0xc9ced2];
 
 /* ---------- site : cour, parking, voisinage ---------- */
-sol(1200, 1200, 0, -0.12, 0, grain(M(0x8b9a6b, { roughness: 1 }), { e: 22, f: 0.2 }));
+const voisins = [], pays = paysage(scene, {                                // voisins : dehors, donc jamais dans le reflet du sol de l'usine
+  y: -0.12, plat: [-520, 520, -212, 236], champs: [-262, 262, -184, 198], graine: 23, leger: MOBILE, cle: 'usine', voie: 1.4,
+  routes: [[[-298, 98], ...trace(t => [-500 - t * 798, 98 + 130 * Math.sin(t * 2.4) * t])], [[298, 98], ...trace(t => [500 + t * 798, 98 - 150 * Math.sin(t * 2.7) * t])], trace(t => [108 + 130 * Math.sin(t * 2.6) * t, -148 - t * 1000])],
+  hameaux: [[-340, -290, 14], [280, -350, 16], [-330, 400, 12]],
+});
 const asph = grain(M(0x74777b, { roughness: 0.95 }), { e: 6, f: 0.14 });
-sol(168, 46, 0, -0.04, 57.5, asph); sol(12, 92, -78, -0.05, 2, asph); sol(12, 92, 78, -0.05, 2, asph); sol(168, 14, 0, -0.05, -45, asph); sol(1100, 9, 0, -0.06, 98, asph); sol(10, 20, 62, -0.05, 88, asph);
-sol(1100, 2.4, 0, -0.05, 92, beton); sol(128, 3, 0, -0.01, 36.9, beton);
-const traits = []; for (let x = -540; x < 540; x += 8) traits.push([x, -0.05, 98, 3, 0.01, 0.16]);
+sol(168, 46, 0, -0.04, 57.5, asph); sol(12, 92, -78, -0.05, 2, asph); sol(12, 92, 78, -0.05, 2, asph); sol(168, 14, 0, -0.05, -45, asph); sol(1040, 9, 0, -0.06, 98, asph); sol(10, 15, 62, -0.04, 87, asph);
+sol(600, 2.4, 0, -0.05, 92, beton); sol(128, 3, 0, -0.01, 36.9, beton);
+const traits = []; for (let x = -516; x < 517; x += 8) traits.push([x, -0.05, 98, 3, 0.01, 0.16]);
 const parkX = []; for (let x = -26; x <= 22; x += 2.7) parkX.push(x);
 for (const x of parkX) traits.push([x, -0.03, 63, 0.12, 0.01, 4.8], [x, -0.03, 72, 0.12, 0.01, 4.8]);
 for (const x of [-58, -52, -46, -40, -34, 27, 33, 39, 45, 51, 57]) traits.push([x, -0.03, 45.5, 0.16, 0.01, 15]);
@@ -90,14 +96,42 @@ boites(traits, M(0xebe9e2, { roughness: 0.8 }), false);
   // bâtiments d'activité voisins
   const V = [[-150, -30, 46, 11, 70, 0], [150, -36, 48, 9, 60, 1], [-60, -98, 70, 10, 46, 1], [48, -100, 84, 12, 48, 0], [-150, 62, 44, 8, 40, 1], [152, 50, 46, 10, 52, 0], [-70, 142, 80, 9, 50, 0], [60, 146, 90, 11, 52, 1], [-190, -120, 60, 10, 60, 0], [190, -130, 70, 11, 60, 1]];
   for (const s of [0, 1]) { const W = V.filter(v => v[5] === s); boites(W.map(([x, z, w, h, d]) => [x, -0.1, z, w, h, d]), s ? bard : bardG); boites(W.map(([x, z, w, h, d]) => [x, h - 1.6, z, w + 0.3, 1.2, d + 0.3]), nuit); boites(W.map(([x, z, w, h, d]) => [x, h - 0.08, z, w - 1, 0.1, d - 1]), grain(M(0xb0b1b0, { roughness: 1 }), { e: 3, f: 0.12 })); boites(W.flatMap(([x, z, w, h, d]) => [-0.3, 0, 0.3].map(k => [x + k * w, h, z, 3, 1.2, 2.4])), alu); }
-  const A = []; for (let x = -84; x <= 84; x += 8) A.push([x, 85, 1.1], [x + 3, -56, 1.1]); for (let z = -50; z <= 80; z += 9) A.push([-89, z, 1.1], [89, z, 1.1]);
-  for (let k = 0; k < 170; k++) { const a = rnd() * 6.283, d = 175 + rnd() * 260, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(z - 98) > 10 && !V.some(([vx, vz, w, , D]) => Math.abs(x - vx) < w / 2 + 4 && Math.abs(z - vz) < D / 2 + 4)) A.push([x, z, 1.3 + rnd() * 0.7]); }
-  arbres(scene, A.filter(p => Math.hypot(p[0], p[1]) < 100)); arbres(scene, A.filter(p => Math.hypot(p[0], p[1]) >= 100), { simple: true, ombre: false });
+  const A = []; for (let x = -84; x <= 84; x += 8) { if (x !== 60) A.push([x, 85, 1.1]); A.push([x + 3, -56, 1.1]); } for (let z = -50; z <= 80; z += 9) A.push([-89, z, 1.1], [89, z, 1.1]);
+  // parc d'activités : rues, cours, stationnements, façades de quai, toitures équipées
+  for (const x of [-108, 108]) sol(8, 243.5, x, -0.065, -28.25, asph); sol(208, 7, 0, -0.07, -62.5, asph); sol(224, 8, 0, -0.07, -146, asph);
+  for (const [x, z, w, d] of [[-119.5, -30, 15, 62], [-120, 62, 16, 40], [-136, -119, 48, 46], [-60, -70.6, 74, 9.2], [48, -71, 88, 10], [-60, -131.5, 70, 21], [48, -133, 84, 18], [119, -36, 14, 54], [120.5, 50, 17, 46], [133.5, -122, 43, 44], [-70, 109.7, 80, 14.6], [60, 111.2, 90, 17.6]]) sol(w, d, x, -0.08, z, asph);
+  const mk = [], Q = [], rang = (x, z, n, long) => { for (let i = 0; i <= n; i++) { const a = i * 2.7; mk.push(long ? [x, -0.045, z + a, 4.8, 0.01, 0.12] : [x + a, -0.045, z, 0.12, 0.01, 4.8]); if (i < n && rnd() < (MOBILE ? 0.4 : 0.62)) Q.push([long ? x : x + a + 1.35, -0.06, long ? z + a + 1.35 : z, 1, 1, 1, (long ? 0 : Math.PI / 2) + (rnd() < 0.5 ? Math.PI : 0), pick(PEINTURES)]); } };
+  for (const x of [-108, 108]) for (let z = -138; z < 88; z += 8) mk.push([x, -0.05, z, 0.16, 0.01, 3]); for (let x = -100; x <= 100; x += 8) mk.push([x, -0.055, -62.5, 3, 0.01, 0.16], [x, -0.055, -146, 3, 0.01, 0.16]);
+  rang(-123.8, -58, 21, 1); rang(-124.6, 45, 12, 1); rang(-156, -99.5, 15); rang(-156, -138.5, 15); rang(-94, -71.8, 25); rang(8, -72.4, 30); rang(122.8, -61, 18, 1); rang(125.8, 29, 15, 1); rang(117, -103.8, 13); rang(117, -140, 13); rang(-106, 113.4, 26); rang(18, 116.2, 31);
+  boites(mk, M(0xebe9e2, { roughness: 0.8 }), false); const laqueV = new THREE.MeshPhysicalMaterial({ roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 }), cote = l => l[2] > 100 ? 0 : l[2] < -60 && Math.abs(l[0]) < 100 ? 1 : l[0] < 0 ? 2 : 3;
+  for (let k = 0; k < 4; k++) { const G = Q.filter(l => cote(l) === k); voisins.push(boites(G, laqueV, k === 1, VO.corps), boites(G.map(l => l.slice(0, 7)), FIXM, k === 1, VO.fixes)); }       // un lot par rue ; seule la rangée la plus proche est dans la zone d'ombre
+  const portes = [], bandes = [], jours = [], pv = [];
+  for (let x = -88; x <= -32; x += 8) portes.push([x, -0.1, -121.05, 3.4, 3.8, 0.2]); for (let x = 12; x <= 84; x += 8) portes.push([x, -0.1, -124.05, 3.4, 3.8, 0.2]);
+  for (const z of [-131, -124, -117, -110]) portes.push([-159.95, -0.1, z, 0.2, 3.8, 3.4], [154.95, -0.1, z, 0.2, 3.8, 3.4]);
+  // une entrée vitrée, un auvent et un rang de fenêtres par façade : [x, z, largeur, sens]
+  const auvents = []; for (const [x, z, l, n] of [[-60, -75, 60, 1], [48, -76, 74, 1], [-70, 117, 70, -1], [60, 120, 78, -1]]) { bandes.push([x, 1.3, z + n * 0.02, l, 1.5, 0.12], [x - l * 0.18, -0.1, z + n * 0.5, 7, 3.7, 1.1]); auvents.push([x - l * 0.18, 3.6, z + n * 1.4, 9, 0.28, 3]); }
+  for (const [x, z, l, n] of [[-127, -30, 58, 1], [126, -36, 50, -1], [-128, 62, 34, 1], [129, 50, 42, -1]]) { bandes.push([x + n * 0.02, 1.3, z, 0.12, 1.5, l], [x + n * 0.5, -0.1, z + l * 0.2, 1.1, 3.7, 6.4]); auvents.push([x + n * 1.4, 3.6, z + l * 0.2, 3, 0.28, 8.4]); }
+  boites(auvents, nuit);
+  bandes.push([-60, 5.4, -74.98, 62, 1.1, 0.12], [48, 6.6, -75.98, 76, 1.1, 0.12], [-126.98, 6.4, -30, 0.12, 1.1, 62], [125.98, 5, -36, 0.12, 1.1, 52], [-127.98, 4.4, 62, 0.12, 1, 34], [128.98, 5.6, 50, 0.12, 1, 44]);
+  V.forEach(([x, z, w, h, d], i) => {
+    if (i === 3 || i === 1 || i === 6) { for (let a = -w / 2 + 5; a <= w / 2 - 5; a += 2.25) for (let b = -d / 2 + 5; b <= d / 2 - 5; b += 2.4) if (Math.abs(b) > 2.6 || ![-0.3, 0, 0.3].some(k => Math.abs(a - k * w) < 3)) pv.push([x + a, h + 0.3, z + b, 2, 0.08, 1.7]); }
+    else for (const k of [-0.33, -0.17, 0.17, 0.33]) jours.push([x, h, z + k * d, w * 0.82, 0.24, 1.5]);
+  });
+  boites(portes, M(0x8d98a2, { roughness: 0.5, metalness: 0.25 }), false); boites(bandes, verreS, false); boites(jours, M(0xdfe8ee, { roughness: 0.25, metalness: 0.1 }), false); boites(pv, new THREE.MeshPhysicalMaterial({ color: 0x14233f, roughness: 0.28, metalness: 0, specularIntensity: 0.35, envMapIntensity: 0.8 }), false);
+  boites([[-14.5, -0.1, 89.4, 139, 1, 1.1], [77, -0.1, 89.4, 15, 1, 1.1], [-93.4, -0.1, 16, 1.1, 1, 136], [93.4, -0.1, 16, 1.1, 1, 136], [-60, -0.1, -58.2, 80, 0.9, 1], [48, -0.1, -58.2, 88, 0.9, 1]], grain(M(0x647d47, { roughness: 1 }), { e: 1.1, f: 0.5 }));
+  // arbres d'alignement et bosquets
+  for (let z = -132; z <= 84; z += 11) if (Math.abs(z + 62.5) > 7) A.push([-101.6, z, 1.1], [101.6, z, 1.1]); for (let x = -98; x <= 98; x += 10) A.push([x, -153, 1.1]);
+  for (let x = 122; x <= 292; x += 10) A.push([x, 87.6, 1.2], [-x, 87.6, 1.2], [x + 4, 108, 1.2], [-x - 4, 108, 1.2]);
+  for (const [cx, cz, n] of [[-214, -28, 16], [216, -48, 18], [-214, 60, 12], [222, 56, 14], [-168, 152, 14], [158, 150, 13], [-34, -170, 9], [150, -176, 8], [-118, -172, 9], [-240, 130, 10], [246, 130, 10]]) for (let k = 0; k < n; k++) {
+    const x = cx + (rnd() - 0.5) * 44, z = cz + (rnd() - 0.5) * 34; if (!V.some(([vx, vz, w, , D]) => Math.abs(x - vx) < w / 2 + 4 && Math.abs(z - vz) < D / 2 + 4) && Math.abs(z - 98) > 8) A.push([x, z, 1.1 + rnd() * 0.9]); }
+  A.push(...pays.arbres); sd = 91214378;                                   // l'intérieur de l'usine garde son rangement
+  arbres(scene, A.filter(p => Math.hypot(p[0], p[1]) < 100)); voisins.push(...Object.values(arbres(scene, A.filter(p => Math.hypot(p[0], p[1]) >= 100), { simple: true, ombre: false })));
 }
 const circ = circulation(scene, [[-500, 98, 500, 98]], MOBILE ? 10 : 18);
 // éclairage du soir : la halle en blanc chaud, la cour et la route au lampadaire
 const lampe = new THREE.MeshStandardMaterial({ color: 0x3a3f48, emissive: 0xffc983, emissiveIntensity: 0, roughness: 0.5 }), LP = [];
-for (let x = -78; x <= 78; x += 19.5) LP.push([x, 80], [x, 104]); for (const x of [-78, -70, 70, 78]) for (const z of [-30, 0, 30]) if (Math.abs(x) === 70) LP.push([x, z]);
+for (let x = -78; x <= 78; x += 19.5) LP.push([x === 58.5 ? 55.5 : x, 80], [x, 104]); for (const x of [-78, -70, 70, 78]) for (const z of [-30, 0, 30]) if (Math.abs(x) === 70) LP.push([x, z]);
+for (let z = -130; z <= 80; z += 30) LP.push([-103.4, z], [103.4, z]); for (let x = -80; x <= 80; x += 32) LP.push([x, -57.6]);
 boites(LP.map(([x, z]) => [x, 0, z, 0.16, 6, 0.16]), sombre); boites(LP.map(([x, z]) => [x, 5.95, z, 1, 0.16, 0.45]), lampe, false);
 const soir = nappe(scene, { taille: 128, x: 0, z: 22, force: 6.5, couleur: 0xffc07a, dessin({ rond, rect, vide }) {
   rect(0, 0, 118, 68, 0.36, 1, 0xffd795); for (let x = -50; x <= 50; x += 20) for (let z = -26; z <= 26; z += 17.3) rond(x, z, 12, 0.42, 0xffcd7c);
@@ -105,7 +139,7 @@ const soir = nappe(scene, { taille: 128, x: 0, z: 22, force: 6.5, couleur: 0xffc
 } });
 
 /* ---------- bâtiment en coupe : mur du fond plein, pignons en biais, façade basse ---------- */
-const sousSol = [], mir = miroir(0, sousSol), nuits = [];                 // sol en béton ciré : il renvoie les machines et les lampes
+const sousSol = [...pays.tout, ...voisins], mir = miroir(0, sousSol), nuits = [];                 // sol en béton ciré : il renvoie les machines et les lampes
 sousSol.push(sol(120, 70, 0, 0, 0, reflechit(grain(new THREE.MeshPhysicalMaterial({ color: 0xc4c8ca, roughness: 0.34, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.8 }), { e: 9, f: 0.05, dalle: 6, joint: 0.12, r: 0.12 }), mir, { force: 0.2, flou: 1.6 })));
 {
   const all = sol(120, 2.8, 0, 0.012, -4.5, grain(M(0xb3b9bd, { roughness: 0.5 }), { e: 5, f: 0.05 })); all.material.polygonOffset = true; all.material.polygonOffsetFactor = -1;
@@ -229,6 +263,7 @@ const convoi = [];
   boites(X.flatMap(x => [[x - 1.75, 0, 35.2, 0.3, 3.6, 0.5], [x + 1.75, 0, 35.2, 0.3, 3.6, 0.5], [x, 3.5, 35.2, 3.8, 0.4, 0.5]]), sombre); boites(X.map(x => [x, 0.01, 34, 2.6, 0.05, 2]), acier, false);
   const murs = []; for (const L of [[-60, -55, -49, -43, -37, -32], [25.5, 30, 36, 42, 48, 54, 60]]) for (let i = 0; i < L.length - 1; i++) { const a = L[i] + (i ? 1.9 : 0), b = L[i + 1] - (i < L.length - 2 ? 1.9 : 0); if (b - a > 0.1) murs.push([(a + b) / 2, 0, 35.2, b - a, 2.6, 0.35]); } boites(murs, bard);
   X.forEach((x, i) => { if (i === 2 || i === 6) return; const t = poidsLourd('semi', i < 4 ? 0xf1f2f3 : x >= 48 ? 0xf1f2f3 : 0x1b2c5c, phare, arr); t.position.set(x, -0.04, 43); scene.add(t); });
+  for (const [x, z, c] of [[-84, -129.4, 0xf1f2f3], [-52, -129.4, 0x1b2c5c], [24, -132.4, 0xf1f2f3], [66, -132.4, 0xf1f2f3]]) { const t = poidsLourd('semi', c, phare, arr); t.position.set(x, -0.04, z); t.rotation.y = Math.PI; scene.add(t); }
 }
 
 /* ---------- engins mobiles et équipe ---------- */
@@ -257,7 +292,7 @@ const INC = [
   { id: 'i1', zone: 'stock', lvl: 'alert', t: 'Transstockeur de l’allée 4 à l’arrêt', open: 'Ouvert automatiquement à 12 h 22 · alerte prioritaire',
     diag: 'Défaut du capteur de position du transstockeur 4, remonté par le système de stockage automatisé.',
     fix: 'Prélèvements redirigés vers les allées 2 et 3. Appliqué automatiquement par Gravitik à 12 h 29 (simulation).',
-    imp: [['Quais qui ratent le départ de 13 h 20', 'Aucun', 'Quais 15 et 16'], ['Commandes livrées avec un jour de retard', '2', '11']],
+    imp: [['Quais qui ratent le départ de 13 h 20', 'Aucun', 'Quais 15 et\u00a016'], ['Commandes livrées avec un jour de retard', '2', '11']],
     tl: [['12:22', 'Alarme du transstockeur', 'Détectée par le système de stockage'], ['12:24', 'Maintenance prévenue', 'Message envoyé avec la cause de l’arrêt'], ['12:29', 'Redirection des prélèvements', 'Allées 2 et 3'], ['12:41', 'Technicien sur place', 'Remise en service estimée 13 h 10']],
     at: new THREE.Vector3(-30, 4, -10.6) },
   { id: 'i2', zone: 'l2', lvl: 'warn', t: 'Ligne 2 : changement de format plus long que prévu', open: 'Ouvert à 12 h 35 · à surveiller',
@@ -268,23 +303,28 @@ const INC = [
     at: new THREE.Vector3(42, 2, -12) },
 ];
 const CADENCE = Array.from({ length: 61 }, (_, i) => { const h = 6 + i / 4, creux = (c, l, p) => p * Math.exp(-(((h - c) / l) ** 2)); return 100 * Math.min(1, 0.35 + (h - 6) * 0.9) * Math.min(1, 0.25 + (21 - h) * 1.1) * (1 - creux(10, 0.3, 0.35) - creux(12.75, 0.42, 0.45) - creux(14, 0.22, 0.4) - creux(17.5, 0.3, 0.35)); });   // cadence de la journée, 6 h à 21 h
-let vueH = null;                                                          // aperçu de nuit : la lumière change, l'horloge de l'équipe continue
+let vueH = null;                                                          // aperçu de nuit ou de jour : la lumière change, l'horloge de l'équipe continue
+const vraie = () => simMin / 60 % 24, clair = () => vraie() > 8.5 && vraie() < 17.1;       // l'heure de l'équipe, et s'il fait jour à cette heure
 let vue = { k: 'tout' }, simMin = 12 * 60 + 41;                         // vue du panneau : tout, zone ou alerte
 
 /* ---------- l'usine vit : l'équipe avance, les incidents se règlent, le fil raconte ---------- */
 const $ = id => document.getElementById(id);
 const hm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
 const ouvertes = () => INC.filter(x => !x.done);
+const mn = s => +s.slice(0, 2) * 60 + +s.slice(3); for (const z of ZONES) z.f = mn(z.fin);
+const compte = { palettes: 186, lots: 27, camions: 7 }, fait = (n, parMin) => Math.round(simMin < 1800 ? n + Math.max(0, Math.floor(simMin) - 761) * parMin : Math.floor(simMin - 1800) % 1440 * parMin).toLocaleString('fr-FR');   // les uns suivent le fil, les autres l'heure ; tout repart de zéro à 6 h
+const DEPARTS = [390, 440, 490, 550, 610, 670, 730, 770, 800, 880, 970, 1060], partis = () => { const m = simMin % 1440; return DEPARTS.filter(x => m >= x).length; }, camions = () => compte.camions > 1 ? 'camions partis' : 'camion parti';      // douze camions par jour, le dernier vers 17 h 40
 function setZone(id, st, o = {}) {
-  const z = Z(id); Object.assign(z, { st }, o); if (st === 'ok' && !('note' in o)) z.note = undefined;
+  const z = Z(id); Object.assign(z, { st }, o); if (o.fin) z.f = mn(o.fin); if (st === 'ok' && !('note' in o)) z.note = undefined;
   z.bm.color.setHex(COL[st]); z.bm.opacity = st === 'ok' ? 0.35 : 0.95; z.tint.material.color.setHex(COL[st]); z.tint.material.opacity = st === 'ok' ? 0 : 0.07;
   etiquette(z); render();
 }
-function resolve(id, tl) { const i = INC.find(x => x.id === id); i.done = hm(simMin); i.tl.push(tl); badge('alertes', ouvertes().length); render(); }
+function resolve(id, tl) { const i = INC.find(x => x.id === id); i.done = hm(simMin); i.tl.push(tl); render(); }
 const vie = fil({ gain0: 420, titre: 'Dernières minutes' });
 const waves = ondes(THREE, scene);
 const R_ = (a, b) => Math.round(a + Math.random() * (b - a)), Z = id => ZONES.find(z => z.id === id);
 function say(zone, txt, o = {}) {
+  compte.palettes += +(txt.match(/déchargé, (\d+)/)?.[1] || 0); compte.lots += / validé/.test(txt); compte.camions += / parti à /.test(txt);
   const z = Z(zone); waves.at(z.c.x, 0.15, z.c.z, z.size * 0.6, o.lvl === 'warn' ? 0xd98300 : o.gain ? 0x1d9a62 : 0x22305a);
   vie.push({ h: hm(simMin), txt, ...o, go: () => { arretVisite(); selectZone(zone); } });
 }
@@ -292,8 +332,8 @@ const STORY = [
   [12 * 60 + 44, () => say('stock', 'Technicien allée 4 : capteur de position en cours de remplacement', { lvl: 'warn' })],
   [12 * 60 + 58, () => {
     lines[1].etat(true);
-    setZone('l2', 'ok', { run: 1, q: 2, fin: '13:52' });
-    resolve('i2', ['12:58', 'Ligne 2 relancée', 'Format 75 cl réglé, cadence 380 u/h']);
+    setZone('l2', 'ok', { run: 1, q: 2, fin: '13:52' }); setZone('emb', 'warn', { note: 'Rattrape son retard.' });
+    resolve('i2', ['12:58', 'Ligne 2 relancée', 'Format 75 cl réglé, cadence 9 500 u/h']);
     say('l2', 'Ligne 2 relancée au format 75 cl : 6 commandes restent pour aujourd’hui', { gain: 180 });
   }],
   [13 * 60 + 8, () => {
@@ -303,24 +343,25 @@ const STORY = [
     say('stock', 'Transstockeur 4 relancé : capteur remplacé, rattrapage en cours', { gain: 340 });
   }],
   [13 * 60 + 16, () => { setZone('stock', 'ok', { run: 3, q: 1, fin: '13:49' }); setZone('emb', 'ok', { run: 3, q: 1, fin: '13:40' }); say('emb', 'Emballage revenu dans les temps : fin estimée 13 h 40'); }],
-  [13 * 60 + 19, () => { setZone('exp', 'ok', { run: 1, q: 1, fin: '13:45' }); say('exp', 'Quai 15 parti à 13 h 20 avec ses 11 commandes', { gain: 560 }); }],
-  [13 * 60 + 55, () => say('exp', 'Fin d’équipe dans 5 min : 98 % des commandes du jour sont parties')],
+  [13 * 60 + 20, () => { setZone('exp', 'ok', { run: 1, q: 1, fin: '13:45' }); say('exp', 'Quai 15 parti à 13 h 20 avec ses 11 commandes', { gain: 560 }); }],
+  [13 * 60 + 55, () => say('exp', 'Fin d’équipe dans 5 min : 98 % des commandes du matin sont prêtes')],
   [14 * 60, () => say('recep', 'Relève : l’équipe d’après-midi est en poste')],
 ];
 let storyK = 0;
+const lot = { un: 4478, vu: 4474, deux: 4502, finUn: 0, finDeux: 0 };        // un lot dure environ une demi-heure par ligne ; terminé, puis validé
 const ROUT = [
-  { si: () => lines[0].running, f: () => ['l1', `Ligne 1 : lot ${R_(4470, 4499)} terminé, ${(R_(10, 14) * 100).toLocaleString("fr-FR")} bouteilles`] },
-  { si: () => lines[1].running, f: () => ['l2', `Ligne 2 : lot ${R_(4500, 4520)} lancé au format 75 cl`] },
+  { si: () => lines[0].running && simMin > lot.finUn, f: () => ['l1', `Ligne 1 : lot ${lot.finUn = simMin + 26, ++lot.un} terminé, ${(R_(40, 56) * 100).toLocaleString("fr-FR")} bouteilles`] },
+  { si: () => lines[1].running && simMin > lot.finDeux, f: () => ['l2', `Ligne 2 : lot ${lot.finDeux = simMin + 28, ++lot.deux} lancé au format 75 cl`] },
   { f: () => ['recep', `Réception : camion ${['Ferrand', 'Rhône Fret', 'TLM Provence'][R_(0, 2)]} déchargé, ${R_(12, 26)} palettes`] },
   { f: () => ['prep', `Préparation : commande ${R_(8800, 8899)} prête, quai ${R_(11, 16)}`] },
-  { f: () => ['qc', `Contrôle qualité : lot ${R_(4460, 4475)} validé, 0 défaut`] },
-  { f: () => ['exp', `Expédition : quai ${R_(11, 14)} parti à l’heure, ${R_(4, 12)} commandes`] },
+  { si: () => lot.vu < lot.un, f: () => ['qc', `Contrôle qualité : lot ${++lot.vu} validé, 0 défaut`] },
+  { si: () => compte.camions < partis(), f: () => ['exp', `Expédition : quai ${R_(11, 14)} parti à l’heure, ${R_(4, 12)} commandes`] },
   { f: () => ['prep', `Robot de transport ${R_(1, 3)} en recharge, robot ${R_(4, 6)} prend le relais`] },
-  { si: () => !cranes[3].stuck, f: () => ['stock', `Stockage : ${R_(40, 70)} mouvements sur le dernier quart d’heure`] },
-  { si: () => !lines[1].running, f: () => ['l2', 'Compresseur d’air réduit pendant l’arrêt de la ligne 2', 22] },
+  { pause: 15, si: () => !cranes[3].stuck, f: () => ['stock', `Stockage : ${R_(40, 70)} mouvements sur le dernier quart d’heure`] },
+  { pause: 45, si: () => !lines[1].running, f: () => ['l2', 'Compresseur d’air réduit pendant l’arrêt de la ligne 2', 22] },
 ];
 let lastR = '';
-function routine() { let e; for (let k = 0; k < 5 && (!e || e[1] === lastR); k++) e = tirer(ROUT)?.f(); if (!e) return; lastR = e[1]; say(e[0], e[1], e[2] ? { gain: e[2] } : {}); }
+function routine() { let e; for (let k = 0; k < 5 && (!e || e[1] === lastR); k++) { const m = tirer(ROUT.filter(x => !(simMin - x.dit < x.pause))); e = m?.f(); if (e) m.dit = simMin; } if (!e) return; lastR = e[1]; say(e[0], e[1], e[2] ? { gain: e[2] } : {}); }
 
 /* ---------- la fenêtre unique : une phrase, reliée à la zone concernée ---------- */
 const sommet = new THREE.Vector3();
@@ -329,33 +370,36 @@ const DIT = {
   i2: ['La ligne 2 met *18 min de plus* que prévu à changer de format.', 'L’emballage traite d’abord les commandes de la ligne 1.'],
 };
 const ditInc = i => ({ id: i.zone, ou: Z(i.zone).name, zone: i.zone, lvl: i.done ? 'ok' : i.lvl, pos: i.id === 'i1' ? () => sommet.set(cranes[3].g.position.x, 10.2, cranes[3].g.position.z) : i.at, demi: 0, txt: i.done ? `Résolu à *${i.done}*.` : DIT[i.id][0], suite: i.done ? i.tl.at(-1)[2] + '.' : DIT[i.id][1], act: ['Voir sur place', () => selectInc(i.id)] });
-const ditZone = z => ({ id: z.id, ou: z.name, zone: z.id, lvl: z.st === 'ok' ? '' : z.st, pos: new THREE.Vector3(z.c.x, 0.5, z.c.z), demi: 0,
-  txt: z.id === 'exp' && z.st === 'alert' ? '*11 commandes* risquent de rater le départ de 13 h 20.' : z.id === 'emb' && z.st === 'warn' ? 'L’emballage *attend la ligne 2*.' : z.st === 'ok' ? `Dans les temps, fin estimée à *${z.fin}*.` : z.note,
-  suite: z.id === 'exp' && z.st === 'alert' ? 'Le quai 15 est servi en priorité dès la reprise de l’allée 4.' : `${z.run} ${z.run > 1 ? 'tâches' : 'tâche'} en cours, ${z.q} en file.`, act: ['Voir sur place', () => selectZone(z.id)] });
+const ditZone = z => ({ id: z.id, ou: z.name, zone: z.id, lvl: z.st === 'ok' ? '' : z.st, pos: new THREE.Vector3(z.c.x, 0.5, z.id === 'exp' ? z.r[2] + 6 : z.c.z), demi: 0,
+  txt: z.id === 'exp' && z.st === 'alert' ? '*11 commandes* risquent de rater le départ de 13 h 20.' : z.id === 'emb' && z.st === 'warn' ? (lines[1].running ? 'L’emballage *rattrape son retard*.' : 'L’emballage *attend la ligne 2*.') : z.st === 'ok' ? `Dans les temps, fin estimée à *${z.fin}*.` : z.note,
+  suite: z.id === 'exp' && z.st === 'alert' ? (cranes[3].stuck ? 'Le quai 15 est servi en priorité dès la reprise de l’allée 4.' : 'L’allée 4 a repris, le quai 15 est servi en priorité.') : `${z.run} ${z.run > 1 ? 'tâches' : 'tâche'} en cours, ${z.q} en file.`, act: ['Voir sur place', () => selectZone(z.id)] });
+const aTraiter = () => [...ouvertes().map(i => ({ id: i.id, dit: () => ditInc(i), va: () => selectInc(i.id) })), ...ZONES.filter(z => z.id === 'exp' && z.st === 'alert').map(z => ({ id: z.id, dit: () => ditZone(z), va: () => selectZone(z.id) }))];
+const rang = id => { const L = aTraiter(), k = L.findIndex(x => x.id === id), n = L.length; return k >= 0 && n > 1 ? [k, n, d => { arretVisite(); L[(k + d + n) % n].va(); }] : null; };
+const parDessus = (x, y, z) => { const o = camera.position; return o.z > -35.2 || y + (o.y - y) * (-35.2 - z) / (o.z - z) > 9.7; };      // vu par-dessus le mur du fond
 const voix = recit({
   THREE, camera, vie, detail: 'right',
   sujets() {
-    const L = [...ouvertes().map(ditInc), ...ZONES.filter(z => z.id === 'exp' && z.st === 'alert').map(ditZone)];
+    const L = aTraiter().map(x => x.dit());
     return L.length ? L : [{ ou: 'Usine Nord', txt: 'Les *8 zones* sont dans les temps.', suite: `${ZONES.reduce((t, z) => t + z.run, 0)} tâches en cours, aucun arrêt.` }];
   },
   choisi() {
-    if (vue.k === 'inc') return { ...ditInc(INC.find(i => i.id === vue.id)), act: null };
+    if (vue.k === 'inc') { const i = INC.find(i => i.id === vue.id); return { ...ditInc(i), act: null, rang: rang(i.id) }; }
     if (vue.k !== 'zone') return null;
-    const i = ouvertes().find(x => x.zone === vue.id); return i ? { ...ditInc(i), act: null } : { ...ditZone(Z(vue.id)), act: null };
+    const i = ouvertes().find(x => x.zone === vue.id); return i ? { ...ditInc(i), act: null, rang: rang(i.id) } : { ...ditZone(Z(vue.id)), act: null, rang: rang(vue.id) };
   },
   parle(x) { ZONES.forEach(z => z.el.classList.toggle('parle', z.id === x.zone)); },
   reperes: () => [                                                          // l'état des postes clés, posé sur la machine concernée
-    { id: 'l1', nom: 'Ligne 1', val: '412 bouteilles par heure', pos: new THREE.Vector3(42, 2.6, -26), go: () => selectZone('l1') },
-    { id: 'l2', nom: 'Ligne 2', val: lines[1].running ? '380 bouteilles par heure' : 'Réglage : 18 min de plus', lvl: lines[1].running ? '' : 'warn', pos: new THREE.Vector3(36, 2.6, -12), go: () => selectZone('l2') },
-    { id: 'exp', nom: 'Expédition', val: '7 camions partis sur 12', pos: new THREE.Vector3(45, 1.6, 27), go: () => selectZone('exp') },
-    { id: 'recep', nom: 'Réception', val: '38 palettes reçues', pos: new THREE.Vector3(-46, 1.6, 24), go: () => selectZone('recep') },
-    { id: 'prep', nom: 'Préparation', val: '742 lignes préparées', pos: new THREE.Vector3(10.7, 2.4, -20), go: () => selectZone('prep') },
-    { id: 'emb', nom: 'Emballage', val: '615 colis fermés', pos: new THREE.Vector3(11, 1.6, 22), go: () => selectZone('emb') },
+    { id: 'l1', nom: 'Ligne 1', val: '10 300 bouteilles par heure', pos: new THREE.Vector3(42, 2.6, -26), vu: () => parDessus(42, 2.6, -26), go: () => selectZone('l1') },
+    { id: 'l2', nom: 'Ligne 2', val: lines[1].running ? '9 500 bouteilles par heure' : 'Réglage : 18 min de plus', lvl: lines[1].running ? '' : 'warn', pos: new THREE.Vector3(36, 2.6, -12), go: () => selectZone('l2') },
+    { id: 'exp', nom: 'Expédition', val: `${compte.camions} ${camions()} sur 12`, pos: new THREE.Vector3(45, 1.6, 27), go: () => selectZone('exp') },
+    { id: 'recep', nom: 'Réception', val: `${compte.palettes} palettes reçues`, pos: new THREE.Vector3(-46, 1.6, 24), go: () => selectZone('recep') },
+    { id: 'prep', nom: 'Préparation', val: `${fait(742, 2.1)} lignes préparées`, pos: new THREE.Vector3(10.7, 2.4, -20), vu: () => parDessus(10.7, 2.4, -20), go: () => selectZone('prep') },
+    { id: 'emb', nom: 'Emballage', val: `${fait(615, 1.6)} colis fermés`, pos: new THREE.Vector3(11, 1.6, 22), go: () => selectZone('emb') },
   ],
-  heure: { lit: () => vueH ?? simMin / 60, pose: h => { vueH = h; lumiere(); renderClock(); }, jour: 12.8, soir: 18.6, fin: h => { if (h < 17) { vueH = null; lumiere(); } renderClock(); } },
-  courbe: () => CADENCE, part: () => Math.max(0, Math.min(1, (simMin - 360) / 900)),
+  heure: { lit: () => vueH ?? vraie(), pose: h => { vueH = h; lumiere(); renderClock(); }, get jour() { return clair() ? vraie() : 12.8; }, get soir() { return clair() ? 18.6 : vraie(); }, fin: h => { if ((h > 8.5 && h < 17.1) === clair()) { vueH = null; lumiere(); } renderClock(); } },      // revenu à la lumière du moment : l'horloge de l'équipe reprend
+  courbe: () => CADENCE, part: () => Math.max(0, Math.min(1, (simMin % 1440 - 360) / 900)),
 });
-setTimeout(routine, 1500); rythme(routine, 7000, 12000);
+setTimeout(routine, 1500); rythme(() => voix.presse || routine(), 7000, 12000);          // rien ne s'ajoute sous le doigt pendant un appui
 
 /* ---------- interface ---------- */
 function renderBande() {
@@ -365,20 +409,20 @@ function renderBande() {
   $('k-t').textContent = ZONES.reduce((t, z) => t + z.run, 0); $('k-t-d').textContent = `${ZONES.reduce((t, z) => t + z.q, 0)} en file`;
 }
 function renderTout() {
-  $('right').innerHTML = `<h2>Fin estimée par zone</h2><div class="zones">${ZONES.map(z => `<div class="${z.st === 'ok' ? '' : z.st}" data-z="${z.id}" role="button" tabindex="0"><span>${z.name}</span><span>${z.fin}</span>${z.note ? `<small>${z.note}</small>` : ''}</div>`).join('')}</div>`;
+  $('right').innerHTML = fine(`<h2>Fin estimée par zone</h2><div class="zones">${ZONES.map(z => `<div class="${z.st === 'ok' ? '' : z.st}" data-z="${z.id}" role="button" tabindex="0"><span>${z.name}</span><span>${z.fin}</span>${z.note ? `<small>${z.note}</small>` : ''}</div>`).join('')}</div>`);
   $('right').querySelectorAll('[data-z]').forEach(e => e.onclick = () => { arretVisite(); selectZone(e.dataset.z); });
 }
 function renderInc(i) {
-  $('right').innerHTML = `<h2>Impact estimé</h2><table class="impact"><tr><th></th><th>Avec Gravitik</th><th>Sans</th></tr>${i.imp.map(([k, a, b]) => `<tr><td>${k}</td><td class="ok">${a}</td><td class="bad">${b}</td></tr>`).join('')}</table>
-    <h2>Diagnostic</h2><p>${i.diag}</p><h2>Correction</h2><p>${i.fix}</p><h2>Chronologie</h2><div class="chrono">${i.tl.map(([h, a, b]) => `<div><time>${h}</time><span>${a}<small>${b}</small></span></div>`).join('')}</div>`;
+  $('right').innerHTML = fine(`<h2>Impact estimé</h2><table class="impact"><tr><th></th><th>Avec Gravitik</th><th>Sans</th></tr>${i.imp.map(([k, a, b]) => `<tr><td>${k}</td><td class="ok">${a}</td><td class="bad">${b}</td></tr>`).join('')}</table>
+    <h2>Diagnostic</h2><p>${i.diag}</p><h2>Correction</h2><p>${i.fix}</p><h2>Chronologie</h2><div class="chrono">${i.tl.map(([h, a, b]) => `<div><time>${h}</time><span>${a}<small>${b}</small></span></div>`).join('')}</div>`);
 }
 function renderZone(z) {
-  const cad = { stock: ['Mouvements par heure', cranes[3].stuck ? 186 : 244, ''], prep: ['Lignes préparées', 742, ''], l1: ['Cadence', 412, 'u/h'], l2: ['Cadence', lines[1].running ? 380 : 0, 'u/h'], recep: ['Palettes reçues', 38, ''], qc: ['Lots contrôlés', 27, ''], emb: ['Colis fermés', 615, ''], exp: ['Camions partis', 7, 'sur 12'] }[z.id];
+  const cad = { stock: ['Mouvements par heure', cranes[3].stuck ? 186 : 244, ''], prep: ['Lignes préparées', fait(742, 2.1), ''], l1: ['Cadence', '10 300', 'u/h'], l2: ['Cadence', lines[1].running ? '9 500' : 0, 'u/h'], recep: ['Palettes reçues', compte.palettes, ''], qc: ['Lots contrôlés', compte.lots, ''], emb: ['Colis fermés', fait(615, 1.6), ''], exp: [compte.camions > 1 ? 'Camions partis' : 'Camion parti', compte.camions, 'sur 12'] }[z.id];
   $('right').innerHTML = `<div class="cells"><div><small>${cad[0]}</small><strong>${cad[1]}</strong><span>${cad[2]}</span></div><div><small>Fin estimée</small><strong>${z.fin}</strong></div><div><small>Tâches en cours</small><strong>${z.run}</strong></div><div><small>En file</small><strong>${z.q}</strong></div></div>
 `;
 }
 function render() {
-  renderBande();
+  renderBande(); badge('alertes', aTraiter().length);
   const haut = $('right').scrollTop;
   if (vue.k === 'zone') renderZone(Z(vue.id)); else if (vue.k === 'inc') renderInc(INC.find(i => i.id === vue.id)); else renderTout();
   $('right').scrollTop = haut; voix.maj();
@@ -391,9 +435,9 @@ const DIR = () => { const d = camera.position.clone().sub(controls.target).norma
 const loin = () => vue.k === 'tout' ? homeDist() / 242 : kz(); let forme = homeDist() / 242;               // recul demandé par la forme de l'écran, et celui du dernier cadrage
 function flyTo(target, dist, dir = DIR()) { forme = loin(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), q1: target.clone(), p1: target.clone().addScaledVector(dir, dist) }; }
 function marque(id) { ZONES.forEach(z => { z.sel = z.id === id; z.el.classList.toggle('on', z.sel); }); }
-function selectZone(id) { const z = Z(id); vue = { k: 'zone', id }; marque(id); suit('zone', id); flyTo(z.c.clone().setY(id === 'stock' ? 3 : 0.5), (24 + z.size * 1.45) * kz()); render(); $('right').scrollTop = 0; }
-function selectInc(id) { const i = INC.find(x => x.id === id); arretVisite(); vue = { k: 'inc', id }; marque(i.zone); suit('alertes', id); flyTo(i.at, 58 * kz()); render(); $('right').scrollTop = 0; }
-function accueil() { arretVisite(); vue = { k: 'tout' }; marque(null); render(); $('right').scrollTop = 0; flyTo(CIBLE, homeDist(), REGARD.clone()); suit(null); }
+function selectZone(id) { const z = Z(id); vue = { k: 'zone', id }; marque(id); suit('zone', id); flyTo(z.c.clone().setY(id === 'stock' ? 3 : 0.5), (24 + z.size * 1.45) * kz()); render(); $('right').parentElement.scrollTop = 0; }
+function selectInc(id) { const i = INC.find(x => x.id === id); arretVisite(); vue = { k: 'inc', id }; marque(i.zone); suit('alertes', id); flyTo(i.at, 58 * kz()); render(); $('right').parentElement.scrollTop = 0; }
+function accueil() { arretVisite(); vue = { k: 'tout' }; marque(null); render(); $('right').parentElement.scrollTop = 0; flyTo(CIBLE, homeDist(), REGARD.clone()); suit(null); }
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 const vise = e => { ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera); return ray.intersectObjects(zonePick, false)[0]; };
 appui(renderer.domElement, e => { const h = vise(e); if (h) { arretVisite(); selectZone(h.object.userData.zone); } else if (vue.k !== 'tout') accueil(); });
@@ -406,24 +450,36 @@ controls.addEventListener('start', () => arretVisite()); prise(renderer.domEleme
 // visite guidée
 let tour = null;
 const TOUR = ['recep', 'stock', 'prep', 'l1', 'l2', 'qc', 'emb', 'exp'];
-function arretVisite() { if (tour) { clearInterval(tour); tour = null; $('tour').textContent = '▶'; $('tour').title = 'Visite guidée'; } }
+function bouton(v) { const b = $('tour'); b.textContent = v ? '❚❚' : '▶'; b.title = v ? 'Arrêter la visite' : 'Visite guidée'; b.setAttribute('aria-label', b.title); }
+function arretVisite() { if (tour) { clearInterval(tour); tour = null; bouton(false); } }
 $('tour').onclick = () => {
   if (tour) return accueil();
-  let k = 0; selectZone(TOUR[k]); $('tour').textContent = '❚❚'; $('tour').title = 'Arrêter la visite';
+  let k = 0; selectZone(TOUR[k]); bouton(true);
   tour = setInterval(() => { k++; if (k >= TOUR.length) return accueil(); selectZone(TOUR[k]); }, 4500);
 };
-function renderClock() { const am = simMin >= 14 * 60; $('clock').textContent = vueH > 17.1 ? 'Nuit' : hm(simMin); $('clock').title = vueH > 17.1 ? 'Aperçu de nuit' : am ? 'Équipe d’après-midi, fin 21:00' : 'Équipe du matin, fin 14:00'; }
+function renderClock() { const h = vraie(), vu = vueH > 17.1 ? 'Nuit' : vueH !== null && !clair() ? 'Jour' : ''; $('clock').textContent = vu || hm(simMin); $('clock').title = vu ? `Aperçu de ${vu.toLowerCase()}` : h >= 6 && h < 14 ? 'Équipe du matin, fin 14:00' : h >= 14 && h < 21 ? 'Équipe d’après-midi, fin 21:00' : 'Équipe de nuit, fin 06:00'; }
+
+/** chaque minute : une fin atteinte laisse la place à celle de la tâche suivante, les compteurs avancent. Rien n'est reconstruit : un clic en cours n'est jamais perdu */
+function minute() {
+  if (dernier % 1440 === 360) Object.assign(compte, { palettes: 0, lots: 0, camions: 0 });
+  for (const z of ZONES) if (z.f <= simMin + 2) {
+    while (z.f <= simMin + 2) z.f += 25 + z.name.length * 7 % 19; z.fin = hm(z.f);
+    if (z.st === 'ok') z.el.lastChild.textContent = 'Fin estimée ' + z.fin;
+    const c = vue.k === 'tout' && $('right').querySelector(`[data-z="${z.id}"] span + span`); if (c) c.textContent = z.fin;
+  }
+  if (vue.k === 'zone') renderZone(Z(vue.id)); voix.maj();
+}
 
 /* ---------- boucle ---------- */
-const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 1.8, thickness: 2, intensity: 1 }, bloom: { force: 0.2, rayon: 0.4, seuil: 1.5 }, miroir: mir, cache: [meteo.sky, circ.sols] }); sousSol.push(circ.sols);
+const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 1.8, thickness: 2, intensity: 1 }, bloom: { force: 0.2, rayon: 0.4, seuil: 1.5 }, miroir: mir, cache: [meteo.sky, circ.sols, ...pays.lointains] }); sousSol.push(circ.sols);
 let avant = performance.now(), t = 0, dernier = -1, ciel0 = -9;
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 const met = (im, i, x, y, z) => { O.position.set(x, y, z); O.rotation.set(0, 0, 0); O.scale.setScalar(1); O.updateMatrix(); im.setMatrixAt(i, O.matrix); };
-function lumiere() { const e = meteo.maj(vueH ?? (simMin / 60) % 24); circ.nuit = waves.nuit = e.nuit; ciel0 = simMin; soir.maj(e.nuit); lampe.emissiveIntensity = e.nuit * 9; ecran.emissiveIntensity = 0.55 + e.nuit * 1.1; for (const U of nuits) { U.gkNuit.value = e.nuit; U.gkJour.value = e.jour; } }
+function lumiere() { const e = meteo.maj(vueH ?? (simMin / 60) % 24); pays.nuit(e.nuit); circ.nuit = waves.nuit = e.nuit; ciel0 = simMin; soir.maj(e.nuit); lampe.emissiveIntensity = e.nuit * 9; ecran.emissiveIntensity = 0.55 + e.nuit * 1.1; for (const U of nuits) { U.gkNuit.value = e.nuit; U.gkJour.value = e.jour; } }
 function tick() {
   const n = performance.now(), dt = Math.min((n - avant) / 1000, 0.05); avant = n; t += dt;
-  simMin += dt / 3; const m = Math.floor(simMin); if (m !== dernier) { dernier = m; renderClock(); } if (simMin - ciel0 > 2) lumiere();
-  while (storyK < STORY.length && simMin >= STORY[storyK][0]) STORY[storyK++][1]();
+  simMin += dt / 3; while (storyK < STORY.length && simMin >= STORY[storyK][0]) STORY[storyK++][1]();
+  const m = Math.floor(simMin); if (m !== dernier) { dernier = m; renderClock(); minute(); } if (simMin - ciel0 > 2) lumiere();
   waves.update(dt); circ.maj(dt, circ.nuit || 0);
   for (const c of cranes) {
     if (c.stuck) { c.beacon.visible = Math.sin(t * 6) > 0; continue; }
@@ -440,7 +496,7 @@ function tick() {
   for (const k of movers) { k.u = (k.u + dt * k.speed / k.len) % 1; k.curve.getPointAt(k.u, tmp); k.curve.getTangentAt(k.u, tan); k.g.position.set(tmp.x, k.pas ? Math.abs(Math.sin(t * k.speed * 5 + k.len)) * 0.02 : 0, tmp.z); k.g.rotation.y = Math.atan2(tan.x, tan.z); }
   const pulse = 0.5 + 0.5 * Math.sin(t * 3); for (const z of ZONES) if (z.st === 'alert') z.bm.opacity = 0.55 + 0.45 * pulse;
   if (fly) { fly.t = Math.min(1, fly.t + dt / 1.2); const k = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.q0, fly.q1, k); if (fly.t >= 1) fly = null; }
-  controls.update(); cadre(dt); { const e = Math.max(0, camera.position.distanceTo(controls.target) - 242); scene.fog.near = 260 + e; scene.fog.far = 620 + e; } meteo.suit();
+  controls.update(); cadre(dt); { const e = Math.max(0, camera.position.distanceTo(controls.target) - 242); scene.fog.near = 300 + e; } meteo.suit();
   rendu.rendre(); labels.render(scene, camera); voix.relie();
   requestAnimationFrame(tick);
 }
@@ -448,10 +504,10 @@ addEventListener('resize', () => {                                       // tél
   camera.aspect = VW() / VH(); const r = loin() / forme; forme = loin(); if (r !== 1) fly ? recule(fly.p1, fly.q1, r) : recule(camera.position, controls.target, r);
   camera.updateProjectionMatrix(); rendu.taille(VW(), VH()); labels.setSize(VW(), VH());
 });
-addEventListener('keydown', e => { if (e.key === 'Escape') accueil(); if (e.key === 'Enter' && e.target.matches?.('[role=button]')) e.target.click(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') accueil(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[role=button]')) { e.preventDefault(); e.target.click(); } });
 lumiere(); render(); renderClock(); await rendu.prepare(); tick();
-nav.zone = id => { if (!Z(id)) return false; arretVisite(); selectZone(id); }; nav.accueil = accueil; nav.alertes = v => selectInc((INC.find(i => i.id === v) || ouvertes()[0] || INC[0]).id);
-badge('alertes', ouvertes().length);
+nav.zone = id => { if (!Z(id)) return false; arretVisite(); selectZone(id); }; nav.accueil = accueil; nav.alertes = v => INC.some(i => i.id === v) || !aTraiter().length ? selectInc(INC.some(i => i.id === v) ? v : INC[0].id) : (arretVisite(), aTraiter()[0].va());
+badge('alertes', aTraiter().length);
 if (new URLSearchParams(location.search).get('q')) Object.assign(window, { gk: { minute(m) { simMin = m; lumiere(); }, selectZone, selectInc, accueil, voix, rendu, renderer, camera, controls, scene } });
 pret();
 </script>

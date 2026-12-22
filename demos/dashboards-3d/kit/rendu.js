@@ -72,6 +72,7 @@ export function chaine(o) {
     ao.updateGtaoMaterial({ radius: a.radius ?? 2.2, distanceExponent: 1.4, thickness: a.thickness ?? 2, scale: 1.1, samples: 16, distanceFallOff: 1, screenSpaceRadius: false });
     ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
     ao.blendIntensity = a.intensity ?? 0.9;
+    ao.gtaoMaterial.fragmentShader = ao.gtaoMaterial.fragmentShader.replace('ao = pow(ao, scale);', 'ao = mix(pow(ao, scale), 1.0, smoothstep(330.0, 620.0, -viewPos.z));');        // au loin, l'ombre de contact ne ferait que des points sur les crêtes
     const cache = o.cache || [], rendre = ao.render.bind(ao);
     ao.render = (...args) => {                             // le ciel et les effets additifs n'assombrissent pas le décor
       const vis = cache.map(x => x.visible); cache.forEach(x => x.visible = false);
@@ -141,8 +142,8 @@ export function cadreur(camera, id, VW, VH) {
     const el = document.getElementById(id), w = VW(), h = VH();
     const libre = !el || el.classList.contains('gk-reduit') || !el.offsetWidth;
     const cote = !el || el.offsetWidth < w * 0.6;                                       // panneau à côté de la maquette, ou en dessous (téléphone debout)
-    if (cote) { tx = libre ? 0 : (el.offsetWidth + 14) / 2 * (id !== 'recit' || el.offsetHeight > h * 0.55 ? 1 : 0.3); ty = id === 'recit' ? 0 : h > 520 ? -h * 0.022 : 0; }       // le bandeau du haut est plus épais que la barre du bas
-    else { tx = 0; ty = libre ? 0 : id === 'recit' ? el.offsetHeight * (el.offsetHeight > h * 0.5 ? 0.5 : 0.3) : (el.offsetHeight + 40) / 2; }
+    if (cote) { tx = libre ? 0 : (el.offsetWidth + 14) / 2 * (id !== 'recit' || h <= 520 || el.classList.contains('ouvert') && el.offsetHeight > h * 0.55 ? 1 : 0.3); ty = id === 'recit' ? 0 : h > 520 ? -h * 0.022 : 0; }       // le bandeau du haut est plus épais que la barre du bas
+    else { tx = 0; ty = libre ? 0 : id === 'recit' ? el.offsetHeight * (el.offsetHeight > h * 0.5 ? (el.classList.contains('choisi') ? 0.45 : 0.36) : 0.3) : (el.offsetHeight + 40) / 2; }
   };
   setInterval(lire, 200); addEventListener('resize', lire); lire();
   return dt => {
@@ -153,6 +154,12 @@ export function cadreur(camera, id, VW, VH) {
 }
 
 /* ---------- ciel, soleil, heure ---------- */
+/** Lever et coucher à Paris, heure légale : 8 h 36 et 17 h à la mi-décembre, 5 h 45 et 21 h 55 en juin. Sans date, la mi-décembre. */
+export const soleil = d => {
+  if (!d) return [8.6, 17]; const an = d.getUTCFullYear(), n = (d - Date.UTC(an, 0, 1)) / 864e5 + 1, de = -0.4093 * Math.cos((n + 10) * 2 * Math.PI / 365), w = 0.07 + Math.acos((-0.0145 - 0.753 * Math.sin(de)) / (0.658 * Math.cos(de))) * 12 / Math.PI;
+  const dim = m => { const x = new Date(Date.UTC(an, m + 1, 0)); return x - x.getUTCDay() * 864e5; }, midi = d >= dim(2) && d < dim(9) ? 13.8 : 12.8;                      // heure d'été : du dernier dimanche de mars au dernier dimanche d'octobre
+  return [midi - w, midi + w];
+};
 const C = h => new THREE.Color(h);
 const CIEL = { topN: C(0x030818), topD: C(0x6d9ccf), topG: C(0x5d7fb8), horN: C(0x15275a), horD: C(0xe3edf6), horG: C(0xd9c3cf), basG: C(0xffc08a), sunD: C(0xffefd9), sunG: C(0xffb877) };
 const CU = { nuit: { value: 0 }, top: { value: C(0) }, hor: { value: C(0) }, bas: { value: C(0) } };       // couleurs du ciel de l'heure, partagées avec ce qui le reflète
@@ -176,16 +183,16 @@ export function ciel(renderer, scene, camera, o = {}) {
   Object.assign(sun.shadow.camera, { left: -demi, right: demi, top: demi, bottom: -demi, near: 10, far: demi * 5 }); sun.shadow.camera.updateProjectionMatrix();
   scene.add(sun, sun.target);
   const cielEnv = sky.material.clone(), env = reflets(renderer, scene, cielEnv), dir = new THREE.Vector3(), tmp = C(0);
-  let envH = -9, derniere = 14;
+  let envH = -9, envL = 0, derniere = 14, derniereD;
   const etat = { jour: 1, or: 0, nuit: 0 };
   const meteo = {
     sky, sun, hemi, dir, etat,
-    maj(hour) {
-      derniere = hour;
-      const el = Math.sin((hour - 8.6) / 8.4 * Math.PI), elev = Math.max(-0.25, el) * 0.5 + 0.06;      // lever 8 h 36, coucher 17 h (décembre à Paris)
+    maj(hour, date) {
+      derniere = hour; derniereD = date;
+      const [lever, coucher] = soleil(date), x = (hour - lever) / (coucher - lever), el = x > -0.5 && x < 1.5 ? Math.sin(x * Math.PI) : -1, elev = Math.max(-0.25, el) * 0.5 + 0.06;      // au cœur de la nuit la courbe ne remonte pas
       const th = -2.45 + (14.5 - hour) * 0.2;
       dir.set(Math.sin(th) * Math.cos(elev), Math.sin(elev), -Math.cos(th) * Math.cos(elev)).normalize();
-      const j = THREE.MathUtils.smoothstep(el, -0.12, 0.45), or = Math.exp(-((el - 0.12) ** 2) / 0.05) * (el > -0.2 ? 1 : 0), nuit = 1 - THREE.MathUtils.smoothstep(el, -0.2, 0.15);
+      const j = THREE.MathUtils.smoothstep(el, -0.12, 0.45), or = Math.exp(-((el - 0.12) ** 2) / 0.05), nuit = 1 - THREE.MathUtils.smoothstep(el, -0.2, 0.15);
       Object.assign(etat, { jour: j, or, nuit });
       const u = sky.material.uniforms;
       u.top.value.copy(CIEL.topN).lerp(CIEL.topD, j).lerp(CIEL.topG, or * 0.5);
@@ -202,8 +209,8 @@ export function ciel(renderer, scene, camera, o = {}) {
       hemi.intensity = 0.35 + j * 0.25; hemi.color.set(0x7d9bea).lerp(tmp.set(0xeaf3ff), j);
       scene.environmentIntensity = 0.5 + j * 0.24 + nuit * 0.45;
       renderer.toneMappingExposure = (o.expo ?? 1) * (0.96 + nuit * 0.5);
-      if (Math.abs(hour - envH) > 0.08) {
-        envH = hour;
+      if (Math.abs(hour - envH) > 0.08 || lever !== envL) {
+        envH = hour; envL = lever;
         // la lumière d'ambiance est moins saturée que le ciel visible : les ombres restent neutres, l'asphalte reste gris
         const v = cielEnv.uniforms, gris = c => { const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return c.lerp(tmp.setRGB(l, l, l), 0.55 - nuit * 0.35); };
         gris(v.top.value.copy(u.top.value)); gris(v.hor.value.copy(u.hor.value)); v.sunCol.value.copy(u.sunCol.value); v.bas.value.copy(u.bas.value); v.sunDir.value.copy(dir);
@@ -212,7 +219,7 @@ export function ciel(renderer, scene, camera, o = {}) {
     },
     suit() { sky.position.copy(camera.position); },
   };
-  renderer.domElement.addEventListener('webglcontextrestored', () => { envH = -9; meteo.maj(derniere); });      // téléphone : au retour d'une autre application, la lumière d'ambiance est à refaire
+  renderer.domElement.addEventListener('webglcontextrestored', () => { envH = -9; meteo.maj(derniere, derniereD); });      // téléphone : au retour d'une autre application, la lumière d'ambiance est à refaire
   return meteo;
 }
 
@@ -242,7 +249,7 @@ export function reflets(renderer, scene, skyMaterial) {
 
 /* ---------- matières ---------- */
 const BRUIT = `
-float gkB1(vec2 p){ p = mod(p, 289.0); return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float gkB1(vec2 p){ uvec2 q = uvec2(ivec2(p) + 8192); uint h = q.x * 1597334677u ^ q.y * 3812015801u; h = (h ^ (h >> 15)) * 2246822519u; return float((h ^ (h >> 13)) & 1023u) / 1023.0; }        // hasard entier : le même sur toutes les cartes graphiques
 float gkB(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(gkB1(i), gkB1(i+vec2(1,0)), f.x), mix(gkB1(i+vec2(0,1)), gkB1(i+vec2(1,1)), f.x), f.y); }
 float gkFbm(vec2 p){ return gkB(p)*0.5 + gkB(p*2.7+7.1)*0.3 + gkB(p*7.3+3.7)*0.2; }`;
 const V_MONDE = (s, extra = '') => s.vertexShader
@@ -284,10 +291,11 @@ export function eau(o = {}) {
       .replace('#include <common>', `#include <common>\nvarying vec3 vGkW; varying vec3 vGkN; varying float vGkId; uniform float gkT, gkNuitE;${BRUIT}
         float gkO(vec2 p){ return gkB(p * 0.55 + vec2(gkT * 0.35, gkT * 0.12)) * 0.6 + gkB(p * 1.7 - vec2(gkT * 0.3, -gkT * 0.4)) * 0.28 + gkB(p * 0.09 + gkT * 0.03) * 0.8; }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec2 p = vGkW.xz; float e = 0.12, h = gkO(p); float k = 0.55 * (1.0 - smoothstep(0.3, 2.0, fwidth(p.x)) * 0.7);
+        { vec2 p = vGkW.xz; float e = 0.12, h = gkO(p); float k = 0.55 * (1.0 - smoothstep(0.3, 2.0, fwidth(p.x)));
           vec3 nm = normalize(vec3(-(gkO(p + vec2(e, 0.0)) - h) / e * k * 0.35, 1.0, -(gkO(p + vec2(0.0, e)) - h) / e * k * 0.35));
           normal = normalize((viewMatrix * vec4(nm, 0.0)).xyz); }`)
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= 0.85 + 0.3 * gkFbm(vGkW.xz * 0.05);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.35, smoothstep(0.3, 2.0, fwidth(vGkW.x)));')        // au loin, là où les rides ne se voient plus, le reflet devient flou : sinon une fenêtre de la ville y laisse une grande tache
       .replace('#include <emissivemap_fragment>', !Lq ? '#include <emissivemap_fragment>' : `#include <emissivemap_fragment>
         { vec3 R = reflect(normalize(vGkW - cameraPosition), inverseTransformDirection(normal, viewMatrix)); float k = (${Lq.z.toFixed(1)} - vGkW.z) / min(R.z, -0.01); vec3 h = vGkW + R * k;
           float dx = mod(h.x - ${Lq.x0.toFixed(1)} + ${(Lq.pas / 2).toFixed(1)}, ${Lq.pas.toFixed(1)}) - ${(Lq.pas / 2).toFixed(1)}, dy = h.y - 4.4;
@@ -587,7 +595,7 @@ export function circulation(scene, voies, n = 40) {
       autos.forEach(({ f, u }, i) => {
         const l = (((u + f.sens * tps / f.m) % 1 + 1) % 1) * f.L;
         d.position.set(f.x + f.dx * l, 0.06, f.z + f.dz * l);
-        d.rotation.set(0, Math.atan2(-f.dz * f.sens, f.dx * f.sens), 0); d.updateMatrix();
+        d.rotation.set(0, Math.atan2(-f.dz * f.sens, f.dx * f.sens), 0); d.scale.setScalar(Math.max(0.001, Math.min(1, l / 9, (f.L - l) / 9))); d.updateMatrix();      // au bout de la rue, la voiture ne surgit pas d'un coup
         corps.setMatrixAt(i, d.matrix); fixes.setMatrixAt(i, d.matrix); feux.setMatrixAt(i, d.matrix); sols.setMatrixAt(i, d.matrix);
       });
       corps.instanceMatrix.needsUpdate = fixes.instanceMatrix.needsUpdate = feux.instanceMatrix.needsUpdate = sols.instanceMatrix.needsUpdate = true;
@@ -637,7 +645,9 @@ export function degager(couche) {
     if (document.hidden) return;
     const cadre = couche.getBoundingClientRect(), pris = ['#recit', '#retour', '#rail-open'].map(s => document.querySelector(s)).filter(e => e && e.offsetWidth).map(e => e.getBoundingClientRect());
     const L = [...couche.querySelectorAll('.tag')].filter(e => e.style.display !== 'none').map((e, i) => ({ e, i, b: e.getBoundingClientRect(), r: rang(e) })).sort((a, b) => a.r - b.r || a.i - b.i);
-    for (const { e, b } of L) {
+    for (let { e, b, r } of L) {
+      const fait = e.gkDx || 0, dx = fait || !r ? parseFloat(getComputedStyle(e).translate) || 0 : 0, g = b.left - dx, d = b.right - dx, veut = r ? 0 : g < cadre.left + 8 ? cadre.left + 8 - g : d > cadre.right - 8 ? cadre.right - 8 - d : 0, nx = Math.abs(veut) <= b.width / 2 - 10 ? Math.round(veut) : 0;
+      if (nx !== fait) { e.gkDx = nx; e.style.translate = nx + 'px'; } if (nx || dx) b = new DOMRect(g + nx, b.top, b.width, b.height);        // l'étiquette du lieu dont on parle glisse le long du bord au lieu de disparaître
       const dedans = b.left >= cadre.left + 2 && b.right <= cadre.right - 2 && b.top >= cadre.top, libre = dedans && !pris.some(p => croise(b, p, 2));
       e.classList.toggle('efface', !libre); if (libre) pris.push(b);
     }

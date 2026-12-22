@@ -73,7 +73,7 @@ const LOGICIELS = {
       ] },
       { titre: 'Production', items: [
         { q: 'zone=l1', label: 'Ligne 1', ic: 'ligne' },
-        { q: 'zone=l2', label: 'Ligne 2', ic: 'ligne', sous: 'Changement de format' },
+        { q: 'zone=l2', label: 'Ligne 2', ic: 'ligne', sous: 'Format 75 cl' },
         { q: 'zone=prep', label: 'Préparation', ic: 'prod' },
         { q: 'zone=qc', label: 'Contrôle qualité', ic: 'qualite' },
         { q: 'zone=emb', label: 'Emballage', ic: 'colis' },
@@ -121,7 +121,7 @@ body.r-pret #app{transition:left .28s cubic-bezier(.3,.7,.2,1)}
 #rail{position:fixed;left:0;top:0;bottom:0;z-index:40;width:var(--rw);display:flex;flex-direction:column;
   background:#fff;
   border-right:1px solid rgba(30,45,70,.09);font:13px/1.35 Geist,system-ui,sans-serif;color:#0f1729;overflow:hidden}
-body.r-pret #rail{transition:width .28s cubic-bezier(.3,.7,.2,1),transform .28s cubic-bezier(.3,.7,.2,1)}
+body.r-pret #rail{transition:width .28s cubic-bezier(.3,.7,.2,1),transform .28s cubic-bezier(.3,.7,.2,1),visibility .28s}
 #rail svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .r-top{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 16px;min-height:58px}
 .r-top img{width:28px;height:28px;flex:none;border-radius:8px}
@@ -173,8 +173,8 @@ body.r-mini #rail .r-g:first-child{border-top:0}
 body.r-mini #rail .r-me{justify-content:center}
 body.r-mini #rail .r-i.cache,body.r-mini #rail .r-g[data-mini="non"]{display:none}
 /* téléphone : tiroir */
-body.r-tiroir #rail{width:280px;transform:translateX(-100%);box-shadow:none}
-body.r-tiroir.r-ouvert #rail{transform:none;box-shadow:0 20px 60px rgba(20,28,40,.25)}
+body.r-tiroir #rail{width:280px;transform:translateX(-100%);visibility:hidden;box-shadow:none}
+body.r-tiroir.r-ouvert #rail{transform:none;visibility:visible;box-shadow:0 20px 60px rgba(20,28,40,.25)}
 body.r-tiroir.r-ouvert #rail-voile{opacity:1;pointer-events:auto}
 body.r-tiroir #rail-open{display:grid}
 body.r-tiroir.r-ouvert #rail-open{display:none}
@@ -259,7 +259,7 @@ q.oninput = () => {
   navEl.querySelector('.r-rien').hidden = n > 0;
   navEl.querySelectorAll('.r-g').forEach(g => g.style.display = v && !g.querySelector('a.r-i:not(.non)') ? 'none' : '');
 };
-q.onkeydown = e => { if (e.key === 'Enter') navEl.querySelector('a.r-i:not(.non)')?.click(); else if (e.key === 'Escape' && q.value) { e.stopPropagation(); q.value = ''; q.oninput(); } };
+q.onkeydown = e => { if (e.key === 'Enter') { const R = [...navEl.querySelectorAll('a.r-i:not(.non)')], m = norm(q.value).trim(); (R.find(a => norm(a.title).startsWith(m)) || R.find(a => norm(a.title).includes(m)) || R[0])?.click(); } else if (e.key === 'Escape' && q.value) { e.stopPropagation(); q.value = ''; q.oninput(); } };
 const deroule = (g, v) => { g.classList.toggle('ouvert', v); g.querySelector('.more .t').textContent = v ? 'Afficher moins' : 'Afficher plus'; };
 rail.querySelectorAll('.r-i.more').forEach(b => b.onclick = () => { const g = b.closest('.r-g'); deroule(g, !g.classList.contains('ouvert')); });
 
@@ -278,8 +278,13 @@ function dessineRetour() {
   retour.setAttribute('aria-label', dedans || 'Retour à la page précédente');
 }
 dessineRetour();
-retour.onclick = () => {
-  const t = performance.now(), suite = t - sorti < 600;
+// au doigt, le navigateur avale parfois l'appui qui suit de près un glissé : le bouton répond dès que le doigt se lève, le clic qui arrive ensuite est ignoré
+let doigt = null, leve = -1e9;
+retour.addEventListener('pointerdown', e => { doigt = e.pointerType === 'mouse' ? null : [e.clientX, e.clientY]; });
+retour.addEventListener('pointerup', e => { const d = doigt; doigt = null; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 12) { leve = e.timeStamp; revient(leve); } });
+retour.onclick = e => { if (!e.detail || e.timeStamp - leve > 700) revient(e.timeStamp); };
+const revient = t => {                                         // t : l'heure de l'appui lui-même, juste même si la page l'a traité en retard
+  const suite = t - sorti < 600;
   if (dedans) { sorti = t; garde(); return ((dedans === ENSEMBLE && on.sortir) || on.accueil)?.(); }
   if (suite) { sorti = t; return; }                       // double-clic, touche Entrée tenue : tant que les appuis s'enchaînent, on reste sur l'ensemble
   let connu = false; try { connu = new URL(document.referrer).origin === location.origin; } catch {}
@@ -290,7 +295,7 @@ retour.onclick = () => {
 /** quitter la vue d'ensemble ajoute une étape à l'historique, passer d'un lieu à l'autre la remplace, revenir à l'ensemble la retire */
 function adresse(qs) {
   const url = location.pathname + (qs ? '?' + qs : ''), etape = history.state?.gk;
-  dedans = /^(site|veh|zone|alertes|etage)=/.test(qs) ? ENSEMBLE : /^couche=(?!energie)/.test(qs) ? 'Vue d’ensemble' : ''; dessineRetour();
+  dedans = /^(site|veh|zone|alertes|etage|reco)=/.test(qs) ? ENSEMBLE : /^couche=(?!energie)/.test(qs) ? 'Vue d’ensemble' : ''; dessineRetour();
   if (cadre) { history.replaceState(history.state, '', url); return; }
   if (attente !== null) { attente = qs; return; }
   if (dedans) history[etape ? 'replaceState' : 'pushState']({ gk: 1, seul: seule }, '', url);
@@ -312,14 +317,14 @@ function marque(a) {                                        // la ligne du lieu 
 function applique(qs) {
   const p = new URLSearchParams(qs); let fait = false;
   for (const [k, v] of p) if (on[k] && on[k](v) !== false) fait = true;      // un lieu inconnu (adresse abîmée) ouvre la vue d'ensemble
-  if (!fait && on.accueil) on.accueil();
+  if (!fait && on.accueil) on.accueil(); return fait;
 }
 rail.addEventListener('click', e => {
   const a = e.target.closest('a.r-i'); if (!a || e.metaKey || e.ctrlKey) return;
   let qs = a.dataset.q; const n = q.value.match(/\d+/);
   if (n && qs.startsWith('etage=')) qs = 'etage=' + +n[0];                      // « étage 8 » mène à l'étage 8, pas au premier étage du locataire
   if (q.value) { q.value = ''; q.oninput(); }                                   // lieu trouvé : le menu entier revient
-  e.preventDefault(); garde(); marque(a); applique(qs); adresse(qs);
+  e.preventDefault(); garde(); marque(a); applique(qs);                               // la page écrit elle-même l'adresse, avec suit()
   document.body.classList.remove('r-ouvert');
 });
 /** à appeler une fois les fonctions rangées dans `on` : ouvre ce que l'adresse demande */

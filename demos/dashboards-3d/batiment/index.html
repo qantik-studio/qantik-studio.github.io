@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Pilotage d’un bâtiment par étage</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
-<link rel="stylesheet" href="../kit/interface.css?v=13">
+<link rel="stylesheet" href="../kit/interface.css?v=14">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -33,7 +33,7 @@
 
 <footer class="carte">
   <button id="prev" class="btn plat jour" aria-label="Jour précédent">‹</button>
-  <input type="date" id="date" aria-label="Date">
+  <input type="date" id="date" min="2000-01-01" max="2099-12-31" aria-label="Date">
   <button id="next" class="btn plat jour" aria-label="Jour suivant">›</button>
   <button id="play" class="btn" aria-label="Faire défiler la journée">▶</button>
   <input id="slider" type="range" min="0" max="23.75" step="0.25" value="14.5" aria-label="Heure">
@@ -43,13 +43,13 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=15';
+import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=16';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { appui, prise, recule, degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, arbres, circulation, boite, fusion, nappe as carteLampes, MOBILE } from '../kit/rendu.js?v=15';
+import { appui, prise, recule, degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, arbres, circulation, boite, fusion, nappe as carteLampes, soleil, MOBILE } from '../kit/rendu.js?v=16';
 import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=10';
-import { recit } from '../kit/recit.js?v=6';
+import { recit, fine } from '../kit/recit.js?v=7';
 
 /* ---------- moteur ---------- */
 const host = document.getElementById('scene');
@@ -64,7 +64,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.07; controls.maxPolarAngle = 1.5; controls.minDistance = 25; controls.maxDistance = 240;
 const kz = () => Math.max(1, 1.3 / camera.aspect);                       // écran étroit : on recule
 const HOME = { target: new THREE.Vector3(0, 29, 0), get pos() { return new THREE.Vector3(98, 24, 131).multiplyScalar(kz()).add(this.target); } };
-controls.target.copy(HOME.target); camera.position.copy(HOME.pos);
+controls.maxTargetRadius = 70; controls.cursor.copy(HOME.target); controls.target.copy(HOME.target); camera.position.copy(HOME.pos);
 const cadre = cadreur(camera, 'recit', VW, VH);
 const meteo = ciel(renderer, scene, camera, { rayon: 700, ombre: 92 });
 
@@ -155,7 +155,7 @@ const glow = (c, k, base) => { const m = new THREE.MeshStandardMaterial({ color:
 
 /* ---------- la tour ---------- */
 const N = 14, FH = 3.6, W = 18, D = 14, Y0 = 5, AL = 1.02;          // AL : hauteur de l'allège teintée qui porte la mesure
-const floorNames = i => i === 0 ? 'Accueil · RDC' : i === 1 ? 'Restaurant · étage 1' : i === 13 ? 'Direction · étage 13' : `Étage ${i}`;
+const floorNames = i => i === 0 ? 'Accueil · RDC' : i === 1 ? 'Restaurant · Étage 1' : i === 13 ? 'Direction · Étage 13' : `Étage ${i}`;
 const short = i => i === 0 ? 'RDC' : `É${i}`;
 const tenants = ['Accueil', 'Restaurant d’entreprise', 'Lumen Conseil', 'Lumen Conseil', 'Atelier Nord', 'Atelier Nord', 'Plateau partagé', 'Kora Santé', 'Kora Santé', 'Vega Data', 'Vega Data', 'Vega Data', 'Studio Orée', 'Direction générale'];
 const tower = new THREE.Group(); scene.add(tower);
@@ -277,12 +277,12 @@ let hour = 14.5;
 let layer = 'energie';
 let applied = {};
 const key = d => d.toISOString().slice(0, 10);
-const isWE = d => [0, 6].includes(d.getUTCDay());
+const FERIES = ['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'], isWE = d => [0, 6].includes(d.getUTCDay()) || FERIES.includes(key(d).slice(5));            // jour non travaillé
 const RESERVE = d => [2, 4].includes(d.getUTCDay());                      // le plateau partagé est réservé le mardi et le jeudi, 2 jours sur 5
 function occ(i, h, d = date) {
   if (i === 0) return isWE(d) ? 0.08 : 0.2 + 0.6 * bell(h, 9, 1.2) + 0.4 * bell(h, 18, 1.2);
   if (i === 1) return isWE(d) ? 0 : Math.min(1, 1.05 * bell(h, 12.75, 0.8));
-  if (isWE(d)) return hash('we' + i + key(d)) > 0.8 ? 0.12 : 0.02;
+  if (isWE(d)) return h < 8 || h > 20 ? 0 : hash('we' + i + key(d)) > 0.8 && h > 9 && h < 19 ? 0.12 : 0.02;
   if (i === 6 && !RESERVE(d)) return h > 8 && h < 18.5 ? 0.04 : 0;
   const base = 0.55 + 0.35 * hash('t' + i);
   const day = h > 7.5 && h < 19.5 ? Math.max(0, Math.min(1, bell(h, 11, 2.2) * 0.6 + bell(h, 15.5, 2.2) * 0.6 - 0.25 * bell(h, 12.75, 0.6))) : 0;
@@ -318,22 +318,25 @@ const layerColor = i => { const R = RAMPS[layer]; return ramp(R.stops, (R.v(i) -
 
 /* ---------- interface ---------- */
 let sel = null, hover = null, parle = null;
-const ecart = v => `${v > 0 ? '+' : '−'}${fmt(Math.abs(v), 1)} %`;
+const ecart = v => `${Math.abs(v) < 0.05 ? '' : v > 0 ? '+' : '−'}${fmt(Math.abs(v), 1)} %`;
 function renderKPI() {
   const e = buildingDay(date, hour), prev = new Date(date); prev.setUTCDate(prev.getUTCDate() - 7);
   const ep = buildingDay(prev, hour), dl = ep ? (e / ep - 1) * 100 : 0;
   let o = 0, p = 0; for (let i = 0; i < N; i++) { o += occ(i, hour); p += power(i, hour); } o /= N;
   const u = (v, x) => `${v}<span style="font-size:13px;font-weight:400">${x}</span>`;
-  $('k-en').innerHTML = u(fmt(e), 'kWh'); $('k-en-d').textContent = `${ecart(dl)} sur 7 j · ${fmt(e * 0.19)} €`; $('k-en-d').className = dl > 0 ? 'up' : '';
-  $('k-pw').innerHTML = u(fmt(p), 'kW'); $('k-pw-d').textContent = `${fmt(p / (N * AREA) * 1000)} W/m²`;
-  $('k-oc').innerHTML = u(Math.round(o * 100), '%'); $('k-oc-d').textContent = `${Math.round(o * N * 24)} personnes`;
+  $('k-en').innerHTML = u(fmt(e), 'kWh'); $('k-en-d').textContent = fine(`${ecart(dl)} sur 7 j · ${fmt(e * 0.19)} €`); $('k-en-d').className = dl > 0.05 ? 'up' : '';
+  $('k-pw').innerHTML = u(fmt(p), 'kW'); $('k-pw-d').textContent = fine(`${fmt(p / (N * AREA) * 1000)} W/m²`);
+  $('k-oc').innerHTML = u(Math.round(o * 100), '%'); { const n = Math.round(o * N * 24); $('k-oc-d').textContent = `${n} personne${n > 1 ? 's' : ''}`; }
 }
+let finB = null, luB = '';                                                         // dernier des 14 jours affichés : il ne bouge que si le jour choisi en sort
 function renderBars() {
-  const days = []; for (let k = 13; k >= 0; k--) { const d = new Date(date); d.setUTCDate(d.getUTCDate() - k); days.push(d); }
+  const recul = finB ? (finB - date) / 864e5 : -1; if (recul < 0 || recul > 13) finB = date;
+  const lu = [key(finB), key(date), ...Object.keys(applied)].join(); if (lu === luB) return; luB = lu;            // elles ne changent pas avec l'heure
+  const days = []; for (let k = 13; k >= 0; k--) { const d = new Date(finB); d.setUTCDate(d.getUTCDate() - k); days.push(d); }
   const vals = days.map(d => buildingDay(d)), max = Math.max(...vals);
-  $('bars').innerHTML = days.map((d, k) => { const t = `${d.toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })} · ${fmt(vals[k])} kWh`; return `<button class="${k === 13 ? 'on' : ''} ${isWE(d) ? 'we' : ''}" style="height:${(vals[k] / max * 100).toFixed(0)}%" title="${t}" aria-label="${t}" data-d="${key(d)}"></button>`; }).join('');
+  $('bars').innerHTML = days.map((d, k) => { const t = `${d.toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })} · ${fmt(vals[k])} kWh`; return `<button class="${key(d) === key(date) ? 'on' : ''} ${isWE(d) ? 'we' : ''}" style="height:${(vals[k] / max * 100).toFixed(0)}%" title="${t}" aria-label="${t}" data-d="${key(d)}"></button>`; }).join('');
   $('bar-l').innerHTML = days.map(d => `<span>${'DLMMJVS'[d.getUTCDay()]}</span>`).join('');
-  $('bars').querySelectorAll('button').forEach(b => b.onclick = () => setDate(new Date(b.dataset.d + 'T00:00:00Z')));
+  $('bars').querySelectorAll('button').forEach(b => b.onclick = () => { setDate(new Date(b.dataset.d + 'T00:00:00Z')); $('bars').querySelector('.on')?.focus(); });
 }
 function renderLegend() { const R = RAMPS[layer]; $('lg-t').textContent = R.nom; $('lg').style.background = `linear-gradient(90deg,${R.stops.join(',')})`; $('lg-a').textContent = R.a; $('lg-b').textContent = R.b; }
 function floorRow(i) {
@@ -350,8 +353,8 @@ function renderPanneau() {
   const i = sel, prev = new Date(date); prev.setUTCDate(prev.getUTCDate() - 1);
   const ey = dayEnergy(i, prev, hour), et = dayEnergy(i, date, hour), dl = ey ? (et / ey - 1) * 100 : 0;
   $('v-etage').innerHTML = `<div class="cells"><div><small>Puissance</small><strong>${fmt(power(i, hour), 1)}</strong><span>kW</span></div><div><small>Occupation</small><strong>${Math.round(occ(i, hour) * 100)}</strong><span>%</span></div><div><small>Température</small><strong>${fmt(temp(i, hour), 1)}</strong><span>°C</span></div><div><small>CO₂</small><strong>${Math.round(430 + occ(i, hour) * 520)}</strong><span>ppm</span></div></div>
-    <h2>Occupation par zone</h2><div class="lignes">${zoneDefs.filter(z => z.kind !== 'core').map(z => `<div><span>${piece(i, z)}</span><span>${Math.round(zoneOcc(i, z.id, hour) * 100)} %</span></div>`).join('')}</div>
-    <h2>Puissance sur la journée</h2><div class="courbe">${sparkSVG(i)}<div><span>0 h</span><span>${fmt(et)} kWh, ${ecart(dl)} sur la veille</span><span>24 h</span></div></div>`;
+    <h2>Occupation par zone</h2><div class="lignes">${zoneDefs.filter(z => z.kind !== 'core').map(z => `<div><span>${piece(i, z)}</span><span>${Math.round(zoneOcc(i, z.id, hour) * 100)}\u00a0%</span></div>`).join('')}</div>
+    <h2>Puissance sur la journée</h2><div class="courbe">${sparkSVG(i)}<div><span>0 h</span><span>${fine(`${fmt(et)} kWh, ${ecart(dl)} sur la veille`)}</span><span>24 h</span></div></div>`;
 }
 function sparkSVG(i) {
   const W2 = 288, H = 76, v = []; for (let h = 0; h < 24; h += 0.5) v.push(power(i, h + 0.25)); const mx = Math.max(...v) * 1.1;
@@ -380,7 +383,7 @@ function paint() {
       for (const z of zoneDefs) {
         const v = zoneOcc(f.i, z.id, hour), t = I.tiles[z.id];
         t.material.color.copy(z.kind === 'core' ? new THREE.Color(0xc9ccd0) : new THREE.Color(0xe2ddd4).lerp(ramp(['#d5dae2', '#9fb0cb', '#5876a8'], v), 0.4));
-        t.userData.el.innerHTML = z.kind === 'core' ? piece(f.i, z) : `${piece(f.i, z)}<small>${Math.round(v * 100)} %</small>`;
+        t.userData.el.innerHTML = z.kind === 'core' ? piece(f.i, z) : `${piece(f.i, z)}<small>${Math.round(v * 100)}\u00a0%</small>`;
       }
       const met = (x, z, y) => { if (n < 80) { o.position.set(x, y, z); o.updateMatrix(); I.ppl.setMatrixAt(n++, o.matrix); } };
       I.places.forEach(([x, z, y, id], k) => { if (hash(id + k + f.i) < zoneOcc(f.i, id, hour)) met(x, z, y); });
@@ -396,12 +399,13 @@ let fly = null;
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 const loin = () => sel === null ? Math.min(controls.maxDistance / 165.4, kz()) : kz(); let forme = Math.min(controls.maxDistance / 165.4, kz());      // recul demandé par la forme de l'écran, et celui du dernier cadrage
 function flyTo(pos, target) { forme = loin(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: target }; }
+let parReco = false;                                                       // l'étage a été ouvert par une recommandation
 function select(i, ou = i !== null ? ['etage', i] : layer !== 'energie' ? ['couche', layer] : [null]) {
-  suit(...ou);
-  const change = sel !== i; sel = i; hover = null;
+  parReco = ou[0] === 'reco'; suit(...ou);
+  sel = i; hover = null;
   if (i === null) flyTo(HOME.pos, HOME.target.clone());
-  else if (change) { const y = Y0 + i * FH, k = kz(); flyTo(new THREE.Vector3(27 * k, y + 27 * k, 37 * k), new THREE.Vector3(0, y + 0.5, 0)); }
-  refresh(); $('panneau').scrollTop = 0;
+  else { const y = Y0 + i * FH, k = kz(); flyTo(new THREE.Vector3(27 * k, y + 27 * k, 37 * k), new THREE.Vector3(0, y + 0.5, 0)); }
+  refresh(); $('panneau').parentElement.scrollTop = 0;
 }
 function setHover(i) { if (hover === i) return; hover = i; paint(); }
 const LIFT = 26;
@@ -413,18 +417,20 @@ renderer.domElement.addEventListener('pointerleave', () => setHover(null));
 prise(renderer.domElement, () => fly = null);
 
 /* ---------- temps ---------- */
-function setDate(d) { date = d; $('date').value = key(d); refresh(); }
+function setDate(d) { date = d; $('date').value = key(d); setHour(hour); refresh(); remonte(1); }
+const demain = () => { const d = new Date(date); d.setUTCDate(d.getUTCDate() + 1); setDate(d); };
 function setHour(h) {
-  hour = h; const e = meteo.maj(h); nuitF = e.nuit; jourF = e.jour; facU.nuit.value = e.nuit; soir.maj(e.nuit); waves.nuit = e.nuit; for (const [m, k] of glows) m.emissiveIntensity = (0.03 + e.nuit) * k;
+  hour = h; const e = meteo.maj(h, date); nuitF = e.nuit; jourF = e.jour; facU.nuit.value = e.nuit; soir.maj(e.nuit); waves.nuit = e.nuit; for (const [m, k] of glows) m.emissiveIntensity = (0.03 + e.nuit) * k;
   hall.userData.U.gkNuit.value = e.nuit; hall.userData.U.gkJour.value = e.jour;
   for (const f of floors) { const U = f.glass.userData.U; U.gkNuit.value = e.nuit; U.gkJour.value = e.jour; }
   $('slider').value = h; $('hour').textContent = hhmm(h);
 }
 $('date').value = key(date);
-$('date').onchange = e => e.target.value && setDate(new Date(e.target.value + 'T00:00:00Z'));
+$('date').onchange = e => { const d = new Date(e.target.value + 'T00:00:00Z'), a = d.getUTCFullYear(); if (a > 1999 && a < 2100) setDate(d); };       // une date incomplète ou impossible est ignorée
+$('date').onblur = () => { $('date').value = key(date); };
 $('prev').onclick = () => { const d = new Date(date); d.setUTCDate(d.getUTCDate() - 1); setDate(d); };
-$('next').onclick = () => { const d = new Date(date); d.setUTCDate(d.getUTCDate() + 1); setDate(d); };
-$('slider').oninput = e => { setHour(+e.target.value); refresh(); };
+$('next').onclick = demain;
+$('slider').oninput = e => { setHour(+e.target.value); refresh(); }; let tr = 0; $('slider').onchange = () => { clearTimeout(tr); tr = setTimeout(remonte, 600); };          // flèches du clavier : on attend la fin du geste
 function setLayer(v) { if (!RAMPS[v]) return; layer = v; refresh(); }
 let playing = false, acc = 0, lastMin = -1, lastSky = 0;
 
@@ -434,25 +440,26 @@ const waves = ondes(THREE, scene);
 const R_ = (a, b) => Math.round(a + Math.random() * (b - a));
 const une = a => a[Math.floor(Math.random() * a.length)];
 const bureaux = [2, 3, 4, 5, 7, 8, 9, 10, 11, 12];
-const prochaine = () => { const d = new Date(date); do d.setUTCDate(d.getUTCDate() + 1); while (!RESERVE(d)); return d.toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'UTC' }); };       // prochain jour réservé
+const prochaine = () => { const d = new Date(date); do d.setUTCDate(d.getUTCDate() + 1); while (!RESERVE(d) || isWE(d)); return d.toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'UTC' }); };       // prochain jour réservé
+const ouvre = () => !isWE(date), clim = () => [4, 5, 6, 7, 8].includes(date.getUTCMonth()) ? 'Climatis' : 'Chauff';             // jours ouvrés ; l'été, on climatise
 const EVB = [
-  { si: h => h > 7.5 && h < 10, f: () => ({ i: 0, txt: `Accueil : ${R_(14, 38)} badges en 10 min, pic d’arrivées` }) },
-  { si: h => h > 11.5 && h < 14.2, f: () => ({ i: 1, txt: `Restaurant : ${R_(60, 140)} couverts servis, hotte réglée sur l’affluence`, gain: R_(2, 4) }) },
-  { si: h => h > 8 && h < 18.5, f: () => { const i = une(bureaux); return { i, txt: `${tenants[i]} (${short(i)}) : salle de réunion libérée, ventilation réduite`, gain: R_(2, 5) }; } },
-  { si: h => h > 8 && h < 18.5 && !isWE(date), f: () => { const i = une(bureaux); return { i, txt: `${short(i)} : CO₂ à ${R_(920, 1080)} ppm en salle de réunion, air neuf augmenté`, lvl: 'warn' }; } },
-  { f: () => { const i = une(bureaux); return { i, txt: `${short(i)} : fenêtre ouverte détectée, chauffage coupé sur la zone`, gain: R_(3, 6), lvl: 'warn' }; } },
-  { si: h => h > 17.5 && h < 21, f: () => { const i = une(bureaux); return { i, txt: `${tenants[i]} (${short(i)}) : dernier départ, éclairage coupé`, gain: R_(3, 7) }; } },
+  { si: h => ouvre() && h > 7.5 && h < 10, f: () => ({ i: 0, txt: `Accueil : ${R_(14, 38)} badges en 10 min, pic d’arrivées` }) },
+  { si: h => ouvre() && h > 11.5 && h < 14.2, f: () => ({ i: 1, txt: `Restaurant : ${R_(60, 140)} couverts servis, hotte réglée sur l’affluence`, gain: R_(2, 4) }) },
+  { si: h => ouvre() && h > 8 && h < 18.5, f: () => { const i = une(bureaux); return { i, txt: `${tenants[i]} (${short(i)}) : salle de réunion libérée, ventilation réduite`, gain: R_(2, 5) }; } },
+  { si: h => ouvre() && h > 8 && h < 18.5, f: () => { const i = une(bureaux); return { i, txt: `${short(i)} : CO₂ à ${R_(920, 1080)} ppm en salle de réunion, air neuf augmenté`, lvl: 'warn' }; } },
+  { si: h => ouvre() && h > 8 && h < 19, f: () => { const i = une(bureaux); return { i, txt: `${short(i)} : fenêtre ouverte détectée, ${clim() === 'Chauff' ? 'chauffage coupé' : 'climatisation coupée'} sur la zone`, gain: R_(3, 6), lvl: 'warn' }; } },
+  { si: h => ouvre() && h > 17.5 && h < 21, f: () => { const i = une(bureaux); return { i, txt: `${tenants[i]} (${short(i)}) : dernier départ, éclairage coupé`, gain: R_(3, 7) }; } },
   { f: () => ({ i: 9, txt: `Salle serveur (É9) : ${(23 + Math.random()).toFixed(1).replace('.', ',')} °C, stable` }) },
-  { si: h => h > 7 && h < 20, f: () => ({ i: 0, txt: `Ascenseurs : ${R_(80, 190)} trajets sur l’heure, cabine B en économie` }) },
-  { si: h => h > 8 && h < 18, f: () => ({ i: 6, txt: `Plateau partagé (É6) : ${R_(14, 24)} postes réservés pour ${prochaine()}` }) },
-  { si: h => h >= 21 || h < 6.5, f: () => ({ i: 0, txt: `Ronde de sécurité terminée : ${N} niveaux vérifiés` }) },
-  { si: h => h >= 20 || h < 7, f: () => ({ i: une(bureaux), txt: 'Plateau vide : ventilation passée en mode nuit', gain: R_(4, 8) }) },
+  { si: h => ouvre() && h > 7 && h < 20, f: () => ({ i: 0, txt: `Ascenseurs : ${R_(80, 190)} trajets sur l’heure, cabine B en économie` }) },
+  { pause: 4, si: h => ouvre() && h > 8 && h < 18, f: () => ({ i: 6, txt: `Plateau partagé (É6) : ${14 + Math.round(10 * hash('res' + key(date)))} postes réservés pour ${prochaine()}` }) },
+  { pause: 2, si: h => !ouvre() || h >= 21 || h < 6.5, f: () => ({ i: 0, txt: `Ronde de sécurité terminée : ${N} niveaux vérifiés` }) },
+  { si: h => h >= 20 || h < 7, f: () => { const i = une(bureaux); return { i, txt: `${tenants[i]} (${short(i)}) : plateau vide, ventilation en mode nuit`, gain: R_(4, 8) }; } },
 ];
-let lastTxt = '';
+const dits = new Map();                                                    // une même nouvelle ne revient pas avant une demi-heure
 function evenement() {
   let e = null;
-  for (let k = 0; k < 6 && (!e || e.txt === lastTxt); k++) e = tirer(EVB, hour)?.f();
-  if (!e) return; lastTxt = e.txt;
+  for (let k = 0; k < 8 && !e; k++) { const m = tirer(EVB, hour), x = m?.f(), c = x && EVB.indexOf(m) + '-' + x.i; if (x && !(Math.abs(hour - dits.get(c)) < (m.pause || 0.5))) { e = x; dits.set(c, hour); } }
+  if (!e) return;
   waves.at(0, floors[e.i].y + 0.2, 0, 17, e.lvl === 'warn' ? 0xf5a524 : e.gain ? 0x1d9a62 : 0xffffff);
   vie.push({ h: hhmm(hour), ...e, go: () => select(e.i) });
 }
@@ -461,16 +468,16 @@ function evenement() {
 const posV = new THREE.Vector3(), devant = i => () => posV.set(W / 2, floors[i].y + FH / 2, D / 2);
 const RECOS = {
   e10: { id: 9, etage: 9, ou: 'Vega Data · Étage 9', txt: 'La climatisation des serveurs tourne à plein *toute la nuit*.', suite: 'La passer en mode nuit ferait gagner environ *1 480 € par an*.', court: 'climatisation du serveur (É9) en mode nuit', gain: 41 },
-  e7: { id: 6, etage: 6, ou: 'Plateau partagé · Étage 6', txt: 'Chauffé tous les jours, réservé *2 jours sur 5*.', suite: 'Suivre les réservations ferait gagner environ *960 € par an*.', court: 'chauffage du plateau partagé (É6) calé sur les réservations', gain: 27 },
+  e7: { id: 6, etage: 6, ou: 'Plateau partagé · Étage 6', get txt() { return clim() + 'é tous les jours, réservé *2 jours sur 5*.'; }, suite: 'Suivre les réservations ferait gagner environ *960 € par an*.', court: 'température du plateau partagé (É6) calée sur les réservations', gain: 27 },
 };
-function applique(k) { const r = RECOS[k]; applied[k] = true; toast('Consigne envoyée à la GTB (simulation)'); vie.push({ h: hhmm(hour), txt: 'Consigne appliquée : ' + r.court, gain: r.gain, go: () => select(r.etage) }); refresh(); }
+function applique(k) { const r = RECOS[k]; applied[k] = true; toast('Consigne envoyée à la GTB (simulation)'); vie.push({ h: hhmm(hour), txt: 'Consigne appliquée : ' + r.court, gain: r.gain, go: () => select(r.etage) }); refresh(); if (sel !== null && parReco) { const n = reste()[0]; n ? select(RECOS[n].etage, ['reco', 1]) : select(null); } }          // depuis le menu, la suivante vient seule, puis la conclusion
 const reste = () => ['e10', 'e7'].filter(k => !applied[k]);
 const voix = recit({
   THREE, camera, vie, detail: 'panneau',
   sujets() {
     if (layer !== 'energie') {                                                            // occupation, température : la phrase dit où regarder
-      const v = Array.from({ length: N }, (_, i) => RAMPS[layer].v(i)), i = v.indexOf(Math.max(...v)), t = layer === 'temperature';
-      return [{ id: i, ou: RAMPS[layer].nom, etage: i, txt: t ? `Le plus chaud : ${tenants[i]}, *${fmt(v[i], 1)} °C*.` : v[i] < 3 ? 'La tour est *vide*.' : `Le plus rempli : ${tenants[i]}, *${Math.round(v[i])} %*.`, suite: t ? 'La consigne est fixée à 21 °C.' : `${Math.round(v.reduce((a, b) => a + b, 0) / 100 * 24)} personnes sont présentes dans la tour.`, pos: devant(i), act: ['Entrer dans l’étage', () => select(i)] }];
+      const v = Array.from({ length: N }, (_, i) => RAMPS[layer].v(i)), i = v.indexOf(Math.max(...v)), t = layer === 'temperature', n = Math.round(v.reduce((a, b) => a + b, 0) / 100 * 24);
+      return [{ id: i, ou: RAMPS[layer].nom, etage: i, txt: t ? `Le plus chaud : ${tenants[i]}, *${fmt(v[i], 1)} °C*.` : n < 1 ? 'La tour est *vide*.' : v[i] < 5 ? 'La tour est *presque vide*.' : `Le plus rempli : ${tenants[i]}, *${Math.round(v[i])} %*.`, suite: t ? 'La consigne est fixée à 21 °C.' : n < 1 ? 'Personne n’est présent.' : `${n} personne${n > 1 ? 's sont présentes' : ' est présente'} dans la tour.`, pos: devant(i), act: ['Entrer dans l’étage', () => select(i)] }];
     }
     const L = reste().map(k => ({ ...RECOS[k], lvl: 'warn', pos: devant(RECOS[k].etage), act: ['Appliquer', () => applique(k)] }));
     return L.length ? L : [{ ou: 'Tour Diagonale', txt: 'Les deux réglages sont en place.', suite: 'Économie estimée : environ *2 440 € par an*.' }];
@@ -478,57 +485,68 @@ const voix = recit({
   choisi() {
     if (sel === null) return null;
     const k = reste().find(x => RECOS[x].etage === sel), ou = sel > 1 && sel < 13 ? `${tenants[sel]} · Étage ${sel}` : floorNames(sel), o = Math.round(occ(sel, hour) * 100), T = temp(sel, hour);
-    if (k) return { ...RECOS[k], lvl: 'warn', act: ['Appliquer', () => applique(k)] };
-    return { ou, txt: o < 5 ? 'L’étage est *presque vide*.' : `Rempli à *${o} %*, ${fmt(T, 1)} °C.`, suite: `${fmt(power(sel, hour), 1)} kW en ce moment, ${fmt(power(sel, hour) / AREA * 1000)} W/m².` };
+    if (k) { const L = reste(), i = L.indexOf(k), n = L.length; return { ...RECOS[k], lvl: 'warn', act: ['Appliquer', () => applique(k)], rang: n > 1 ? [i, n, d => { layer = 'energie'; select(RECOS[L[(i + d + n) % n]].etage, ['reco', 1]); }] : null }; }
+    return { ou, txt: o < 5 ? `L’étage est *${o < 1 ? '' : 'presque '}vide*.` : `Rempli à *${o} %*, ${fmt(T, 1)} °C.`, suite: `${fmt(power(sel, hour), 1)} kW en ce moment, ${fmt(power(sel, hour) / AREA * 1000)} W/m².` };
   },
   parle(x, choisi) { parle = choisi ? null : x.etage ?? null; paint(); },
   reperes() {                                                              // trois étages parlants, sur l'arête de la tour
-    const e = (i, val, lvl) => ({ id: i, nom: i > 1 && i < 13 ? `${tenants[i]}, étage ${i}` : i === 1 ? 'Restaurant, étage 1' : tenants[i], val, lvl, pos: () => posV.set(-W / 2, floors[i].y + FH / 2, D / 2), go: () => select(i) }), o = i => { const p = Math.round(occ(i, hour) * 100); return p < 3 ? 'Vide' : `${p} % occupé`; };
+    const e = (i, val, lvl) => ({ id: i, nom: i > 1 && i < 13 ? `${tenants[i]}, étage ${i}` : i === 1 ? 'Restaurant, étage 1' : tenants[i], val, lvl, pos: () => posV.set(-W / 2, floors[i].y + FH / 2, D / 2), go: () => select(i) }), o = i => { const p = Math.round(occ(i, hour) * 100); return p < 1 ? 'Vide' : `${p} % occupé`; };
     if (layer !== 'energie') return [12, 6, 1, 9].map(i => e(i, layer === 'temperature' ? `${fmt(temp(i, hour), 1)} °C` : o(i)));
     return [e(12, `${o(12)}, ${fmt(temp(12, hour), 1)} °C`), applied.e7 ? e(7, o(7)) : e(6, 'Réservé 2 jours sur 5', 'warn'), applied.e10 ? e(10, o(10)) : e(9, 'Serveurs à plein régime', 'warn'), e(1, o(1))];
   },
-  heure: { lit: () => hour, pose: h => { setHour(h); paint(); }, jour: 14.5, soir: 18.6, fin: () => refresh() },
+  heure: { lit: () => hour, pose: h => { setHour(h); paint(); }, nuit: () => nuitF > 0.5, jour: 14.5, get soir() { return soleil(date)[1] + 1.6; }, fin: () => { refresh(); remonte(); } },
   courbe: () => Array.from({ length: 49 }, (_, i) => { let t = 0; for (let f = 0; f < N; f++) t += power(f, Math.min(23.9, i / 2)); return t; }), part: () => hour / 24,
 });
 voix.el.querySelector('.rc-p').after($('lgd'));
-setTimeout(evenement, 900); rythme(evenement, 7000, 12000);
+const remonte = force => voix.remonte(force) && (dits.clear(), evenement());              // le fil suit l'horloge quand on la recule
+setTimeout(evenement, 900); rythme(() => voix.presse || evenement(), 7000, 12000);          // rien ne s'ajoute sous le doigt pendant un appui
 $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '❚❚' : '▶'; $('play').setAttribute('aria-label', playing ? 'Pause' : 'Faire défiler la journée'); };
 
 /* ---------- boucle ---------- */
 const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 2.4, thickness: 3, intensity: 0.95 }, bloom: { force: 0.2, rayon: 0.5, seuil: 1.5 }, cache: [meteo.sky, circ.sols] });
 let avant = performance.now(), tt = 0;
-/** l'étiquette sombre d'un étage reste entière sur un petit écran : elle glisse vers la gauche, juste ce qu'il faut */
-const bord = new THREE.Vector3();
+/** l'étiquette sombre d'un étage reste entière sur un petit écran : elle glisse juste ce qu'il faut, et s'efface si son étage est caché par la fenêtre ou hors de l'écran */
+const bord = new THREE.Vector3(), fen = $('recit');
 function entiere() {
   const f = floors.find(x => x.tipL.visible), w = f?.tip.offsetWidth; if (!w) return;
-  f.tipL.getWorldPosition(bord).project(camera); f.tipL.center.x = Math.max(-0.08, ((bord.x + 1) / 2 * VW() + w + 10 - VW()) / w);
+  f.tipL.getWorldPosition(bord).project(camera); const y = (1 - bord.y) / 2 * VH(), k = f.tip.offsetHeight / 2 + 8, cote = fen.offsetLeft > VW() / 4 && y + k > fen.offsetTop && y - k < fen.offsetTop + fen.offsetHeight;
+  f.tipL.center.x = Math.max(-0.08, ((bord.x + 1) / 2 * VW() + w + 10 - (cote ? fen.offsetLeft : VW())) / w);
+  const large = fen.offsetLeft > VW() / 4, haut = (large ? 0 : 60) + k, bas = (large ? VH() : fen.offsetTop) - k, glisse = Math.max(haut, Math.min(bas, y)) - y;      // téléphone : zone libre entre les boutons et la fenêtre
+  f.tipL.center.y = 0.5 - glisse / f.tip.offsetHeight; f.tip.classList.toggle('efface', bas < haut || Math.abs(glisse) > k);
+}
+/** un nom de pièce que la fenêtre, le bouton Retour, le bord de l'écran ou un autre nom couperait s'efface : la liste du détail le donne */
+let luN = 0;
+function noms() {
+  const I = sel !== null && floors[sel].inside, t = performance.now(); if (!I || t - luN < 120) return; luN = t;
+  const c = labels.domElement.getBoundingClientRect(), pris = [fen, $('retour')].map(e => e.getBoundingClientRect()), E = Object.values(I.tiles).map(x => x.userData.el), B = E.map(e => e.getBoundingClientRect());
+  E.forEach((e, k) => { const b = B[k], libre = b.left >= c.left && b.right <= c.right && b.top >= c.top && b.bottom <= c.bottom && !pris.some(p => b.right > p.left && b.left < p.right && b.bottom > p.top && b.top < p.bottom); e.classList.toggle('efface', b.width > 0 && !libre); if (libre) pris.push(b); });
 }
 function tick() {
   const t1 = performance.now(), dt = Math.min((t1 - avant) / 1000, 0.05); avant = t1; tt += dt;
-  if (playing) { setHour((hour + dt * 0.8) % 24); acc += dt; if (acc > 0.35) { acc = 0; refresh(); } }
+  if (playing && !voix.presse) { const h0 = hour; hour = (hour + dt * 0.8) % 24; if (hour < h0) demain(); else setHour(hour); acc += dt; if (acc > 0.35) { acc = 0; refresh(); } }
   else {                                                   // heure en direct : 1 minute toutes les 6 s
-    hour = (hour + dt / 360) % 24;
+    const h0 = hour; hour = (hour + dt / 360) % 24; if (hour < h0) demain();
     if (tt - lastSky > 0.5) { setHour(hour); lastSky = tt; }
-    const m = Math.floor(hour * 60); if (m !== lastMin) { if (lastMin >= 0) refresh(); lastMin = m; }
+    const m = Math.floor(hour * 60); if (m !== lastMin && !voix.presse) { if (lastMin >= 0) refresh(); lastMin = m; }
   }
   waves.update(dt);
   for (const f of floors) { const ty = f.baseY + (sel !== null && f.i > sel ? LIFT : 0); f.y += (ty - f.y) * Math.min(1, dt * 6); f.g.position.y = f.y; }
   const cy = crownBase + (sel !== null ? LIFT : 0); crown.position.y += (cy - crown.position.y) * Math.min(1, dt * 6); crown.visible = sel === null || crown.position.y < crownBase + LIFT * 0.6; bLab.visible = crown.visible;
   if (fly) { fly.t = Math.min(1, fly.t + dt / 1.2); const k = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.q0, fly.q1, k); if (fly.t >= 1) fly = null; }
-  controls.update(); cadre(dt); meteo.suit(); circ.maj(dt, nuitF);
+  controls.update(); if (controls.target.y < 3) { camera.position.y += 3 - controls.target.y; controls.target.y = 3; } cadre(dt); meteo.suit(); circ.maj(dt, nuitF);        // jamais sous le sol
   crown.userData.feu.visible = (tt % 1.6) < 0.25;
-  rendu.rendre(); entiere(); labels.render(scene, camera); voix.relie();
+  rendu.rendre(); entiere(); labels.render(scene, camera); noms(); voix.relie();
   requestAnimationFrame(tick);
 }
 addEventListener('resize', () => {                                       // téléphone tourné, fenêtre étirée : même cadrage
   camera.aspect = VW() / VH(); const r = loin() / forme; forme = loin(); if (r !== 1) fly ? recule(fly.p1, fly.q1, r) : recule(camera.position, controls.target, r);
   camera.updateProjectionMatrix(); rendu.taille(VW(), VH()); labels.setSize(VW(), VH());
 });
-addEventListener('keydown', e => { if (e.key === 'Escape') select(null); if (sel !== null && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.tagName !== 'INPUT') { e.preventDefault(); select(Math.max(0, Math.min(N - 1, sel + (e.key === 'ArrowUp' ? 1 : -1)))); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') select(null); if (sel !== null && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.tagName !== 'INPUT') { e.preventDefault(); const n = Math.max(0, Math.min(N - 1, sel + (e.key === 'ArrowUp' ? 1 : -1))); if (n !== sel) select(n); } });
 setHour(hour); refresh(); await rendu.prepare(); tick();
 nav.etage = v => isNaN(parseInt(v)) ? false : select(Math.max(0, Math.min(N - 1, parseInt(v))));
 nav.couche = v => { if (!RAMPS[v]) return nav.accueil(); suit('couche', v); if (sel !== null) { sel = null; flyTo(HOME.pos, HOME.target.clone()); } setLayer(v); };
-nav.reco = () => { layer = 'energie'; select(null, ['reco', 1]); voix.va(0); };
+nav.reco = () => { const k = reste()[0]; if (!k) return false; layer = 'energie'; select(RECOS[k].etage, ['reco', 1]); };
 nav.accueil = () => { layer = 'energie'; select(null); }; nav.sortir = () => select(null);
 if (new URLSearchParams(location.search).get('q')) Object.assign(window, { gk: { setHour, refresh, select, voix, rendu, renderer, camera, controls, scene } });
 pret();
