@@ -18,11 +18,13 @@
       liste.append(li);
     });
     if (!choix.length) liste.innerHTML = '<li class="vide">Cochez ce qui vous intéresse.</li>';
-    tot.textContent = eur(s);
+    tot.textContent = choix.length ? eur(s) : '– €';
     mois.hidden = !m; mois.textContent = 'Puis ' + m + ' € / mois';
     go.setAttribute('aria-disabled', choix.length ? 'false' : 'true');
   }
   b.addEventListener('change', maj); maj();
+  // la fenêtre « maquette d'essai » ne s'ouvre pas toute seule sur quelqu'un qui compose
+  b.addEventListener('change', () => { try { sessionStorage.setItem('rl-vue', '1'); } catch (e) {} }, { once: true });
   // « En savoir plus » : l'explication s'ouvre dans la case, la sélection ne bouge pas
   b.addEventListener('click', e => {
     const t = e.target.closest('.cp-sv'); if (!t) return;
