@@ -224,7 +224,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 #rc-trait path{fill:none;stroke:#fff;stroke-width:4.5;stroke-opacity:.75;stroke-linejoin:round}#rc-trait path+path{stroke:var(--nuit);stroke-width:1.6;stroke-opacity:1}
 /* seule l'étiquette dont parle la phrase est affichée ; les autres répondent au survol */
 .tag:not(.on):not(.parle):not(.vise){opacity:0;pointer-events:none}
-.toast{left:50%;top:18px}
+.toast{left:50%;top:18px}body.r-tiroir .toast{top:62px}
 @container app (max-width:640px){
   #recit{left:10px;right:10px;bottom:10px;width:auto;max-height:66%;padding:12px 14px 10px;border-radius:16px}
   .rc-p{padding:3px 0 10px}.rc-p p{font-size:18.5px}.rc-p small{font-size:13px;margin-top:5px}

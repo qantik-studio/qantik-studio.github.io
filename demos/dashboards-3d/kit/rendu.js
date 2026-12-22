@@ -20,16 +20,18 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
 THREE.ShaderChunk.opaque_fragment = 'outgoingLight = min(outgoingLight, vec3(9.0));\n' + THREE.ShaderChunk.opaque_fragment;
 
 /* ---------- choisir un lieu ---------- */
-/** Appui franc sur la maquette : un seul doigt (ou le bouton gauche), sans glisser, sans rester posé. Un zoom à deux doigts ne choisit jamais un lieu. */
+/** Appui franc sur la maquette : un seul doigt (ou le bouton gauche), sans glisser, sans rester posé. Ni un zoom à deux doigts ni un aller-retour de la vue ne choisissent un lieu. */
 export function appui(el, fn) {
   const doigts = new Set(); let d = null;
+  const loin = e => Math.hypot(e.clientX - d.x, e.clientY - d.y) > (e.pointerType === 'touch' ? 12 : 5);      // un doigt tremble plus qu'une souris
   el.addEventListener('pointerdown', e => {
     if (e.isPrimary) doigts.clear(); doigts.add(e.pointerId);
     d = doigts.size === 1 && e.button === 0 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
   });
+  el.addEventListener('pointermove', e => { if (d && doigts.has(e.pointerId) && loin(e)) d = null; });
   el.addEventListener('pointerup', e => {
-    const a = d; d = null; doigts.delete(e.pointerId);
-    if (a && Math.hypot(e.clientX - a.x, e.clientY - a.y) <= 5 && (e.pointerType !== 'touch' || e.timeStamp - a.t < 700)) fn(e);
+    const a = d && !loin(e) ? d : null; d = null; doigts.delete(e.pointerId);
+    if (a && (e.pointerType !== 'touch' || e.timeStamp - a.t < 700)) fn(e);
   });
   el.addEventListener('pointercancel', e => { doigts.delete(e.pointerId); d = null; });
 }
@@ -72,29 +74,38 @@ export function chaine(o) {
 
   o.miroir?.taille(o.w, o.h);
   // qualité adaptative : la netteté passe avant la fluidité. Un écran bridé à 30 images par seconde (économie d'énergie) n'est pas une machine lente :
-  // on n'allège qu'en dessous de 24, deux mesures de suite, après 3 s de chargement ; et on revient à la pleine qualité dès que la machine respire.
+  // on n'allège qu'en dessous de 24, deux mesures de suite, après 3 s de chargement. Si alléger suffit, reflets et ombres de contact restent coupés : les rendre
+  // ferait changer l'image sans arrêt. Si la machine rame encore après, la lenteur venait d'ailleurs : on revient une fois à la pleine qualité quand elle est passée.
   const R0 = renderer.getPixelRatio(), CRANS = [R0, R0, Math.max(Math.min(R0, 1), R0 * 0.85), Math.max(Math.min(R0, 1), R0 * 0.72)];
-  let n = 0, t0 = 0, palier = 0, debut = 0, lent = 0, bon = 0, essais = 0;
-  const regle = p => {
-    const r = CRANS[p]; if (r !== renderer.getPixelRatio()) { renderer.setPixelRatio(r); composer.setPixelRatio(r); composer.setSize(W, H); }
-    if (ao) ao.enabled = p === 0;
-    if (p === 0) { o.miroir?.reprend(); o.miroir?.taille(W, H); } else if (palier === 0) o.miroir?.stop();
-    palier = p; lent = bon = 0;
+  const AO = ao ? ao.blendIntensity : 0;
+  let n = 0, t0 = 0, palier = 0, voulu = 0, part = 1, avant = 0, debut = 0, lent = 0, bon = 0, neuf = false, suffit = false, revenu = false, net = false, aTailler = null;
+  const regle = () => {                                    // toujours juste avant de dessiner : changer la taille de la toile l'efface
+    if (aTailler) { [W, H] = aTailler; aTailler = null; renderer.setSize(W, H); composer.setSize(W, H); if (part) o.miroir?.taille(W, H); }
+    if (palier === voulu) return; palier = voulu;
+    const r = CRANS[palier]; if (r !== renderer.getPixelRatio()) { renderer.setPixelRatio(r); composer.setPixelRatio(r); }
   };
-  const mesure = () => {
-    const t = performance.now();
+  const fondu = dt => {                                    // reflets et ombres de contact s'effacent ou reviennent en une seconde, jamais d'un coup
+    const but = voulu === 0 ? 1 : 0; if (part === but) return;
+    if (part === 0) { if (ao) ao.enabled = true; o.miroir?.reprend(); o.miroir?.taille(W, H); }
+    part = but ? Math.min(1, part + dt) : Math.max(0, part - dt); if (ao) ao.blendIntensity = AO * part; o.miroir?.force(part);
+    if (part === 0) { if (ao) ao.enabled = false; o.miroir?.stop(); }
+    t0 = 0;                                                // la mesure reprend une fois le fondu fini
+  };
+  const mesure = t => {
     if (document.hidden || !t0 || t - t0 > 4000) { t0 = t; n = 0; return; }
     n++;
     if (t - t0 < 1500) return;
     const ips = n / (t - t0) * 1000; n = 0; t0 = t;
     debut ||= t; if (FIXE || t - debut < 3000) return;
-    if (ips < 24) { bon = 0; if (++lent >= 2 && palier < 3) regle(palier + 1); return; }
-    lent = 0; if (palier && ips >= 28 && essais < 2) { if (++bon >= 5 + 15 * essais) { essais++; regle(0); } } else bon = 0;   // 30 images par seconde suffisent pour revenir
+    if (neuf) { neuf = false; suffit = ips >= 24; }
+    if (ips < 24) { bon = 0; if (++lent >= 2 && palier < 3) { voulu = palier + 1; lent = 0; neuf = true; t0 = 0; } return; }
+    lent = 0; bon = palier && ips >= 28 ? bon + 1 : 0; if (bon < 5) return; bon = 0;                                      // 30 images par seconde suffisent pour revenir
+    if (!suffit && !revenu) { voulu = 0; revenu = true; } else if (palier > 1 && !net) { voulu = 1; net = true; }          // sinon, au moins la pleine netteté
   };
   return {
     composer, ao, bloom,
-    taille(w, h) { W = w; H = h; composer.setSize(w, h); if (palier === 0) o.miroir?.taille(w, h); },
-    rendre() { o.miroir?.maj(renderer, scene, camera); composer.render(); mesure(); },
+    taille(w, h) { aTailler = [w, h]; },                   // la toile aussi : la page n'appelle plus renderer.setSize
+    rendre() { const t = performance.now(); regle(); fondu(Math.min(0.1, (t - avant) / 1000)); avant = t; o.miroir?.maj(renderer, scene, camera); composer.render(); mesure(performance.now()); },
     get palier() { return palier; },
   };
 }
@@ -120,11 +131,12 @@ export function cadreur(camera, id, VW, VH) {
 /* ---------- ciel, soleil, heure ---------- */
 const C = h => new THREE.Color(h);
 const CIEL = { topN: C(0x030818), topD: C(0x6d9ccf), topG: C(0x5d7fb8), horN: C(0x15275a), horD: C(0xe3edf6), horG: C(0xd9c3cf), basG: C(0xffc08a), sunD: C(0xffefd9), sunG: C(0xffb877) };
+const CU = { nuit: { value: 0 }, top: { value: C(0) }, hor: { value: C(0) }, bas: { value: C(0) } };       // couleurs du ciel de l'heure, partagées avec ce qui le reflète
 export function ciel(renderer, scene, camera, o = {}) {
   const R = o.rayon ?? 700, demi = o.ombre ?? 90;
   const sky = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { nuit: { value: 0 }, top: { value: C(0) }, hor: { value: C(0) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: C(0) }, bas: { value: C(0) } },
+    uniforms: { ...CU, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: C(0) } },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `uniform vec3 top, hor, sunCol, sunDir, bas; uniform float nuit; varying vec3 vD;
       void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.);
@@ -466,12 +478,12 @@ export function nappe(scene, o) {
 
 /** Miroir plan : la scène est rendue une seconde fois, en demi-définition, vue depuis l'autre côté du sol ou de l'eau. Ordinateur seulement. */
 export function miroir(y, caches = [], o = {}) {
-  const U = { gkMir: { value: null }, gkMM: { value: new THREE.Matrix4() }, gkMF: { value: 0 } }; if (MOBILE || Q.get('miroir') === '0') return { U, maj() {}, stop() {}, reprend() {}, taille() {} };
+  const U = { gkMir: { value: null }, gkMM: { value: new THREE.Matrix4() }, gkMF: { value: 0 } }; if (MOBILE || Q.get('miroir') === '0') return { U, maj() {}, stop() {}, reprend() {}, force() {}, taille() {} };
   const rt = new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const cam = new THREE.PerspectiveCamera(), n = new THREE.Vector3(0, 1, 0), p0 = new THREE.Vector3(0, y, 0), cp = new THREE.Vector3(), v = new THREE.Vector3(), look = new THREE.Vector3(), rot = new THREE.Matrix4(), pl = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4();
-  let actif = true; U.gkMir.value = rt.texture;
+  let actif = true, part = 1; U.gkMir.value = rt.texture;
   return {
-    U, taille(w, h) { rt.setSize(Math.max(64, Math.round(w * 0.5)), Math.max(64, Math.round(h * 0.5))); }, stop() { actif = false; U.gkMF.value = 0; rt.dispose(); }, reprend() { actif = true; },
+    U, taille(w, h) { rt.setSize(Math.max(64, Math.round(w * 0.5)), Math.max(64, Math.round(h * 0.5))); }, stop() { actif = false; U.gkMF.value = 0; rt.dispose(); }, reprend() { actif = true; }, force(v) { part = v; },
     maj(renderer, scene, camera) {
       if (!actif) return;
       camera.updateMatrixWorld(); cp.setFromMatrixPosition(camera.matrixWorld); if (cp.y <= y + 0.5) { U.gkMF.value = 0; return; }
@@ -484,20 +496,23 @@ export function miroir(y, caches = [], o = {}) {
       q.set((Math.sign(clip.x) + e[8]) / e[0], (Math.sign(clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); clip.multiplyScalar(2 / clip.dot(q)); e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1; e[14] = clip.w;
       cam.projectionMatrixInverse.copy(M).invert();
       const vis = caches.map(m => m.visible), au = renderer.shadowMap.autoUpdate, cible = renderer.getRenderTarget(); caches.forEach(m => m.visible = false); renderer.shadowMap.autoUpdate = false;
-      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(cible); renderer.shadowMap.autoUpdate = au; caches.forEach((m, i) => m.visible = vis[i]); U.gkMF.value = 1;
+      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(cible); renderer.shadowMap.autoUpdate = au; caches.forEach((m, i) => m.visible = vis[i]); U.gkMF.value = part;
     },
   };
 }
-/** Ajoute le miroir à une matière issue de grain() ou eau(). force : part reflétée ; flou : 0 net, 3 satiné ; rides : déformation par le relief de l'eau. */
+/** Ajoute le miroir à une matière issue de grain() ou eau(). Sans miroir (téléphone, machine lente), elle reflète quand même le ciel de l'heure. force : part reflétée ; flou : 0 net, 3 satiné ; rides : déformation par le relief de l'eau. */
 export function reflechit(mat, mir, o = {}) {
   const av = mat.onBeforeCompile, cle = mat.customProgramCacheKey();
   mat.onBeforeCompile = s => {
-    av(s); Object.assign(s.uniforms, mir.U);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gkMir; uniform mat4 gkMM; uniform float gkMF;')
-      .replace('#include <opaque_fragment>', `if (gkMF > 0.0 && vGkN.y > 0.5) {
-          vec4 gkP4 = gkMM * vec4(vGkW, 1.0); vec2 gkUv = gkP4.xy / gkP4.w; vec3 gkNw = inverseTransformDirection(normal, viewMatrix); gkUv += gkNw.xz * ${(o.rides ?? 0).toFixed(3)};
+    av(s); Object.assign(s.uniforms, mir.U, { gkCn: CU.nuit, gkCt: CU.top, gkCh: CU.hor, gkCb: CU.bas });
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gkMir; uniform mat4 gkMM; uniform float gkMF, gkCn; uniform vec3 gkCt, gkCh, gkCb;')
+      .replace('#include <opaque_fragment>', `if (vGkN.y > 0.5) {
+          vec3 gkNw = inverseTransformDirection(normal, viewMatrix); float gkRy = max(reflect(normalize(vGkW - cameraPosition), gkNw).y, 0.0);
+          vec3 gkRf = mix(gkCh, gkCt, 1.0 - exp(-gkRy * mix(3.2, 7.0, gkCn))) + gkCb * exp(-gkRy * 13.0);
+          vec4 gkP4 = gkMM * vec4(vGkW, 1.0); vec2 gkUv = gkP4.xy / gkP4.w + gkNw.xz * ${(o.rides ?? 0).toFixed(3)};
           float gkCos = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), gkFz = ${(o.force ?? 0.3).toFixed(3)} + (1.0 - ${(o.force ?? 0.3).toFixed(3)}) * pow(1.0 - gkCos, 4.0);
-          outgoingLight = mix(outgoingLight, textureLod(gkMir, gkUv, ${(o.flou ?? 0).toFixed(2)}).rgb * ${(o.gain ?? 1).toFixed(2)}, gkFz * gkMF); }
+          if (gkMF > 0.0) gkRf = mix(gkRf, textureLod(gkMir, gkUv, ${(o.flou ?? 0).toFixed(2)}).rgb, gkMF);
+          outgoingLight = mix(outgoingLight, gkRf * ${(o.gain ?? 1).toFixed(2)}, gkFz); }
         #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => cle + 'm' + [o.force, o.flou, o.rides, o.gain].join('_');

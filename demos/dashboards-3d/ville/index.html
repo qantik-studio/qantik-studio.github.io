@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Pilotage multi-sites en 3D</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
-<link rel="stylesheet" href="../kit/interface.css?v=12">
+<link rel="stylesheet" href="../kit/interface.css?v=13">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -571,7 +571,7 @@ const voix = recit({
   THREE, camera, vie, detail: 'detail',
   sujets(tenu) {
     const L = [...sites.flatMap(s => siteData(s).alerts.map(a => dit(s, a))), ...fleet.filter(f => (onDuty(f) && vehData(f).late) || f.name === tenu).map(ditVeh)];
-    return L.length ? L : [{ ou: 'Groupe Horizon', txt: 'Tout fonctionne normalement sur les *7 sites*.', suite: 'Prochain gain possible : décaler le lavage des cuves de l’usine après 22 h, environ 410 € par semaine.' }];
+    return L.some(x => x.lvl) ? L : [{ ou: 'Groupe Horizon', txt: 'Tout fonctionne normalement sur les *7 sites*.', suite: 'Prochain gain possible : décaler le lavage des cuves de l’usine après 22 h, environ 410 € par semaine.' }];
   },
   choisi() {
     if (!selected) return null;
@@ -632,7 +632,7 @@ function tick() {
   rendu.rendre(); labels.render(scene, camera); voix.relie();
   requestAnimationFrame(tick);
 }
-addEventListener('resize', () => { camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); renderer.setSize(VW(), VH()); rendu.taille(VW(), VH()); labels.setSize(VW(), VH()); });
+addEventListener('resize', () => { camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); rendu.taille(VW(), VH()); labels.setSize(VW(), VH()); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && selected) clearSel(); });
 applyTime(); refresh(); tick();
 nav.site = selectSite; nav.veh = selectVeh; nav.accueil = clearSel;

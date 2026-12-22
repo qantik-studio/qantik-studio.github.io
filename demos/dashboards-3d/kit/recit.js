@@ -58,7 +58,7 @@ export function recit(o) {
   new ResizeObserver(mesure).observe(el); addEventListener('resize', mesure);
   const ouvre = v => { el.classList.toggle('ouvert', v); const b = q('.rc-o'); b.setAttribute('aria-label', v ? 'Fermer le détail' : 'Voir le détail'); b.title = v ? 'Fermer le détail' : 'Voir le détail'; b.setAttribute('aria-expanded', v); corps.scrollTop = 0; mesure(); };
   q('.rc-o').onclick = () => ouvre(!el.classList.contains('ouvert'));
-  const va = n => { k = n; tenu = null; maj(); };
+  const va = n => { if (n > k && tenu && !o.sujets().some(x => x.ou === tenu.ou)) n--; k = n; tenu = null; maj(); };   // le sujet affiché n'est plus dans la liste : le suivant a pris sa place
   prec.onclick = () => va(k - 1); suiv.onclick = () => va(k + 1);
   act.onclick = () => s?.act?.[1]();
   let d0 = null;                                                            // au doigt : glisser sur le côté change de point, vers le haut ouvre le détail

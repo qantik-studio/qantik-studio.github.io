@@ -155,7 +155,7 @@ body.r-pret #rail{transition:width .28s cubic-bezier(.3,.7,.2,1),transform .28s 
 #retour{position:absolute;left:var(--m,14px);top:var(--m,14px);z-index:6;height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 12px;border:0;border-radius:13px;background:#fff;
   color:#081226;font:600 14px Geist,system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 24px rgba(20,30,55,.2);cursor:pointer;transition:background .2s,color .2s}
 #retour svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#retour:hover{background:#081226;color:#fff}#retour:focus-visible{outline:2px solid #081226;outline-offset:2px}#retour[hidden]{display:none}
+@media (hover:hover){#retour:hover{background:#081226;color:#fff}}#retour:focus-visible{outline:2px solid #081226;outline-offset:2px}#retour[hidden]{display:none}
 body.r-tiroir #retour{left:10px;top:10px}
 #rail-open{display:none;position:fixed;right:10px;top:10px;z-index:41;width:42px;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.85);
   background:rgba(255,255,255,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(30,45,70,.14);color:#18202e;place-items:center;cursor:pointer}
@@ -251,40 +251,42 @@ q.onkeydown = e => { if (e.key === 'Enter') navEl.querySelector('a.r-i:not(.non)
 rail.querySelectorAll('.r-i.more').forEach(b => b.onclick = () => { const g = b.closest('.r-g'); g.classList.toggle('ouvert'); b.querySelector('.t').textContent = g.classList.contains('ouvert') ? 'Afficher moins' : 'Afficher plus'; });
 
 // ---------- le bouton Retour : un seul, en haut à gauche ----------
-// Dans un lieu, il ramène à la vue d'ensemble ; sur la vue d'ensemble, à la page d'où l'on vient. Le retour du navigateur ou du téléphone suit le même chemin.
+// Dans un lieu ou une vue en couleurs, il ramène à la vue d'ensemble ; sur la vue d'ensemble, à la page d'où l'on vient. Le retour du navigateur ou du téléphone
+// suit le même chemin, sauf dans la fenêtre d'essai du site, où il ferme la fenêtre.
 const ENSEMBLE = { ville: 'Toute la ville', usine: 'Toute l’usine', batiment: 'Toute la tour' }[PAGE];
 const cadre = window.top !== window;                       // dans la fenêtre d'essai du site, qui a déjà son propre retour
 const retour = document.createElement('button'); retour.id = 'retour'; retour.type = 'button'; app.appendChild(retour);
-const seule = history.length === 1;                         // ouverte dans un onglet neuf : aucune page derrière
-let dedans = false, attente = null;
+const seule = history.length === 1 || !!history.state?.seul;   // ouverte dans un onglet neuf : aucune page derrière, même après une actualisation
+if (!cadre && seule && !history.state) history.replaceState({ seul: true }, '');
+let dedans = '', attente = null, sorti = -1e9;                 // dedans : où ramène le bouton, vide sur la vue d'ensemble
 function dessineRetour() {
   retour.hidden = cadre && !dedans;
-  retour.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>${dedans ? ENSEMBLE : 'Retour'}</span>`;
-  retour.setAttribute('aria-label', dedans ? ENSEMBLE : 'Retour à la page précédente');
+  retour.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>${dedans || 'Retour'}</span>`;
+  retour.setAttribute('aria-label', dedans || 'Retour à la page précédente');
 }
 dessineRetour();
-function sortir() { (on.sortir || on.accueil)?.(); }
 retour.onclick = () => {
-  if (dedans) return sortir();
+  if (dedans) { sorti = performance.now(); return ((dedans === ENSEMBLE && on.sortir) || on.accueil)?.(); }
+  if (performance.now() - sorti < 600) return;            // deuxième appui d'un double-clic : il ramène à l'ensemble, il ne quitte pas la démo
   let connu = false; try { connu = new URL(document.referrer).origin === location.origin; } catch {}
   if (!connu || seule || window.navigation?.canGoBack === false) { location.href = '/realisations/'; return; }
-  if (!window.navigation) { const t = setTimeout(() => { location.href = '/realisations/'; }, 2500); addEventListener('pagehide', () => clearTimeout(t), { once: true }); }
+  if (!window.navigation) { const t = setTimeout(() => { location.href = '/realisations/'; }, 8000); addEventListener('pagehide', () => clearTimeout(t), { once: true }); }
   history.back();
 };
-/** entrer dans un lieu ajoute une étape à l'historique, passer d'un lieu à l'autre la remplace, en sortir la retire */
+/** quitter la vue d'ensemble ajoute une étape à l'historique, passer d'un lieu à l'autre la remplace, revenir à l'ensemble la retire */
 function adresse(qs) {
   const url = location.pathname + (qs ? '?' + qs : ''), etape = history.state?.gk;
-  dedans = /^(site|veh|zone|alertes|etage)=/.test(qs); dessineRetour();
+  dedans = /^(site|veh|zone|alertes|etage)=/.test(qs) ? ENSEMBLE : /^couche=(?!energie)/.test(qs) ? 'Vue d’ensemble' : ''; dessineRetour();
   if (cadre) { history.replaceState(history.state, '', url); return; }
   if (attente !== null) { attente = qs; return; }
-  if (dedans) history[etape ? 'replaceState' : 'pushState']({ gk: 1 }, '', url);
+  if (dedans) history[etape ? 'replaceState' : 'pushState']({ gk: 1, seul: seule }, '', url);
   else if (etape) { attente = qs; history.back(); }
-  else history.replaceState(null, '', url);
+  else history.replaceState(seule ? { seul: true } : null, '', url);
 }
 addEventListener('popstate', () => {
-  if (cadre) return;
+  if (cadre) return; document.body.classList.remove('r-ouvert');
   if (attente !== null) { const qs = attente; attente = null; adresse(qs); return; }
-  if (history.state?.gk) applique(location.search.slice(1)); else if (dedans) sortir();
+  if (history.state?.gk) applique(location.search.slice(1)); else if (dedans) on.accueil?.();
 });
 
 // ---------- navigation dans la même page sans recharger ----------
@@ -308,8 +310,8 @@ export function pret() {
 }
 /** la page signale ce qui est sélectionné, le menu suit */
 export function suit(cle, val) {
-  const qs = cle ? `${cle}=${val}` : '';
-  const liens = [...rail.querySelectorAll('a.r-i')].filter(x => x.dataset.q === qs);
+  const qs = cle ? `${cle}=${val}` : '', lien = cle === 'alertes' ? 'alertes=1' : qs;        // chaque alerte a son adresse, le menu n'a qu'une ligne pour toutes
+  const liens = [...rail.querySelectorAll('a.r-i')].filter(x => x.dataset.q === lien);
   const a = liens[0];
   if (a) marque(a); else if (!cle) marque(rail.querySelector('a.r-i[data-q=""]'));
   else marque(null);

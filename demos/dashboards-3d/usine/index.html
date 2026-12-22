@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Pilotage d’une usine en 3D</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
-<link rel="stylesheet" href="../kit/interface.css?v=12">
+<link rel="stylesheet" href="../kit/interface.css?v=13">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -390,7 +390,7 @@ const DIR = () => { const d = camera.position.clone().sub(controls.target).norma
 function flyTo(target, dist, dir = DIR()) { fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), q1: target.clone(), p1: target.clone().addScaledVector(dir, dist) }; }
 function marque(id) { ZONES.forEach(z => { z.sel = z.id === id; z.el.classList.toggle('on', z.sel); }); }
 function selectZone(id) { const z = Z(id); vue = { k: 'zone', id }; marque(id); suit('zone', id); flyTo(z.c.clone().setY(id === 'stock' ? 3 : 0.5), (24 + z.size * 1.45) * kz()); render(); $('right').scrollTop = 0; }
-function selectInc(id) { const i = INC.find(x => x.id === id); arretVisite(); vue = { k: 'inc', id }; marque(i.zone); suit('alertes', 1); flyTo(i.at, 58 * kz()); render(); $('right').scrollTop = 0; }
+function selectInc(id) { const i = INC.find(x => x.id === id); arretVisite(); vue = { k: 'inc', id }; marque(i.zone); suit('alertes', id); flyTo(i.at, 58 * kz()); render(); $('right').scrollTop = 0; }
 function accueil() { arretVisite(); vue = { k: 'tout' }; marque(null); render(); $('right').scrollTop = 0; flyTo(CIBLE, homeDist(), REGARD.clone()); suit(null); }
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 const vise = e => { ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera); return ray.intersectObjects(zonePick, false)[0]; };
@@ -442,10 +442,10 @@ function tick() {
   rendu.rendre(); labels.render(scene, camera); voix.relie();
   requestAnimationFrame(tick);
 }
-addEventListener('resize', () => { camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); renderer.setSize(VW(), VH()); rendu.taille(VW(), VH()); labels.setSize(VW(), VH()); });
+addEventListener('resize', () => { camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); rendu.taille(VW(), VH()); labels.setSize(VW(), VH()); });
 addEventListener('keydown', e => { if (e.key === 'Escape') accueil(); if (e.key === 'Enter' && e.target.matches?.('[role=button]')) e.target.click(); });
 lumiere(); render(); renderClock(); tick();
-nav.zone = id => { arretVisite(); selectZone(id); }; nav.accueil = accueil; nav.alertes = () => selectInc((ouvertes()[0] || INC[0]).id);
+nav.zone = id => { arretVisite(); selectZone(id); }; nav.accueil = accueil; nav.alertes = v => selectInc((INC.find(i => i.id === v) || ouvertes()[0] || INC[0]).id);
 badge('alertes', ouvertes().length);
 if (new URLSearchParams(location.search).get('q')) Object.assign(window, { gk: { minute(m) { simMin = m; lumiere(); }, selectZone, selectInc, accueil, voix, rendu, renderer, camera, controls, scene } });
 pret();
