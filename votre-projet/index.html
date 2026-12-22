@@ -16,10 +16,10 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(()=>{const q=new URLSearchParams(location.search).get('mesure'),S=sessionStorage;if(q==='0')S.removeItem('qm');else if(q!==null)S.setItem('qm','1');if(!S.getItem('qm'))return;const d=[],t0=performance.now();let p=t0,vt=null;addEventListener('pagereveal',e=>{vt=!!e.viewTransition});const f=t=>{d.push([t-p,t]);p=t;if(t<t0+2500)requestAnimationFrame(f);else fin()};requestAnimationFrame(f);const fin=()=>{const l=d.slice(1).filter(x=>x[0]>25),m=d.slice(1).reduce((a,x)=>x[0]>a[0]?x:a,[0,0]),h=JSON.parse(S.getItem('qh')||'[]');h.unshift([location.pathname,l.length,Math.round(m[0]),Math.round(m[1]),Math.round(t0),vt]);S.setItem('qh',JSON.stringify(h.slice(0,7)));const b=document.createElement('pre');b.style.cssText='position:fixed;left:6px;top:6px;z-index:2147483647;margin:0;padding:8px 10px;max-width:94vw;font:11px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.82);color:#a3ff12;border-radius:10px;pointer-events:none;white-space:pre-wrap';const g=document.createElement('canvas').getContext('webgl');b.textContent='Mesure Gravitik (images > 25 ms, 2,5 s)\n'+h.map(x=>x[0]+' : '+x[1]+' perdues, max '+x[2]+' ms à '+x[3]+' ms'+(x[5]===null?'':x[5]?', transition':', sans transition')+', script à '+x[4]+' ms').join('\n')+'\ncompilation à côté : '+!!(g&&g.getExtension('KHR_parallel_shader_compile'))+' | requestIdleCallback : '+('requestIdleCallback' in window)+' | transitions de page : '+('CSSViewTransitionRule' in window)+'\n'+navigator.userAgent.replace(/^Mozilla\/5.0 /,'');document.body.append(b)}})()</script>
-<link rel="stylesheet" href="/style.css?v=f519fc3e">
-<script src="/ui.js?v=c2a65d4d" defer></script><script src="/defile.js?v=aa37e585" defer></script><script src="/shader.js?v=36a80049" defer></script>
+<link rel="stylesheet" href="/style.css?v=b2d16f21">
+<script src="/ui.js?v=01d00106" defer></script><script src="/defile.js?v=aa37e585" defer></script><script src="/shader.js?v=36a80049" defer></script>
 <noscript><style>.w>span,.rv{transform:none!important;opacity:1!important}.media{clip-path:none!important}.media>video,.media>img{transform:none!important}</style></noscript>
-<link rel="stylesheet" href="/votre-projet/projet.css?v=bed0d318"></head>
+<link rel="stylesheet" href="/votre-projet/projet.css?v=311bb1b0"></head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="fb" id="barre"><a class="logo" href="/" aria-label="Gravitik, accueil"><svg class="cube" viewBox="19 13.5 62 72" aria-hidden="true" focusable="false"><path d="M50 15.8 78.1 32 50 48.2 21.9 32Z" fill="currentColor"/><path d="M20.4 34.3 48.4 50.9V83.3L20.4 67.1Z" fill="#9DA3AE"/><path d="M51.6 50.9 79.6 34.3V67.1L51.6 83.3Z" fill="#3F7BFF"/></svg><span>Gravitik</span></a>
@@ -51,7 +51,7 @@
 <details class="vp-d"><summary>Ajouter des plans ou des photos</summary><div class="dz" id="dz"><input accept=".pdf,.jpg,.jpeg,.png" class="dz-i" id="plans" multiple name="plans" type="file"><label class="dz-z" for="plans"><b>Déposez vos plans ou vos photos ici</b><span>ou <u>choisissez des fichiers</u> sur votre appareil</span></label><ul class="dz-l" aria-live="polite"></ul><small class="dz-n">PDF, JPEG ou PNG · 3 fichiers, 10 Mo au total.</small></div></details>
 <input autocomplete="off" hidden name="website" tabindex="-1">
 <div class="dm-e"><button class="btn brille" type="submit">Envoyer mon projet</button></div>
-<p class="notice">Vos coordonnées et documents seront transmis à contact@gravitik.fr pour votre devis. Une copie est conservée par le studio.</p>
+<p class="notice">Vos informations servent uniquement à vous répondre et à préparer votre devis. <a href="/mentions-legales/#donnees">Données personnelles</a></p>
 <p aria-live="polite" class="dm-ok" role="status"></p>
 </form>
 <div class="vp-fin" tabindex="-1" hidden><h2>C’est envoyé.</h2><p></p><small></small></div>
@@ -64,4 +64,4 @@
 <p class="ft-w" aria-hidden="true"><span style="--i:0">G</span><span style="--i:1">r</span><span style="--i:2">a</span><span style="--i:3">v</span><span style="--i:4">i</span><span style="--i:5">t</span><span style="--i:6">i</span><span style="--i:7">k</span></p>
 <div class="ft-b"><span>© 2026 Gravitik</span><a href="/mentions-legales/">Mentions légales</a><a href="/plan-du-site/">Plan du site</a><span>Démos avec données fictives</span><a class="ft-h" href="#contenu">Revenir en haut</a></div>
 </footer></section></div>
-</main><script src="/site.js?v=403f79e2" defer></script><script defer src="/tarifs/depot.js?v=0045c31e"></script><script defer src="/votre-projet/projet.js?v=3fe4e050"></script><script src="/fond.js?v=c999529b" defer></script></body></html>
+</main><script src="/site.js?v=403f79e2" defer></script><script defer src="/tarifs/depot.js?v=0045c31e"></script><script defer src="/votre-projet/projet.js?v=496c185c"></script><script src="/fond.js?v=c999529b" defer></script></body></html>

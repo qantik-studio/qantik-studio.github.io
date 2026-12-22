@@ -11,6 +11,10 @@ id_rsa*
 *credential*
 *.token
 .npmrc
+# Service du formulaire de devis : il ne vit pas dans ce dépôt
+.dev.vars*
+.wrangler/
+wrangler*.toml
 # Outils et éditeurs
 .claude/
 .vscode/

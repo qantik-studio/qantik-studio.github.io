@@ -263,7 +263,7 @@ for (const f of document.querySelectorAll('form.qr')) {
 // droite qui la rouvre. Jamais par-dessus le menu, la fenêtre de démo ni le formulaire du bas ; plus rien après envoi.
 (() => {
   const r = document.getElementById('relance'); if (!r) return;
-  const S = sessionStorage, mail = r.dataset.mail, p = r.querySelector('.rl-p'), f = r.querySelector('.rl-f'), champ = f.querySelector('input');
+  const S = sessionStorage, p = r.querySelector('.rl-p'), f = r.querySelector('.rl-f'), champ = f.querySelector('input');
   const c = r.querySelector('.rl-c'), v = r.querySelector('.rl-v video'), html = document.documentElement;
   const doigt = matchMedia('(pointer: coarse)').matches;
   if (localStorage.getItem('rl-fait')) return;
@@ -290,8 +290,8 @@ for (const f of document.querySelectorAll('form.qr')) {
     const dv = document.getElementById('devis'), choix = dv && dv.querySelector('input[name=type][data-prefixe]');
     if (choix) { choix.checked = true; dv.elements.projet.value = q; choix.dispatchEvent(new Event('change', { bubbles: true })); fermer();
       const cible = document.getElementById('contact') || dv; cible.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
-    location.href = `mailto:${mail}?subject=${encodeURIComponent('Maquette d’essai gratuite')}&body=${encodeURIComponent('Mon projet : ' + q + '\n\n(Page : ' + document.title + ')')}`;
-    r.classList.add('envoye'); localStorage.setItem('rl-fait', '1'); });
+    // 22/12 : sans formulaire sur la page (« L'agence »), la phrase suit le visiteur sur « Votre projet » ; sa messagerie ne s'ouvre plus
+    try { S.setItem('gk-essai', q); } catch (x) {} location.href = '/votre-projet/?essai'; });
   // déclenchement : à la moitié de la page (au milieu du défilement), au plus tôt 8 s après l'arrivée, une fois par visite
   // 14/12 : jamais au milieu d'un geste (la page se figeait sous le doigt) : elle attend que le doigt soit levé et que la page
   // soit immobile depuis 450 ms ; un glissé sur le fond flouté la range en pastille et le défilement continue

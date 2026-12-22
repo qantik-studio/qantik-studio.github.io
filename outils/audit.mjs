@@ -104,7 +104,7 @@ if (!(jours > 30)) problemes.push(`security.txt expire dans ${jours} jour(s) : r
 // secrets : aucun fichier sensible ni clé dans le dépôt (il est public et servi tel quel)
 for (const f of fichiers) {
   if (f === 'outils/audit.mjs') continue; // contient les motifs recherchés
-  if (/(^|\/)(\.env(\..*)?|.*\.(pem|key|p12|pfx)|id_rsa.*|\.npmrc|CLAUDE\.md|AGENTS\.md)$/.test(f)) problemes.push('fichier sensible dans le dépôt : ' + f);
+  if (/(^|\/)(\.env(\..*)?|.*\.(pem|key|p12|pfx)|id_rsa.*|\.npmrc|\.dev\.vars.*|wrangler.*\.toml|CLAUDE\.md|AGENTS\.md)$/.test(f)) problemes.push('fichier sensible dans le dépôt : ' + f);
   if (!/\.(html|js|mjs|css|txt|json|xml|md|webmanifest|svg)$/.test(f) || fs.statSync(path.join(RACINE, f)).size > 3e6) continue;
   const t = lire(f);
   const m = t.match(/(sk_live_[0-9A-Za-z]{16,}|rk_live_[0-9A-Za-z]{16,}|xkeysib-[0-9a-f]{32,}|xsmtpsib-[0-9a-f]{32,}|ghp_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}|sk-ant-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|"service_role"|SUPABASE_SERVICE_ROLE)/);
