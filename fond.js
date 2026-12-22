@@ -44,7 +44,9 @@ void main(){
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't'), uS = gl.getUniformLocation(pr, 's');
   const taille = () => { const k = Math.min(.5, 900 / Math.max(innerWidth, innerHeight)); c.width = Math.round(innerWidth * k); c.height = Math.round(innerHeight * k); gl.viewport(0, 0, c.width, c.height); };
-  taille(); addEventListener('resize', taille);
+  taille();
+  // changer la taille efface la toile (noire) : on la redessine aussitôt, l'animation peut être à l'arrêt (téléphone tourné, barre d'adresse repliée)
+  addEventListener('resize', () => { taille(); dessine(performance.now()); });
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let visibles = 0, actif = true, dernier = 0, t0 = performance.now(), id = 0;
   const dessine = now => { gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, (now - t0) / 1000 + 20); gl.uniform1f(uS, scrollY / innerHeight * .12); gl.drawArrays(gl.TRIANGLES, 0, 3); };
