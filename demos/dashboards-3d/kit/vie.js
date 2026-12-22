@@ -89,9 +89,10 @@ export function rythme(fn, min = 5000, max = 9000) {
 
 /** Ondes au sol, pour montrer où se passe un événement. */
 export function ondes(THREE, scene) {
-  const geo = new THREE.RingGeometry(0.86, 1, 64); geo.rotateX(-Math.PI / 2);
+  const geo = new THREE.RingGeometry(0.93, 1, 72); geo.rotateX(-Math.PI / 2);
   const live = [];
   return {
+    nuit: 0,                                                               // la nuit, l'onde se fait discrète
     at(x, y, z, size = 8, color = 0x2a4a9a) {
       for (let k = 0; k < 2; k++) {
         const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false }));
@@ -104,7 +105,7 @@ export function ondes(THREE, scene) {
         const w = live[i]; w.t += dt / 1.8;
         if (w.t >= 1) { scene.remove(w.m); w.m.material.dispose(); live.splice(i, 1); continue; }
         const k = Math.max(0, w.t);
-        w.m.scale.setScalar(w.size * (0.25 + k * 0.9)); w.m.material.opacity = w.t < 0 ? 0 : 0.85 * (1 - k) ** 1.4;
+        w.m.scale.setScalar(w.size * (0.25 + k * 0.9)); w.m.material.opacity = w.t < 0 ? 0 : 0.85 * (1 - k) ** 1.4 * (1 - 0.72 * this.nuit);
       }
     },
   };

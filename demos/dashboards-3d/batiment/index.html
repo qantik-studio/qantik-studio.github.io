@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Pilotage d’un bâtiment par étage</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
-<link rel="stylesheet" href="../kit/interface.css?v=10">
+<link rel="stylesheet" href="../kit/interface.css?v=12">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -43,13 +43,13 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=13';
+import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=14';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, arbres, circulation, boite, fusion, MOBILE } from '../kit/rendu.js?v=13';
-import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=8';
-import { recit } from '../kit/recit.js?v=3';
+import { degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, arbres, circulation, boite, fusion, nappe as carteLampes, MOBILE } from '../kit/rendu.js?v=14';
+import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=10';
+import { recit } from '../kit/recit.js?v=4';
 
 /* ---------- moteur ---------- */
 const host = document.getElementById('scene');
@@ -83,7 +83,8 @@ pose(new THREE.CircleGeometry(700, 64).rotateX(-Math.PI / 2), grain(M(0xb9b6ae, 
 const RX = [], RZ = [];
 for (let g = -5; g <= 4; g++) { RX.push((g + 0.5) * 39 + 2); RZ.push((g + 0.5) * 40 + 1); }
 const RL = 195, near = (v, L, d = 7.2) => L.some(c => Math.abs(v - c) < d);
-let facU, circ;
+let facU, circ, soir; const glows = [];
+const glow = (c, k, base) => { const m = new THREE.MeshStandardMaterial({ color: base, emissive: c, emissiveIntensity: 0, roughness: 0.5 }); glows.push([m, k]); return m; };
 {
   const roadM = grain(M(0x65686c, { roughness: 0.95 }), { e: 5, f: 0.14 }), walkM = grain(M(0xbdb8ae, { roughness: 0.95 }), { e: 3, f: 0.08, dalle: 1.2, joint: 0.12 });
   const bande = (w, l, x, y, z, m, v) => pose(new THREE.PlaneGeometry(v ? w : l, v ? l : w).rotateX(-Math.PI / 2), m, x, y, z, scene, false);
@@ -140,6 +141,15 @@ let facU, circ;
   for (const [x, z] of [[-12, 11.6], [12, 11.6], [-12, -11.6], [12, -11.6]]) { pose(jar, M(0x8f8b84), x, 0.3, z); pose(haie, grain(M(0x55713f, { roughness: 1 }), { e: 0.6, f: 0.35 }), x, 0.75, z); }
   arbres(scene, [[-12, 11.6, 0.8, 0.8], [12, 11.6, 0.8, 0.8], [-12, -11.6, 0.8, 0.8], [12, -11.6, 0.8, 0.8]]);
 
+  // lampadaires le long des rues, et leur lumière au sol
+  const LP = []; for (const x of RX) for (let z = -150; z < 150; z += 17) if (!near(z, RZ, 7)) LP.push([x + 4.6, z], [x - 4.6, z + 8.5]); for (const z of RZ) for (let x = -150; x < 150; x += 17) if (!near(x, RX, 7)) LP.push([x, z + 4.6], [x + 8.5, z - 4.6]);
+  const pres = LP.filter(([x, z]) => Math.hypot(x, z) < 150), mats = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.09, 5, 6).translate(0, 2.5, 0), M(0x272d36, { roughness: 0.45, metalness: 0.4 }), pres.length), tetes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.8, 0.14, 0.4).translate(0, 5, 0), glow(0xffbe74, 9, 0x3a3f48), pres.length);
+  pres.forEach(([x, z], i) => { o.position.set(x, 0, z); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrix(); mats.setMatrixAt(i, o.matrix); tetes.setMatrixAt(i, o.matrix); }); scene.add(mats, tetes);
+  soir = carteLampes(scene, { taille: 160, x: 0, z: 0, force: 7, couleur: 0xffb35c, dessin({ rond, rect, vide }) {
+    for (const [x, z] of pres) rond(x, z, 9.5, 0.6);
+    for (const [x, z, w, d] of blocks) vide(x, z, w, d); rect(0, 0, 21, 17, 0.8, 6, 0xffbe7a);
+  } });
+
   circ = circulation(scene, [...RX.filter(x => Math.abs(x) < 100).map(x => [x, -170, x, 170]), ...RZ.filter(z => Math.abs(z) < 100).map(z => [-170, z, 170, z])], MOBILE ? 24 : 46);
 }
 
@@ -153,14 +163,14 @@ const alu = M(0xc9ced4, { roughness: 0.35, metalness: 0.65 }), aluS = M(0x2a3038
 // socle : hall vitré double hauteur en retrait, poteaux de pierre, auvent
 const hall = vitrage({ piece: [4, 4.1, 7], trame: 2, force: 0, reflet: 1.3, graine: 60 }); hall.userData.U.gkOcc.value = 0.75;
 pose(new THREE.BoxGeometry(W - 0.6, Y0 - 0.9, D - 0.6), hall, 0, (Y0 - 0.9) / 2 + 0.3, 0, tower); hall.userData.U.gkY0.value = -(Y0 - 0.9) / 2;
-pose(new THREE.BoxGeometry(W + 1.4, 0.7, D + 1.4), pierre, 0, Y0 - 0.35, 0, tower);
+pose(new THREE.BoxGeometry(W + 1.4, 0.7, D + 1.4), pierre, 0, Y0 - 0.35, 0, tower); pose(new THREE.BoxGeometry(W + 0.9, 0.12, D + 0.9), glow(0xffb560, 5, 0xe2ddd3), 0, Y0 - 0.76, 0, tower, false);
 for (let i = 0; i <= 4; i++) for (const s of [-1, 1]) pose(boite(0.7, Y0 - 0.9, 0.7, 0.05), pierre, -W / 2 + i * W / 4, 0.3, s * (D / 2 + 0.2), tower);
 for (let i = 1; i < 3; i++) for (const s of [-1, 1]) pose(boite(0.7, Y0 - 0.9, 0.7, 0.05), pierre, s * (W / 2 + 0.2), 0.3, -D / 2 + i * D / 3, tower);
 pose(boite(6, 0.22, 3, 0.05), aluS, 0, 3.4, D / 2 + 1.9, tower);
 // couronnement : garde-corps vitré, édicule, panneaux solaires inclinés
 const crown = new THREE.Group(); tower.add(crown);
 {
-  pose(new THREE.BoxGeometry(W + 0.5, 0.5, D + 0.5), pierre, 0, 0.25, 0, crown);
+  pose(new THREE.BoxGeometry(W + 0.5, 0.5, D + 0.5), pierre, 0, 0.25, 0, crown); pose(new THREE.BoxGeometry(W + 0.72, 0.14, D + 0.72), glow(0xffb560, 3, 0xc9ced4), 0, 0.56, 0, crown, false);
   pose(new THREE.PlaneGeometry(W - 0.6, D - 0.6).rotateX(-Math.PI / 2), grain(M(0x8f9296, { roughness: 1 }), { e: 0.8, f: 0.2 }), 0, 0.52, 0, crown, false);
   for (const [w, d, x, z] of [[W + 0.5, 0.25, 0, -D / 2 - 0.12], [W + 0.5, 0.25, 0, D / 2 + 0.12], [0.25, D + 0.5, -W / 2 - 0.12, 0], [0.25, D + 0.5, W / 2 + 0.12, 0]]) pose(new THREE.BoxGeometry(w, 1.3, d), alu, x, 1.1, z, crown);
   pose(boite(6, 2.6, 4.6, 0.05), grain(M(0xd5d8db, { roughness: 0.5, metalness: 0.3 }), { nervures: 0.4, f: 0.05 }), -4.4, 0.5, -2.6, crown);
@@ -375,7 +385,7 @@ controls.addEventListener('start', () => fly = null);
 /* ---------- temps ---------- */
 function setDate(d) { date = d; $('date').value = key(d); refresh(); }
 function setHour(h) {
-  hour = h; const e = meteo.maj(h); nuitF = e.nuit; jourF = e.jour; facU.nuit.value = e.nuit;
+  hour = h; const e = meteo.maj(h); nuitF = e.nuit; jourF = e.jour; facU.nuit.value = e.nuit; soir.maj(e.nuit); waves.nuit = e.nuit; for (const [m, k] of glows) m.emissiveIntensity = (0.03 + e.nuit) * k;
   hall.userData.U.gkNuit.value = e.nuit; hall.userData.U.gkJour.value = e.jour;
   for (const f of floors) { const U = f.glass.userData.U; U.gkNuit.value = e.nuit; U.gkJour.value = e.jour; }
   $('slider').value = h; $('hour').textContent = hhmm(h);
@@ -419,8 +429,8 @@ function evenement() {
 /* ---------- la fenêtre unique : une phrase, reliée à l'étage concerné ---------- */
 const posV = new THREE.Vector3(), devant = i => () => posV.set(W / 2, floors[i].y + FH / 2, D / 2);
 const RECOS = {
-  e10: { etage: 9, ou: 'Vega Data · Étage 9', txt: 'La climatisation des serveurs tourne à plein *toute la nuit*.', suite: 'La passer en mode nuit ferait gagner environ *1 480 € par an*.', court: 'climatisation du serveur (É9) en mode nuit', gain: 41 },
-  e7: { etage: 6, ou: 'Plateau partagé · Étage 6', txt: 'Chauffé tous les jours, réservé *2 jours sur 5*.', suite: 'Suivre les réservations ferait gagner environ *960 € par an*.', court: 'chauffage du plateau partagé (É6) calé sur les réservations', gain: 27 },
+  e10: { id: 9, etage: 9, ou: 'Vega Data · Étage 9', txt: 'La climatisation des serveurs tourne à plein *toute la nuit*.', suite: 'La passer en mode nuit ferait gagner environ *1 480 € par an*.', court: 'climatisation du serveur (É9) en mode nuit', gain: 41 },
+  e7: { id: 6, etage: 6, ou: 'Plateau partagé · Étage 6', txt: 'Chauffé tous les jours, réservé *2 jours sur 5*.', suite: 'Suivre les réservations ferait gagner environ *960 € par an*.', court: 'chauffage du plateau partagé (É6) calé sur les réservations', gain: 27 },
 };
 function applique(k) { const r = RECOS[k]; applied[k] = true; toast('Consigne envoyée à la GTB (simulation)'); vie.push({ h: hhmm(hour), txt: 'Consigne appliquée : ' + r.court, gain: r.gain, go: () => select(r.etage) }); refresh(); }
 const reste = () => ['e10', 'e7'].filter(k => !applied[k]);
@@ -429,7 +439,7 @@ const voix = recit({
   sujets() {
     if (layer !== 'energie') {                                                            // occupation, température : la phrase dit où regarder
       const v = Array.from({ length: N }, (_, i) => RAMPS[layer].v(i)), i = v.indexOf(Math.max(...v)), t = layer === 'temperature';
-      return [{ ou: RAMPS[layer].nom, etage: i, txt: t ? `Le plus chaud : ${tenants[i]}, *${fmt(v[i], 1)} °C*.` : v[i] < 3 ? 'La tour est *vide*.' : `Le plus rempli : ${tenants[i]}, *${Math.round(v[i])} %*.`, suite: t ? 'La consigne est fixée à 21 °C.' : `${Math.round(v.reduce((a, b) => a + b, 0) / 100 * 24)} personnes sont présentes dans la tour.`, pos: devant(i), act: ['Entrer dans l’étage', () => select(i)] }];
+      return [{ id: i, ou: RAMPS[layer].nom, etage: i, txt: t ? `Le plus chaud : ${tenants[i]}, *${fmt(v[i], 1)} °C*.` : v[i] < 3 ? 'La tour est *vide*.' : `Le plus rempli : ${tenants[i]}, *${Math.round(v[i])} %*.`, suite: t ? 'La consigne est fixée à 21 °C.' : `${Math.round(v.reduce((a, b) => a + b, 0) / 100 * 24)} personnes sont présentes dans la tour.`, pos: devant(i), act: ['Entrer dans l’étage', () => select(i)] }];
     }
     const L = reste().map(k => ({ ...RECOS[k], lvl: 'warn', pos: devant(RECOS[k].etage), act: ['Appliquer', () => applique(k)] }));
     return L.length ? L : [{ ou: 'Tour Diagonale', txt: 'Les deux réglages sont en place.', suite: 'Économie estimée : environ *2 440 € par an*.' }];
@@ -441,6 +451,12 @@ const voix = recit({
     return { ou, txt: o < 5 ? 'L’étage est *presque vide*.' : `Rempli à *${o} %*, ${fmt(T, 1)} °C.`, suite: `${fmt(power(sel, hour), 1)} kW en ce moment, ${fmt(power(sel, hour) / AREA * 1000)} W/m².` };
   },
   parle(x, choisi) { parle = choisi ? null : x.etage ?? null; paint(); },
+  reperes() {                                                              // trois étages parlants, sur l'arête de la tour
+    const e = (i, val, lvl) => ({ id: i, nom: i > 1 && i < 13 ? `${tenants[i]}, étage ${i}` : i === 1 ? 'Restaurant, étage 1' : tenants[i], val, lvl, pos: () => posV.set(-W / 2, floors[i].y + FH / 2, D / 2), go: () => select(i) }), o = i => { const p = Math.round(occ(i, hour) * 100); return p < 3 ? 'Vide' : `${p} % occupé`; };
+    if (layer !== 'energie') return [12, 6, 1, 9].map(i => e(i, layer === 'temperature' ? `${fmt(temp(i, hour), 1)} °C` : o(i)));
+    return [e(12, `${o(12)}, ${fmt(temp(12, hour), 1)} °C`), applied.e7 ? e(7, o(7)) : e(6, 'Réservé 2 jours sur 5', 'warn'), applied.e10 ? e(10, o(10)) : e(9, 'Serveurs à plein régime', 'warn'), e(1, o(1))];
+  },
+  heure: { lit: () => hour, pose: h => { setHour(h); paint(); }, jour: 14.5, soir: 18.6, fin: () => refresh() },
   courbe: () => Array.from({ length: 49 }, (_, i) => { let t = 0; for (let f = 0; f < N; f++) t += power(f, Math.min(23.9, i / 2)); return t; }), part: () => hour / 24,
 });
 voix.el.querySelector('.rc-p').after($('lgd'));
@@ -448,7 +464,7 @@ setTimeout(evenement, 900); rythme(evenement, 7000, 12000);
 $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '❚❚' : '▶'; $('play').setAttribute('aria-label', playing ? 'Pause' : 'Faire défiler la journée'); };
 
 /* ---------- boucle ---------- */
-const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 2.4, thickness: 3, intensity: 0.95 }, bloom: { force: 0.2, rayon: 0.5, seuil: 1.5 }, cache: [meteo.sky] });
+const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 2.4, thickness: 3, intensity: 0.95 }, bloom: { force: 0.2, rayon: 0.5, seuil: 1.5 }, cache: [meteo.sky, circ.sols] });
 let avant = performance.now(), tt = 0;
 function tick() {
   const t1 = performance.now(), dt = Math.min((t1 - avant) / 1000, 0.05); avant = t1; tt += dt;

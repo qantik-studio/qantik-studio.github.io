@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Pilotage multi-sites en 3D</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
-<link rel="stylesheet" href="../kit/interface.css?v=10">
+<link rel="stylesheet" href="../kit/interface.css?v=12">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -32,13 +32,13 @@
 </footer>
 
 <script type="module">
-import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=13';
+import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=14';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, eau, arbres, circulation, boite, fusion, geoVoiture, poidsLourd, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=13';
-import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=8';
-import { recit } from '../kit/recit.js?v=3';
+import { degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, eau, arbres, circulation, boite, fusion, geoVoiture, nappe, miroir, reflechit, phares, poidsLourd, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=14';
+import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=10';
+import { recit } from '../kit/recit.js?v=4';
 
 /* ---------- moteur ---------- */
 const host = document.getElementById('scene');
@@ -89,7 +89,8 @@ const vitrine = o => { const m = vitrage(o); vitres.push(m.userData.U); return m
 /* ---------- terrain, rues, rivière ---------- */
 const Z0 = 67, Z1 = 93;                                                 // rives
 for (const [a, b] of [[-900, Z0], [Z1, 900]]) sol(1800, b - a, 0, 0, (a + b) / 2, herbe);
-const riv = eau(); sol(1800, Z1 - Z0, 0, -1.5, (Z0 + Z1) / 2, riv);
+const smoke = [], sousEau = [], mir = miroir(-1.5, sousEau), riv = reflechit(eau({ quai: { z: Z0 - 1.6, x0: -180, pas: 16 } }), mir, { force: 0.42, rides: 0.1, flou: 0.6 });
+sousEau.push(sol(1800, Z1 - Z0, 0, -1.5, (Z0 + Z1) / 2, riv));
 for (const [z, s] of [[Z0, 1], [Z1, -1]]) { pose(new THREE.BoxGeometry(1800, 2, 0.8), beton, 0, -0.85, z, scene); sol(1800, 5, 0, 0.03, z - s * 2.9, trott); }
 const RX = [[-184, -210, 46], [-142, -210, 46], [-100, -210, 240], [-58, -210, 46], [-20, -210, 42], [20, -210, 42], [58, -210, 46], [100, -210, 240], [142, -210, 46], [184, -210, 46]];
 const RZ = [-210, -168, -126, -84, -42, 42].map(z => [z, -190, 190]);
@@ -160,6 +161,7 @@ const libre = (x, z, m = 5.6) => !RX.some(([c, a, b]) => Math.abs(x - c) < m && 
   boites(T.map(([m, l, L, r]) => [m.x, m.h, m.z, l, l * 0.42, L, r, m.toit]), grain(M(0xffffff, { roughness: 0.9 }), { e: 0.8, f: 0.2 }), scene, true, pans);
   boites(T.map(([m, l, L, r]) => [m.x + (r ? L * 0.28 : l * 0.2), m.h + l * 0.18, m.z + (r ? l * 0.2 : L * 0.28), 0.7, l * 0.36, 0.7]), M(0x9c7868));
 }
+const lampes = [];
 // arbres d'alignement, quais, campagne
 for (let x = -50; x <= 50; x += 7.2) for (const z of [-36.2, 36.2, -47, 47]) if (Math.abs(Math.abs(x) - 20) > 5) planter(x, z, 0.85);
 for (let z = -33; z <= 33; z += 7.2) for (const x of [-52.2, 52.2, -63.2, 63.2]) if (Math.abs(Math.abs(z) - 12) > 4.5) planter(x, z, 0.85);
@@ -172,8 +174,11 @@ for (let k = 0; k < (MOBILE ? 180 : 420); k++) {
 for (let k = 0; k < 130; k++) { const x = (rnd() - 0.5) * 380, z = 102 + rnd() * 90; if (libre(x, z, 9)) planter(x, z, 1 + rnd() * 0.5); }
 arbres(scene, arbresPres); arbres(scene, arbresLoin, { simple: true });
 {
-  const pts = []; for (let x = -47; x <= 47; x += 14) pts.push([x, -37.8], [x, 37.8], [x, -46.2], [x, 46.2]); for (let z = -28; z <= 28; z += 14) pts.push([-53.8, z], [53.8, z], [-62.2, z], [62.2, z]);
+  const pts = lampes; for (let x = -47; x <= 47; x += 14) pts.push([x, -37.8], [x, 37.8], [x, -46.2], [x, 46.2]); for (let z = -28; z <= 28; z += 14) pts.push([-53.8, z], [53.8, z], [-62.2, z], [62.2, z]);
   for (let x = -180; x <= 180; x += 16) pts.push([x, Z0 - 1.6]);
+  const cote = (v, L) => L.some(([c]) => Math.abs(v - c) < 8);
+  for (const [c, a, b] of RX) for (let z = a + 12; z < b; z += 21) if (!(Math.abs(c) < 60 && Math.abs(z) < 48) && !cote(z, RZ) && !(z > Z0 - 6 && z < Z1 + 6)) pts.push([c + 4.4, z]);
+  for (const [c, a, b] of RZ) for (let x = a + 12; x < b; x += 21) if (!(Math.abs(c) < 50 && Math.abs(x) < 64) && !cote(x, RX)) pts.push([x, c + 4.4]);
   boites(pts.map(([x, z]) => [x, 0, z, 0.14, 4.6, 0.14]), sombre); boites(pts.map(([x, z]) => [x, 4.55, z, 0.8, 0.14, 0.4]), glow(0xffd9a0, 9, 0x3a3f48), scene, false);
 }
 
@@ -205,12 +210,12 @@ function mur(g, w, h, d, x, y, z, o) {                                 // volume
 site('siege', 'Siège Horizon', 'bureau', 0, 0, 15, 15, 53, g => {
   const E = 3.6, n = 11, W = 12, y0 = 5;
   mur(g, 14.4, 4.4, 14.4, 0, 0, 0, { piece: [4.8, 4.4, 7], trame: 2.4, force: 0, graine: 5 });
-  pose(new THREE.BoxGeometry(15.4, 0.6, 15.4), beton, 0, 4.7, 0, g);
+  pose(new THREE.BoxGeometry(15.4, 0.6, 15.4), beton, 0, 4.7, 0, g); pose(new THREE.BoxGeometry(14.9, 0.14, 14.9), glow(0xffb560, 5, 0xcfcbc2), 0, 4.34, 0, g, false);
   mur(g, W, E * n, W, 0, y0, 0, { piece: [3, E, 5], trame: 1.5, force: 0.78, graine: 9 }).material.userData.U.gkTeinte.value.setRGB(0.26, 0.4, 0.58);   // verre teinté le jour, bureaux visibles le soir
   boites(Array.from({ length: n + 1 }, (_, i) => [0, y0 + i * E - 0.18, 0, W + 0.5, 0.36, W + 0.5]), alu, g);
   const L = []; for (let k = 0; k <= 8; k++) for (const s of [-1, 1]) L.push([-W / 2 + k * 1.5, y0, s * (W / 2 + 0.16), 0.09, E * n, 0.32], [s * (W / 2 + 0.16), y0, -W / 2 + k * 1.5, 0.32, E * n, 0.09]);
   boites(L, alu, g);
-  const t = y0 + n * E; pose(boite(7.5, 2.8, 7.5, 0.05), bardG, 0, t, 0, g); boites([[0, t, W / 2, W + 0.4, 1.3, 0.2], [0, t, -W / 2, W + 0.4, 1.3, 0.2], [W / 2, t, 0, 0.2, 1.3, W + 0.4], [-W / 2, t, 0, 0.2, 1.3, W + 0.4]], alu, g);
+  const t = y0 + n * E; pose(boite(7.5, 2.8, 7.5, 0.05), bardG, 0, t, 0, g); boites([[0, t, W / 2, W + 0.4, 1.3, 0.2], [0, t, -W / 2, W + 0.4, 1.3, 0.2], [W / 2, t, 0, 0.2, 1.3, W + 0.4], [-W / 2, t, 0, 0.2, 1.3, W + 0.4]], alu, g); pose(new THREE.BoxGeometry(W + 0.66, 0.16, W + 0.66), glow(0xffb560, 3.2, 0xc6ccd2), 0, t - 0.02, 0, g, false);
   panneaux(g, -4.6, -5, 6, 1, t + 0.3); pose(new THREE.CylinderGeometry(0.06, 0.09, 5, 8), sombre, 0, t + 5.3, 0, g);
 });
 
@@ -227,6 +232,7 @@ site('usine', 'Usine Nord', 'usine', -37, -26, 28, 22, 21, g => {
   const c = vehicule('camion', 0xf1f2f3, g); c.position.set(3.9, 0, 12.4); c.rotation.y = -Math.PI / 2;
 });
 
+const aQuai = [];
 site('entrepot', 'Entrepôt logistique', 'entrepot', 37, -26, 28, 22, 16, g => {
   sol(32, 26, 0, 0.02, 0, asph, g);
   pose(new THREE.BoxGeometry(27, 8.4, 14), bardC, 0, 4.2, -3, g); pose(new THREE.BoxGeometry(27.15, 2, 14.15), bardN, 0, 7, -3, g); pose(new THREE.BoxGeometry(26.4, 0.1, 13.4), toitM, 0, 8.43, -3, g);
@@ -234,7 +240,7 @@ site('entrepot', 'Entrepôt logistique', 'entrepot', 37, -26, 28, 22, 16, g => {
   panneaux(g, -11.4, -7.6, 6, 5, 8.7); boites([[4, 8.4, -6, 1.4, 0.5, 5], [7.5, 8.4, -6, 1.4, 0.5, 5], [11, 8.4, -6, 1.4, 0.5, 5]], M(0xe8eef2, { roughness: 0.3 }), g);
   const Q = [-10.5, -6.3, -2.1, 2.1, 6.3, 10.5];
   boites(Q.map(x => [x, 0.9, 4.05, 3.1, 3.5, 0.3]), sombre, g); boites(Q.map(x => [x, 1.1, 4.12, 2.5, 2.9, 0.3]), blanc, g); boites(Q.map(x => [x, 4.75, 4.3, 3.2, 0.12, 0.9]), glow(0xfff0d0, 2.4, 0x9aa1a8), g);
-  [[0, 0x1b2c5c], [2, 0xf1f2f3], [3, 0x1b2c5c]].forEach(([i, c]) => { const t = vehicule('camion', c, g); t.position.set(Q[i], 0, 8.8); });
+  [[0, 0x1b2c5c], [2, 0xf1f2f3], [3, 0x1b2c5c], [5, 0xf1f2f3], [1, 0xf1f2f3], [4, 0x1b2c5c]].forEach(([i, c]) => { const t = vehicule('camion', c, g); t.position.set(Q[i], 0, 8.8); aQuai.push(t); });   // autant de camions que de quais annoncés
 });
 
 site('magasin', 'Magasin Centre', 'magasin', -37, 25, 26, 20, 13, g => {
@@ -242,7 +248,7 @@ site('magasin', 'Magasin Centre', 'magasin', -37, 25, 26, 20, 13, g => {
   pose(new THREE.BoxGeometry(24, 5.6, 11), bardC, 0, 2.8, -5, g); pose(new THREE.BoxGeometry(23.4, 0.1, 10.4), toitM, 0, 5.62, -5, g);
   boites([[0, 5.6, 0.4, 24.2, 0.7, 0.25], [0, 5.6, -10.4, 24.2, 0.7, 0.25], [12, 5.6, -5, 0.25, 0.7, 11], [-12, 5.6, -5, 0.25, 0.7, 11]], blanc, g);
   mur(g, 20, 3.4, 0.4, 0, 0.1, 0.5, { piece: [5, 3.4, 8], trame: 2.5, force: 0, graine: 31 });
-  pose(new THREE.BoxGeometry(24.4, 0.35, 3), bardN, 0, 3.75, 1.7, g); pose(new THREE.BoxGeometry(7, 1.5, 0.25), glow(0xa3ff12, 0.8, 0xe6f01e), 0, 4.95, 0.75, g);
+  pose(new THREE.BoxGeometry(24.4, 0.35, 3), bardN, 0, 3.75, 1.7, g); pose(new THREE.BoxGeometry(7, 1.5, 0.25), glow(0xa3ff12, 0.8, 0x9cf51a), 0, 4.95, 0.75, g);
   boites([[-6, 5.6, -5, 3, 1.4, 2.4], [2, 5.6, -7, 2.4, 1.2, 2.4], [7, 5.6, -4, 2, 1, 2]], alu, g);
   const L = []; for (let i = 0; i <= 10; i++) L.push([-13 + i * 2.6, 0.03, 9.6, 0.1, 0.02, 4.6]); boites(L, blanc, g, false);
   voitures([0, 1, 3, 4, 6, 8, 9].map(i => [-11.7 + i * 2.6, 9.6, Math.PI / 2 * (i % 2 ? 1 : -1)]), g);
@@ -276,12 +282,19 @@ site('depot', 'Dépôt transports', 'depot', 0, -26.5, 32, 18, 10, g => {
 });
 
 /* ---------- fumée légère de l'usine ---------- */
-const smoke = [];
 {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,.2)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
   const tex = new THREE.CanvasTexture(c), u = sites.find(s => s.id === 'usine').g;
   for (const px of [8, 11.4]) for (let i = 0; i < 9; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xeef0f2, transparent: true, depthWrite: false })); s.userData = { x: px, t: i / 9 + (px > 9 ? 0.05 : 0) }; u.add(s); smoke.push(s); }
 }
+
+/* ---------- lumière du soir : la carte des lampadaires, des vitrines et des quais ---------- */
+const soir = nappe(scene, { taille: 255, x: 0, z: 0, force: 7, couleur: 0xffb35c, dessin({ rond, rect, vide }) {
+  for (const [x, z] of lampes) rond(x, z, Math.hypot(x, z) < 80 ? 9 : 10.5, 0.62);
+  for (const [x, , z, w, , d] of immeubles) vide(x, z, w, d); for (const m of maisons) vide(m.x, m.z, m.w + 0.6, m.d + 0.6);
+  rect(0, 0, 17, 17, 0.75, 7); rect(-37, 28.5, 21, 4, 0.8, 5); rect(35.4, 29.5, 24, 4, 0.75, 5); rect(0, 32.5, 32, 1.5, 0.35, 3); rect(37, -17.5, 24, 5, 0.6, 5, 0xffd9a6); rect(0, -26.5, 30, 14, 0.55, 5, 0xffd9a6); rect(-37, -14.5, 22, 3, 0.5, 5, 0xffd9a6);
+  for (const [x, z, w, d] of [[0, 0, 15.4, 15.4], [-37, -25, 26, 15], [37, -29, 27, 14], [-37, 20, 24, 11], [35.4, 21.8, 25.8, 10], [-11.2, 26, 9.6, 9.6], [0, 26, 9.6, 9.6], [11.2, 26, 9.6, 9.6], [0, -26.5, 30, 13]]) vide(x, z, w, d);
+} });
 
 /* ---------- itinéraires, flotte et circulation ---------- */
 function loop(hx, hz, r, cw = true) {
@@ -305,11 +318,12 @@ const fleet = [
   { id: 'B06', kind: 'bus', name: 'Navette B06', color: 0x1b2c5c, route: 'ringIn', u: 0.85, v: 8.5, mission: 'Navette salariés · boucle', load: 46, next: 'Siège Horizon' },
   { id: 'B07', kind: 'bus', name: 'Navette B07', color: 0xe4e6e9, route: 'ringOut', u: 0.3, v: 8, mission: 'Navette salariés · gare', load: 71, next: 'Dépôt transports' },
 ];
-fleet.forEach(f => { f.g = vehicule(f.kind, f.color); f.g.traverse(o => { if (o.isMesh) { o.userData.veh = f.id; pickables.push(o); } }); });
+const faisc = (p, av) => { const m = new THREE.Mesh(phares.geo, phares.mat); if (av) { m.rotation.y = -Math.PI / 2; m.position.z = av; } p.add(m); return m; }, auSol = [];
+fleet.forEach(f => { f.g = vehicule(f.kind, f.color); f.g.traverse(o => { if (o.isMesh) { o.userData.veh = f.id; pickables.push(o); } }); auSol.push(faisc(f.g, f.kind === 'van' ? 0.8 : 3)); });
 const passants = [];                                                    // voitures anonymes du centre
 ['ringOut', 'ringIn', 'ringOut', 'ringIn', 'inner', 'innerB', 'ringOut', 'ringIn', 'inner', 'ringOut'].forEach((route, i) => {
   const g = new THREE.Group(), c = new THREE.Group(); c.rotation.y = -Math.PI / 2; g.add(c); scene.add(g);
-  pose(VO.corps, new THREE.MeshPhysicalMaterial({ color: PEINTURES[i % PEINTURES.length], roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 }), 0, 0, 0, c); pose(VO.fixes, fixM, 0, 0, 0, c); pose(VO.feux, phare, 0, 0, 0, c, false);
+  pose(VO.corps, new THREE.MeshPhysicalMaterial({ color: PEINTURES[i % PEINTURES.length], roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 }), 0, 0, 0, c); pose(VO.fixes, fixM, 0, 0, 0, c); pose(VO.feux, phare, 0, 0, 0, c, false); auSol.push(faisc(c));
   passants.push({ route, u: (i * 0.137 + 0.61) % 1, v: 9 + (i % 3), g });
 });
 const circ = circulation(scene, [[-100, -205, -100, 235], [100, -205, 100, 235], [-142, -205, -142, 40], [142, -205, 142, 40], [-185, -84, 185, -84], [-185, -126, 185, -126], [-185, -168, 185, -168]], MOBILE ? 26 : 54);
@@ -368,6 +382,7 @@ function siteData(s) {
       break; }
     case 'entrepot': {
       const quais = Math.min(6, Math.round(L * 6.5));
+      aQuai.forEach((t, i) => { t.visible = i < quais; });
       m.push(['Quais occupés', quais + ' / 6', ''], ['Colis expédiés', fmt(Math.round(energyDay(s, Math.floor(h)) * 4.1)), ''], ['Puissance', fmt(E), 'kW'], ['Camions attendus', Math.round(2 + r('c') * 5), '']);
       if (quais >= 6) alerts.push('Tous les quais sont pris, le camion C02 attendra *12 min*.|' + `L’envoyer au quai 3, libéré à ${hhmm(hour + 0.35)}.`);
       reco = `Envoyer C02 au quai 3, libéré à ${hhmm(hour + 0.35)}, plutôt qu’en file d’attente.`;
@@ -495,6 +510,7 @@ let nuitF = 0;
 function applyTime() {
   const e = meteo.maj(hour); nuitF = e.nuit; facU.nuit.value = maisU.nuit.value = e.nuit;
   for (const U of vitres) { U.gkNuit.value = e.nuit; U.gkJour.value = e.jour; U.gkOcc.value = 0.15 + 0.6 * Math.min(1, bell(hour, 13.5, 3.8)); }
+  soir.maj(e.nuit); riv.userData.nuit.value = waves.nuit = e.nuit;
   for (const [m, g] of glows) m.emissiveIntensity = (0.04 + e.nuit) * g;
   $('hour').textContent = hhmm(hour); $('date').value = dayKey(); $('slider').value = hour;
 }
@@ -514,7 +530,7 @@ const EV = [
   { si: h => h >= 19.5 || h < 7, f: () => ({ site: 'siege', txt: `Siège Horizon : ${R(3, 6)} étages vides passés en mode nuit`, gain: R(9, 16) }) },
   { si: h => h > 6 && h < 22, f: () => ({ site: 'usine', txt: 'Usine Nord : compresseur 2 décalé hors pointe de puissance', gain: R(14, 24) }) },
   { si: h => h > 6 && h < 22, f: () => ({ site: 'usine', txt: `Usine Nord : lot ${R(4400, 4499)} terminé, ${(R(8, 14) * 100).toLocaleString("fr-FR")} pièces` }) },
-  { si: h => h > 5 && h < 21, f: () => ({ site: 'entrepot', txt: `Entrepôt logistique : quai ${R(1, 8)} libéré, ${R(12, 26)} palettes chargées` }) },
+  { si: h => h > 5 && h < 21, f: () => ({ site: 'entrepot', txt: `Entrepôt logistique : quai ${R(1, 6)} libéré, ${R(12, 26)} palettes chargées` }) },
   { si: h => h >= 17 || h < 9, f: () => ({ site: 'residence', txt: 'Résidence Les Tilleuls : chaufferie ajustée à la météo, −14 kW', gain: R(5, 9) }) },
   { f: () => ({ site: 'residence', txt: `Résidence Les Tilleuls : fuite d’eau suspectée lot B${R(10, 24)}, gardien prévenu`, lvl: 'warn', rare: 1 }) },
   { si: h => h > 19.9 && h < 21, f: () => ({ site: 'commerces', txt: 'Commerces de la Place : vitrines éteintes à 20 h comme prévu', gain: R(4, 7) }) },
@@ -532,13 +548,19 @@ function evenement() {
 }
 
 /* ---------- la fenêtre unique : une phrase, reliée à l'endroit concerné ---------- */
-const dit = (s, a) => { const [txt, suite] = a.split('|'); return { ou: s.name, txt, suite, lvl: 'alert', pos: () => tmpV.set(s.x, s.labelY, s.z), bas: () => tmpV.set(s.x, 0.3, s.z + Math.max(s.fw, s.fd) * 0.66), site: s.id, act: ['Voir sur place', goSite(s.id)] }; };
+const dit = (s, a) => { const [txt, suite] = a.split('|'); return { ou: s.name, txt, suite, lvl: 'alert', pos: () => tmpV.set(s.x, s.labelY, s.z), bas: () => tmpV.set(s.x, 0.3, s.z + Math.max(s.fw, s.fd) * 0.66), site: s.id, id: s.id, act: ['Voir sur place', goSite(s.id)] }; };
 const tmpV = new THREE.Vector3(), genre = { camion: 'Le camion', bus: 'La navette', van: 'L’utilitaire' };
 function ditVeh(f) {
   const d = vehData(f), n = genre[f.kind] + ' ' + f.id, r = Math.round(4 + d.eta / 3), pos = () => tmpV.set(f.g.position.x, 4, f.g.position.z);
   if (!d.active) return { ou: f.name, txt: `${n} est au dépôt.`, suite: `Prochaine tournée à ${SERVICE[f.kind][0]} h.` };
-  return d.late ? { ou: f.name, txt: `${n} a *${r} min de retard*.`, suite: 'Passer par le boulevard Est ferait gagner 3 min.', lvl: 'warn', pos, demi: 4, act: ['Suivre', () => selectVeh(f.id)] }
+  return d.late ? { ou: f.name, txt: `${n} a *${r} min de retard*.`, suite: 'Passer par le boulevard Est ferait gagner 3 min.', lvl: 'warn', id: f.id, pos, demi: 4, act: ['Suivre', () => selectVeh(f.id)] }
     : { ou: f.name, txt: `${n} arrive dans *${d.eta} min*, à l’heure.`, suite: `Prochain arrêt : ${f.next}.`, pos, demi: 4 };
+}
+// un véhicule caché derrière un immeuble ne porte pas de repère
+const ECRANS = [...immeubles.map(([x, , z, w, h, d]) => [x - w / 2, x + w / 2, h, z - d / 2, z + d / 2]), [-7.7, 7.7, 50, -7.7, 7.7], [-50, -24, 9, -33, -17], [23, 51, 9, -36, -22], [-49, -25, 6, 14, 26], [22, 49, 14, 16, 27], [-16, 16, 17, 21, 31], [-15, 15, 6, -33, -20]];
+function visible(x, y, z) {
+  const o = camera.position, dx = o.x - x, dy = o.y - y, dz = o.z - z;
+  return !ECRANS.some(([a, b, h, c, d]) => { let s = 0, e = 1; for (const [p, q, l, r] of [[x, dx, a, b], [y, dy, 0, h], [z, dz, c, d]]) { const i = (l - p) / q, j = (r - p) / q; s = Math.max(s, Math.min(i, j)); e = Math.min(e, Math.max(i, j)); } return s < e; });
 }
 const voix = recit({
   THREE, camera, vie, detail: 'detail', accueil: ['Toute la ville', () => clearSel()],
@@ -550,9 +572,16 @@ const voix = recit({
     if (!selected) return null;
     if (selected.kind === 'veh') return { ...ditVeh(fleet.find(f => f.id === selected.id)), act: null };
     const s = S(selected.id), d = siteData(s);
-    return d.alerts.length ? { ...dit(s, d.alerts[0]), act: null } : { ou: s.name, txt: `Rien à signaler, *${fmt(d.E)} kW* en ce moment.`, suite: d.reco, pos: () => tmpV.set(s.x, s.labelY, s.z), bas: () => tmpV.set(s.x, 0.3, s.z + Math.max(s.fw, s.fd) * 0.66), site: s.id };
+    return d.alerts.length ? { ...dit(s, d.alerts[0]), act: null } : { ou: s.name, txt: `Rien à signaler, *${fmt(d.E)}\u00a0kW* en ce moment.`, suite: d.reco, pos: () => tmpV.set(s.x, s.labelY, s.z), bas: () => tmpV.set(s.x, 0.3, s.z + Math.max(s.fw, s.fd) * 0.66), site: s.id };
   },
   parle(x) { sites.forEach(s => s.el.classList.toggle('parle', s.id === x.site)); if (!selected) { const s = x.site && S(x.site); ring.visible = !!s; if (s) { ring.position.set(s.x, 0.3, s.z); ring.scale.setScalar(Math.max(s.fw, s.fd) * 0.66); } } },
+  reperes() {                                                              // les lieux qui comptent à cette heure, puis un véhicule en retard
+    const r = (id, val, y, lvl) => { const s = S(id); return { id, nom: s.name, val, lvl, pos: () => tmpV.set(s.x, y, s.z), go: goSite(id) }; }, m = (id, k) => { const x = siteData(S(id)).m.find(q => q[0] === k); return x[1]; };
+    const v = fleet.find(f => onDuty(f) && vehData(f).late), ouvert = hour > 8.5 && hour < 20.5;
+    return [r('siege', m('siege', 'Occupation') > 4 ? `${m('siege', 'Occupation')} % occupé, ${m('siege', 'Puissance')} kW` : `Vide, ${m('siege', 'Puissance')} kW`, 47.5), r('entrepot', `${m('entrepot', 'Quais occupés').replace(' / ', ' quais sur ')} occupés`, 9), v ? { id: v.id, nom: v.name, val: `${Math.round(4 + vehData(v).eta / 3)} min de retard`, lvl: 'warn', pos: () => tmpV.set(v.g.position.x, 3.4, v.g.position.z), vu: () => visible(v.g.position.x, 3.4, v.g.position.z), go: () => selectVeh(v.id) } : null,
+      ouvert ? r('magasin', `${m('magasin', 'Visiteurs / h')} visiteurs par heure`, 6.4) : r('residence', `48 logements, ${m('residence', 'Puissance')} kW`, 18.6)].filter(Boolean);
+  },
+  heure: { lit: () => hour, pose: h => { hour = h; applyTime(); }, jour: 14.5, soir: 18.6, fin: () => refresh() },
   courbe: () => Array.from({ length: 49 }, (_, i) => sites.reduce((t, s) => t + BASE[s.type] * PROFILE[s.type](i / 2), 0)), part: () => hour / 24,
 });
 setTimeout(evenement, 1200); rythme(evenement, 7000, 12000);
@@ -563,7 +592,7 @@ $('prev').onclick = () => jour(-1); $('next').onclick = () => jour(1);
 $('date').onchange = e => { if (e.target.value) { day = new Date(e.target.value + 'T00:00:00Z'); applyTime(); refresh(); } };
 
 /* ---------- boucle ---------- */
-const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 3, thickness: 4, intensity: 0.95 }, bloom: { force: 0.22, rayon: 0.5, seuil: 1.5 }, cache: [meteo.sky, ...smoke] });
+const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 3, thickness: 4, intensity: 0.95 }, bloom: { force: 0.22, rayon: 0.5, seuil: 1.5 }, miroir: mir, cache: [meteo.sky, circ.sols, ...auSol, ...smoke] }); sousEau.push(circ.sols, ...auSol);
 let avant = performance.now(), t = 0;
 const HAUT = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3(), tan = new THREE.Vector3(), ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 function place(o, route, u) { const c = routes[route]; c.getPointAt(u, tmp); c.getTangentAt(u, tan); o.position.set(tmp.x, 0.13, tmp.z); o.rotation.y = Math.atan2(tan.x, tan.z); }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Pilotage d’une usine en 3D</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
-<link rel="stylesheet" href="../kit/interface.css?v=10">
+<link rel="stylesheet" href="../kit/interface.css?v=12">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -28,13 +28,13 @@
 </footer>
 
 <script type="module">
-import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=13';
+import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=14';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { degager, moteur, chaine, ciel, cadreur, vitrage, grain, arbres, circulation, boite, fusion, geoVoiture, poidsLourd, geoPersonne, geoPalette, geoChariot, geoRobot, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=13';
-import { fil, rythme, ondes, tirer } from '../kit/vie.js?v=7';
-import { recit } from '../kit/recit.js?v=3';
+import { degager, moteur, chaine, ciel, cadreur, vitrage, grain, arbres, circulation, boite, fusion, geoVoiture, nappe, miroir, reflechit, poidsLourd, geoPersonne, geoPalette, geoChariot, geoRobot, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=14';
+import { fil, rythme, ondes, tirer } from '../kit/vie.js?v=10';
+import { recit } from '../kit/recit.js?v=4';
 
 /* ---------- moteur ---------- */
 document.documentElement.style.setProperty('--fw', '380px');
@@ -95,15 +95,24 @@ boites(traits, M(0xebe9e2, { roughness: 0.8 }), false);
   arbres(scene, A.filter(p => Math.hypot(p[0], p[1]) < 100)); arbres(scene, A.filter(p => Math.hypot(p[0], p[1]) >= 100), { simple: true, ombre: false });
 }
 const circ = circulation(scene, [[-500, 98, 500, 98]], MOBILE ? 10 : 18);
+// éclairage du soir : la halle en blanc chaud, la cour et la route au lampadaire
+const lampe = new THREE.MeshStandardMaterial({ color: 0x3a3f48, emissive: 0xffc983, emissiveIntensity: 0, roughness: 0.5 }), LP = [];
+for (let x = -78; x <= 78; x += 19.5) LP.push([x, 80], [x, 104]); for (const x of [-78, -70, 70, 78]) for (const z of [-30, 0, 30]) if (Math.abs(x) === 70) LP.push([x, z]);
+boites(LP.map(([x, z]) => [x, 0, z, 0.16, 6, 0.16]), sombre); boites(LP.map(([x, z]) => [x, 5.95, z, 1, 0.16, 0.45]), lampe, false);
+const soir = nappe(scene, { taille: 128, x: 0, z: 22, force: 6.5, couleur: 0xffc07a, dessin({ rond, rect, vide }) {
+  rect(0, 0, 118, 68, 0.36, 1, 0xffd795); for (let x = -50; x <= 50; x += 20) for (let z = -26; z <= 26; z += 17.3) rond(x, z, 12, 0.42, 0xffcd7c);
+  for (const [x, z] of LP) rond(x, z, 13, 0.55, 0xffa550); for (const x of [-52, -40, 27, 33, 39, 45, 51, 57]) rond(x, 39, 6.5, 0.6, 0xffb565);
+} });
 
 /* ---------- bâtiment en coupe : mur du fond plein, pignons en biais, façade basse ---------- */
-sol(120, 70, 0, 0, 0, grain(new THREE.MeshPhysicalMaterial({ color: 0xc4c8ca, roughness: 0.34, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.8 }), { e: 9, f: 0.05, dalle: 6, joint: 0.12, r: 0.12 }));
+const sousSol = [], mir = miroir(0, sousSol), nuits = [];                 // sol en béton ciré : il renvoie les machines et les lampes
+sousSol.push(sol(120, 70, 0, 0, 0, reflechit(grain(new THREE.MeshPhysicalMaterial({ color: 0xc4c8ca, roughness: 0.34, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.8 }), { e: 9, f: 0.05, dalle: 6, joint: 0.12, r: 0.12 }), mir, { force: 0.2, flou: 1.6 })));
 {
   const all = sol(120, 2.8, 0, 0.012, -4.5, grain(M(0xb3b9bd, { roughness: 0.5 }), { e: 5, f: 0.05 })); all.material.polygonOffset = true; all.material.polygonOffsetFactor = -1;
   boites([[0, 0.014, -5.95, 118, 0.008, 0.12], [0, 0.014, -3.05, 118, 0.008, 0.12]], blanc, false);
   const H = 9.5, B = 2.6;
   pose(new THREE.BoxGeometry(121, H, 0.35), bard, 0, H / 2, -35.2); pose(new THREE.BoxGeometry(121.2, 0.35, 0.6), nuit, 0, H, -35.2);
-  const f = vitrage({ piece: [5, 1.5, 4], trame: 2.5, force: 0, graine: 3 }); pose(new THREE.BoxGeometry(112, 1.5, 0.1), f, 0, 7.6, -35, scene, false);
+  const f = vitrage({ piece: [5, 1.5, 4], trame: 2.5, force: 0, graine: 3 }); nuits.push(f.userData.U); pose(new THREE.BoxGeometry(112, 1.5, 0.1), f, 0, 7.6, -35, scene, false);
   const s = new THREE.Shape(); s.moveTo(-35.3, 0); s.lineTo(35.3, 0); s.lineTo(35.3, B); s.lineTo(8, B); s.lineTo(-20, H); s.lineTo(-35.3, H); s.closePath();
   const pg = new THREE.ExtrudeGeometry(s, { depth: 0.35, bevelEnabled: false }).rotateY(-Math.PI / 2); for (const x of [-60.05, 60.4]) pose(pg, bard, x, 0, 0);
   for (const [a, b] of [[-32, 25.5]]) { pose(new THREE.BoxGeometry(b - a, B, 0.35), bard, (a + b) / 2, B / 2, 35.2); pose(new THREE.BoxGeometry(b - a, 0.2, 0.5), nuit, (a + b) / 2, B, 35.2); }
@@ -258,6 +267,7 @@ const INC = [
     at: new THREE.Vector3(42, 2, -12) },
 ];
 const CADENCE = Array.from({ length: 61 }, (_, i) => { const h = 6 + i / 4, creux = (c, l, p) => p * Math.exp(-(((h - c) / l) ** 2)); return 100 * Math.min(1, 0.35 + (h - 6) * 0.9) * Math.min(1, 0.25 + (21 - h) * 1.1) * (1 - creux(10, 0.3, 0.35) - creux(12.75, 0.42, 0.45) - creux(14, 0.22, 0.4) - creux(17.5, 0.3, 0.35)); });   // cadence de la journée, 6 h à 21 h
+let vueH = null;                                                          // aperçu de nuit : la lumière change, l'horloge de l'équipe continue
 let vue = { k: 'tout' }, simMin = 12 * 60 + 41;                         // vue du panneau : tout, zone ou alerte
 
 /* ---------- l'usine vit : l'équipe avance, les incidents se règlent, le fil raconte ---------- */
@@ -317,8 +327,8 @@ const DIT = {
   i1: ['Le transstockeur de l’allée 4 est *à l’arrêt*.', 'Les prélèvements passent par les allées 2 et 3. Reprise estimée à *13 h 10*.'],
   i2: ['La ligne 2 met *18 min de plus* que prévu à changer de format.', 'L’emballage traite d’abord les commandes de la ligne 1.'],
 };
-const ditInc = i => ({ ou: Z(i.zone).name, zone: i.zone, lvl: i.done ? 'ok' : i.lvl, pos: i.id === 'i1' ? () => sommet.set(cranes[3].g.position.x, 10.2, cranes[3].g.position.z) : i.at, demi: 0, txt: i.done ? `Résolu à *${i.done}*.` : DIT[i.id][0], suite: i.done ? i.tl.at(-1)[2] + '.' : DIT[i.id][1], act: ['Voir sur place', () => selectInc(i.id)] });
-const ditZone = z => ({ ou: z.name, zone: z.id, lvl: z.st === 'ok' ? '' : z.st, pos: new THREE.Vector3(z.c.x, 0.5, z.c.z), demi: 0,
+const ditInc = i => ({ id: i.zone, ou: Z(i.zone).name, zone: i.zone, lvl: i.done ? 'ok' : i.lvl, pos: i.id === 'i1' ? () => sommet.set(cranes[3].g.position.x, 10.2, cranes[3].g.position.z) : i.at, demi: 0, txt: i.done ? `Résolu à *${i.done}*.` : DIT[i.id][0], suite: i.done ? i.tl.at(-1)[2] + '.' : DIT[i.id][1], act: ['Voir sur place', () => selectInc(i.id)] });
+const ditZone = z => ({ id: z.id, ou: z.name, zone: z.id, lvl: z.st === 'ok' ? '' : z.st, pos: new THREE.Vector3(z.c.x, 0.5, z.c.z), demi: 0,
   txt: z.id === 'exp' && z.st === 'alert' ? '*11 commandes* risquent de rater le départ de 13 h 20.' : z.id === 'emb' && z.st === 'warn' ? 'L’emballage *attend la ligne 2*.' : z.st === 'ok' ? `Dans les temps, fin estimée à *${z.fin}*.` : z.note,
   suite: z.id === 'exp' && z.st === 'alert' ? 'Le quai 15 est servi en priorité dès la reprise de l’allée 4.' : `${z.run} ${z.run > 1 ? 'tâches' : 'tâche'} en cours, ${z.q} en file.`, act: ['Voir sur place', () => selectZone(z.id)] });
 const voix = recit({
@@ -333,6 +343,15 @@ const voix = recit({
     const i = ouvertes().find(x => x.zone === vue.id); return i ? { ...ditInc(i), act: null } : { ...ditZone(Z(vue.id)), act: null };
   },
   parle(x) { ZONES.forEach(z => z.el.classList.toggle('parle', z.id === x.zone)); },
+  reperes: () => [                                                          // l'état des postes clés, posé sur la machine concernée
+    { id: 'l1', nom: 'Ligne 1', val: '412 bouteilles par heure', pos: new THREE.Vector3(42, 2.6, -26), go: () => selectZone('l1') },
+    { id: 'l2', nom: 'Ligne 2', val: lines[1].running ? '380 bouteilles par heure' : 'Réglage : 18 min de plus', lvl: lines[1].running ? '' : 'warn', pos: new THREE.Vector3(36, 2.6, -12), go: () => selectZone('l2') },
+    { id: 'exp', nom: 'Expédition', val: '7 camions partis sur 12', pos: new THREE.Vector3(45, 1.6, 27), go: () => selectZone('exp') },
+    { id: 'recep', nom: 'Réception', val: '38 palettes reçues', pos: new THREE.Vector3(-46, 1.6, 24), go: () => selectZone('recep') },
+    { id: 'prep', nom: 'Préparation', val: '742 lignes préparées', pos: new THREE.Vector3(10.7, 2.4, -20), go: () => selectZone('prep') },
+    { id: 'emb', nom: 'Emballage', val: '615 colis fermés', pos: new THREE.Vector3(11, 1.6, 22), go: () => selectZone('emb') },
+  ],
+  heure: { lit: () => vueH ?? simMin / 60, pose: h => { vueH = h; lumiere(); renderClock(); }, jour: 12.8, soir: 18.6, fin: h => { if (h < 17) { vueH = null; lumiere(); } renderClock(); } },
   courbe: () => CADENCE, part: () => Math.max(0, Math.min(1, (simMin - 360) / 900)),
 });
 setTimeout(routine, 1500); rythme(routine, 7000, 12000);
@@ -392,14 +411,14 @@ $('tour').onclick = () => {
   let k = 0; selectZone(TOUR[k]); $('tour').textContent = '❚❚'; $('tour').title = 'Arrêter la visite';
   tour = setInterval(() => { k++; if (k >= TOUR.length) return accueil(); selectZone(TOUR[k]); }, 4500);
 };
-function renderClock() { const am = simMin >= 14 * 60; $('clock').textContent = hm(simMin); $('clock').title = am ? 'Équipe d’après-midi, fin 21:00' : 'Équipe du matin, fin 14:00'; }
+function renderClock() { const am = simMin >= 14 * 60; $('clock').textContent = vueH > 17.1 ? 'Nuit' : hm(simMin); $('clock').title = vueH > 17.1 ? 'Aperçu de nuit' : am ? 'Équipe d’après-midi, fin 21:00' : 'Équipe du matin, fin 14:00'; }
 
 /* ---------- boucle ---------- */
-const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 1.8, thickness: 2, intensity: 1 }, bloom: { force: 0.2, rayon: 0.4, seuil: 1.5 }, cache: [meteo.sky] });
+const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 1.8, thickness: 2, intensity: 1 }, bloom: { force: 0.2, rayon: 0.4, seuil: 1.5 }, miroir: mir, cache: [meteo.sky, circ.sols] }); sousSol.push(circ.sols);
 let avant = performance.now(), t = 0, dernier = -1, ciel0 = -9;
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
 const met = (im, i, x, y, z) => { O.position.set(x, y, z); O.rotation.set(0, 0, 0); O.scale.setScalar(1); O.updateMatrix(); im.setMatrixAt(i, O.matrix); };
-function lumiere() { const e = meteo.maj((simMin / 60) % 24); circ.nuit = e.nuit; ciel0 = simMin; }
+function lumiere() { const e = meteo.maj(vueH ?? (simMin / 60) % 24); circ.nuit = waves.nuit = e.nuit; ciel0 = simMin; soir.maj(e.nuit); lampe.emissiveIntensity = e.nuit * 9; ecran.emissiveIntensity = 0.55 + e.nuit * 1.1; for (const U of nuits) { U.gkNuit.value = e.nuit; U.gkJour.value = e.jour; } }
 function tick() {
   const n = performance.now(), dt = Math.min((n - avant) / 1000, 0.05); avant = n; t += dt;
   simMin += dt / 3; const m = Math.floor(simMin); if (m !== dernier) { dernier = m; renderClock(); } if (simMin - ciel0 > 2) lumiere();
