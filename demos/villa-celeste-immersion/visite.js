@@ -27,21 +27,14 @@ function image(src) {
   return cache.get(src)
 }
 const economie = () => !!(navigator.connection && navigator.connection.saveData)
-const dejaDemande = new Set()
-function prechargerVideo(src) {           // réchauffe le cache http, sans rien faire en local
-  if (!src || !enLigne || dejaDemande.has(src)) return
-  if (economie()) return                    // mode économie de données : rien d'avance
-  dejaDemande.add(src)
-  fetch(src).catch(() => dejaDemande.delete(src))
-}
 const attendre = ms => new Promise(r => setTimeout(r, ms))
-function videoPrete(v, delai = 10000) {
-  if (v.readyState >= 3) return Promise.resolve()
-  return new Promise(ok => {
-    const fin = () => { v.removeEventListener('canplay', fin); ok() }
-    v.addEventListener('canplay', fin)
-    setTimeout(fin, delai)
-  })
+const memoire = new Map()
+function enMemoire(src) {                  // fichier entier en mémoire : ensuite, plus rien n'attend le réseau. À défaut, son adresse
+  if (!enLigne) return Promise.resolve(src)
+  if (!memoire.has(src)) memoire.set(src, fetch(src)
+    .then(r => r.ok ? r.blob() : Promise.reject(new Error(r.status))).then(b => URL.createObjectURL(b))
+    .catch(() => { memoire.delete(src); return src }))
+  return memoire.get(src)
 }
 function voileVisible(oui) { voile.classList.toggle('parti', !oui) }
 
@@ -85,23 +78,29 @@ function majInterface() {
   }
   const avecLumiere = D.lumiere && D.lumiere.etape === etape && !occupe
   jour.hidden = !avecLumiere
-  if (!avecLumiere) { curseur.value = 0; lumiere.hidden = true }
+  if (!avecLumiere) { curseur.value = 0; eteindreLumiere() }
   reperes.hidden = occupe
 }
 let attentePrechargement = 0
-function precharger() {                    // étapes voisines, une fois l'écran posé et au repos ; jamais pendant une pièce ou un passage
+function precharger() {                    // la suite probable, une fois l'écran posé et au repos ; jamais pendant une pièce ou un passage
   clearTimeout(attentePrechargement)
-  const curseurVisible = D.lumiere && D.lumiere.etape === etape && !pieceOuverte && !economie()
-  const lumierePrete = curseurVisible && chargerLumiere()   // le curseur est sous les yeux : sa vidéo passe avant les étapes voisines
+  if (economie()) return                    // mode économie de données : rien d'avance
+  const ici = etape, curseurVisible = D.lumiere && D.lumiere.etape === ici && !pieceOuverte
+  const lumierePrete = curseurVisible && enMemoire(D.lumiere.video)   // le curseur est sous les yeux : sa vidéo passe avant le reste
   attentePrechargement = setTimeout(async () => {
+    const suite = [[ici, ici + 1], [ici + 1, ici + 2], [ici, ici - 1]].filter(([a, b]) => D.passages[a + '-' + b])
+    libererClips(suite.map(([a, b]) => D.passages[a + '-' + b]))
     await lumierePrete
-    if (pieceOuverte || occupe) return
-    for (const voisin of [etape - 1, etape + 1]) {
-      if (voisin < 0 || voisin >= D.etapes.length) continue
-      image(D.etapes[voisin].image).catch(() => {})
-      prechargerVideo(D.passages[etape + '-' + voisin])
+    const libre = () => !pieceOuverte && !occupe && etape === ici
+    for (const [a, b] of suite) {           // un à la fois, le plus probable d'abord
+      if (!libre()) return
+      image(D.etapes[b].image).catch(() => {})
+      await enMemoire(D.passages[a + '-' + b])
+      if (!libre()) return                  // rien ne s'ouvre pendant qu'un autre passage se joue
+      await preparerClip(D.passages[a + '-' + b])
     }
-  }, 1200)
+    if (ici > 0) image(D.etapes[ici - 1].image).catch(() => {})
+  }, 500)
 }
 
 /* ---------- passages d'une étape à l'autre ---------- */
@@ -109,20 +108,48 @@ async function poserImage(i) {
   const im = await image(D.etapes[i].image)
   if (vue.src !== im.src) { vue.src = im.src; try { await vue.decode() } catch (_) {} }
 }
-async function jouer(src, suivante) {
-  passage.src = src
-  passage.currentTime = 0
-  await videoPrete(passage)
-  passage.hidden = false
-  let lue = true
-  try { await passage.play() } catch (_) { lue = false }
-  if (lue) await new Promise(ok => {
-    const fin = () => { passage.removeEventListener('ended', fin); ok() }
-    passage.addEventListener('ended', fin)
-    setTimeout(fin, ((passage.duration || 4) + 2) * 1000)
+const clips = new Map()                     // un lecteur par passage, chargé et posé sous l'image fixe avant le clic
+function preparerClip(src) {
+  if (!clips.has(src)) {
+    const v = passage.cloneNode()
+    v.removeAttribute('id')
+    v.muted = true
+    v.hidden = false
+    v.style.zIndex = -1
+    passage.before(v)
+    clips.set(src, { v, pret: enMemoire(src).then(adresse => new Promise(ok => {
+      v.oncanplay = () => ok(v)
+      v.onerror = () => { if (v.getAttribute('src') !== src) v.src = src; else ok(null) }   // copie en mémoire refusée : adresse du fichier
+      v.src = adresse
+    })) })
+  }
+  return clips.get(src).pret
+}
+function libererClips(utiles) {
+  for (const [src, { v }] of clips) if (!utiles.includes(src)) {
+    clips.delete(src)
+    v.oncanplay = v.onerror = null
+    v.removeAttribute('src')
+    v.load()
+    v.remove()
+  }
+}
+async function jouer(src, suivante) {       // faux si le passage n'est pas prêt à temps : un fondu vaut mieux qu'une vidéo qui s'arrête en route
+  const v = await Promise.race([preparerClip(src), attendre(2500)])
+  if (!v) return false
+  try {
+    await Promise.race([v.play(), attendre(1500).then(() => Promise.reject(new Error('Lecture refusée')))])
+  } catch (_) { v.pause(); return false }
+  v.style.zIndex = 1
+  await new Promise(ok => {
+    v.onended = ok
+    setTimeout(ok, ((v.duration || 4) + 2) * 1000)
   })
   await poserImage(suivante)
-  passage.hidden = true
+  await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))   // l'image fixe est peinte avant de retirer la vidéo
+  v.style.zIndex = -1
+  setTimeout(() => { v.currentTime = 0 }, 300)   // prête à resservir ; pas tout de suite, sinon sa première image passe à l'écran
+  return true
 }
 async function fondre(suivante) {
   const im = await image(D.etapes[suivante].image)
@@ -145,9 +172,10 @@ async function aller(cible, direct = false) {
     if (direct) { await fondre(cible); etape = cible }
     while (etape !== cible) {
       const suivante = etape + (cible > etape ? 1 : -1)
-      await image(D.etapes[suivante].image)
       const clip = D.passages[etape + '-' + suivante]
-      if (clip) await jouer(clip, suivante); else await fondre(suivante)
+      if (clip) preparerClip(clip)          // en même temps que l'image d'arrivée
+      await image(D.etapes[suivante].image)
+      if (!clip || !await jouer(clip, suivante)) await fondre(suivante)
       etape = suivante
     }
   } catch (err) {
@@ -161,12 +189,11 @@ async function aller(cible, direct = false) {
 }
 
 /* ---------- lumière du soir au midi ---------- */
-let lumiereEnMemoire = null, lumiereAmorcee = false, lumiereSuit = false
-function chargerLumiere() {                 // vidéo entière en mémoire : ensuite, aucune position du curseur n'attend le réseau
-  if (!enLigne) return Promise.resolve(D.lumiere.video)
-  if (!lumiereEnMemoire) lumiereEnMemoire = fetch(D.lumiere.video)
-    .then(r => r.ok ? r.blob() : Promise.reject(new Error(r.status))).then(b => URL.createObjectURL(b)).catch(() => D.lumiere.video)
-  return lumiereEnMemoire
+let lumiereAmorcee = false, lumiereSuit = false
+function eteindreLumiere() {                // le midi s'efface par-dessus le passage, sans retour brusque au soir
+  if (lumiere.hidden) return
+  const fin = () => { if (!+curseur.value) lumiere.hidden = true }
+  if (lumiere.animate) lumiere.animate([{ opacity: 1 }, { opacity: 0 }], 350).onfinish = fin; else fin()
 }
 function ouvrirLumiere(src) {               // vrai si le navigateur accepte cette source
   return new Promise(ok => {
@@ -193,7 +220,7 @@ async function suivreLumiere() {            // une demande à la fois : la derni
   lumiereSuit = true
   if (!lumiere.src) {
     lumiere.preload = 'auto'
-    if (!await ouvrirLumiere(await chargerLumiere())) await ouvrirLumiere(D.lumiere.video)   // copie en mémoire refusée : adresse du fichier
+    if (!await ouvrirLumiere(await enMemoire(D.lumiere.video))) await ouvrirLumiere(D.lumiere.video)   // copie en mémoire refusée : adresse du fichier
   }
   if (!lumiereAmorcee) {                    // iPhone : une lecture courte autorise ensuite le positionnement
     try { await Promise.race([lumiere.play(), attendre(1500)]); lumiereAmorcee = true } catch (_) {}

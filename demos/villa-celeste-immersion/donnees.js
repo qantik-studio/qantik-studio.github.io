@@ -32,10 +32,10 @@ window.VISITE = {
  ],
  "passages": {
   "0-1": "medias/mer-villa.mp4",
-  "1-2": "medias/villa-rez.mp4",
-  "2-3": "medias/rez-etage.mp4",
-  "3-2": "medias/etage-rez.mp4",
-  "2-1": "medias/rez-villa.mp4"
+  "1-2": "medias/villa-rez-v2.mp4",
+  "2-3": "medias/rez-etage-v2.mp4",
+  "3-2": "medias/etage-rez-v2.mp4",
+  "2-1": "medias/rez-villa-v2.mp4"
  },
  "lumiere": {
   "etape": 2,
