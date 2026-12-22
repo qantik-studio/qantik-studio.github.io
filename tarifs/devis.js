@@ -8,11 +8,6 @@ document.querySelectorAll('[data-pack]').forEach(a=>a.addEventListener('click',(
  if(a.dataset.item){prefix=a.dataset.item+' : ';f.elements.projet.value=prefix+f.elements.projet.value}
  status.textContent=''
 }))
-const carte=document.querySelector('#carte');
-if(carte){
- document.querySelector('.resume a[href="#carte"]').addEventListener('click',()=>carte.open=true)
- if(['#carte','#o-images-film','#o-visite'].includes(location.hash))carte.open=true
-}
 function message(t,err=false){status.textContent=t;status.classList.toggle('error',err);status.scrollIntoView({block:'nearest'})}
 f.addEventListener('submit',async e=>{
  e.preventDefault();if(submit.disabled)return

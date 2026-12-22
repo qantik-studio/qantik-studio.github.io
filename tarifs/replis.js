@@ -1,6 +1,6 @@
 /* Sur téléphone, des blocs secondaires se replient : on voit leur titre et une flèche, le contenu est à un toucher.
    Pages de détail : « Comment ça se passe », « Limites et options », « Quelle formule pour quel résultat ».
-   Accueil : la liste de ce qui est compris dans chaque carte de prix. Sur tablette et ordinateur, rien ne change. */
+   Accueil et page Tarifs : la liste de ce qui est compris dans chaque formule. Sur tablette et ordinateur, rien ne change. */
 (() => {
   let n = 0;
   const fleche = () => { const i = document.createElement('i'); i.className = 'pli-i'; i.setAttribute('aria-hidden', 'true'); return i; };
@@ -16,8 +16,9 @@
     b.addEventListener('click', () => b.setAttribute('aria-expanded', s.classList.toggle('ouvert')));
   }
 
-  if (document.body.classList.contains('flotte')) {
-    document.querySelectorAll('#tarifs .offre ul, #tarifs .g-niv ul').forEach(ul => {
+  const compris = document.querySelectorAll('.flotte #tarifs .offre ul, .flotte #tarifs .g-niv ul, .page.tarifs > .prix > .offre .inc');
+  if (compris.length) {
+    compris.forEach(ul => {
       if (!ul.id) ul.id = 'pli-' + (++n);
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'pli-b';

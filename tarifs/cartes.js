@@ -169,7 +169,7 @@ void main(){
   relance();
 })();
 
-/* Options repliables sur téléphone : le titre de chaque groupe devient un bouton qui ouvre sa liste. */
+/* Options repliables : le titre de chaque groupe devient un bouton qui ouvre sa liste. */
 (() => {
   const groupes = [...document.querySelectorAll('.g-groupe')];
   groupes.forEach((g, i) => {
