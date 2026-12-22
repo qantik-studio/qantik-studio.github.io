@@ -216,7 +216,7 @@ function dessinerPano() {
     const hauteur = 2 * f * T / Math.cos(angle), y = h / 2 - hauteur / 2
     if (u + largeur <= L) ctx.drawImage(P.cylindre, u, 0, largeur, H, x, y, pas, hauteur)
     else {
-      const a = L - u, part = pas * a / largeur
+      const a = L - u, part = Math.round(pas * a / largeur) // pixels entiers : sinon une ligne sombre au raccord
       ctx.drawImage(P.cylindre, u, 0, a, H, x, y, part, hauteur)
       ctx.drawImage(P.cylindre, 0, 0, largeur - a, H, x + part, y, pas - part, hauteur)
     }

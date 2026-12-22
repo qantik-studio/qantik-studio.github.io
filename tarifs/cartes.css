@@ -1,6 +1,6 @@
 /* Page Tarifs : bloc Promoteurs et « Autres prestations » en cartes interactives (20/12/2026).
    Classes préfixées g- pour ne pas croiser celles de style.css. Script : cartes.js. */
-.page.tarifs,.g-promo{--bleu:#2f6bff;--fluo:#eeff1f;--nuit:#07090f}
+.page.tarifs,.g-promo{--bleu:#1b2d66;--fluo:#eeff1f;--nuit:#07090f}
 .g-zone>h2{margin-top:10px}
 .g-zone .g-sous,.g-promo p{max-width:none}
 .g-promo,.g-famille,#carte{scroll-margin-top:100px}
@@ -107,11 +107,11 @@
 .g-btn:hover span::before{transform:translate(110%,-110%)}
 .g-btn:hover span::after{transform:none}
 .g-btn:hover span{transform:scale(1.08)}
-.g-btn.g-essai{background:var(--bleu);color:#fff;box-shadow:0 8px 20px -10px rgba(47,107,255,.9)}
-.g-btn.g-essai:hover{box-shadow:0 14px 30px -10px rgba(47,107,255,.95)}
-.g-btn.g-ex{background:#fff;color:#174dcc;box-shadow:inset 0 0 0 1.5px #b9cbff}
+.g-btn.g-essai{background:var(--bleu);color:#fff;box-shadow:0 8px 20px -10px rgba(27,45,102,.9)}
+.g-btn.g-essai:hover{box-shadow:0 14px 30px -10px rgba(27,45,102,.95)}
+.g-btn.g-ex{background:#fff;color:#0a1122;box-shadow:inset 0 0 0 1.5px #b9cbff}
 .g-btn.g-ex span{background:#e6edff}
-.g-btn.g-ex:hover{box-shadow:inset 0 0 0 1.5px var(--bleu),0 12px 26px -14px rgba(47,107,255,.8)}
+.g-btn.g-ex:hover{box-shadow:inset 0 0 0 1.5px var(--bleu),0 12px 26px -14px rgba(27,45,102,.8)}
 .g-btn.g-devis{background:var(--ink);color:#fff;box-shadow:0 8px 20px -12px rgba(0,0,0,.8)}
 .g-btn.g-devis:hover{box-shadow:0 14px 30px -12px rgba(0,0,0,.85)}
 .g-carte.g-on .g-btn{background:var(--fluo);color:#101010;box-shadow:0 0 0 0 rgba(238,255,31,0),0 10px 30px -8px rgba(238,255,31,.55)}
@@ -162,14 +162,14 @@
 .g-a{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;white-space:nowrap}
 .g-p{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
 .g-lien{font-size:13px;color:#333;text-decoration:underline;text-underline-offset:3px}
-.g-lien:hover{color:#2f6bff}
+.g-lien:hover{color:#1b2d66}
 @media (max-width:900px){.g-opts{grid-template-columns:1fr}.g-options{margin-bottom:64px}}
 @media (max-width:520px){.g-groupe li{grid-template-columns:1fr}.g-a{flex-direction:row;align-items:baseline;gap:14px;justify-content:flex-start}}
 
 
 /* Bandeau au-dessus des trois formules, et grands projets juste à la suite (20/12/2026) */
 .g-gamme{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 14px;font-size:14px}
-.g-gamme b{font-size:15px;font-weight:650;color:#2f6bff}
+.g-gamme b{font-size:15px;font-weight:650;color:#1b2d66}
 .g-gamme span{color:#555}
 .g-zone>.g-promo,.prix~.g-promo{margin-top:28px}
 .g-promo>p+.g-detail{margin-top:-12px}
@@ -178,9 +178,9 @@
 .g-detail span{transition:transform .3s}.g-detail:hover span{transform:translateX(4px)}
 /* Icônes des options et lien vers la page détaillée (20/12/2026) */
 .g-groupe li:has(.g-ic){grid-template-columns:auto minmax(0,1fr) auto}
-.g-ic,.fi-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eef3ff;color:#2f6bff}
+.g-ic,.fi-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eef3ff;color:#1b2d66}
 .g-ic svg,.fi-ic svg{width:21px;height:21px}
-.g-plus{color:#2f6bff;font-weight:650;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.g-plus{color:#1b2d66;font-weight:650;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:800px){.g-groupe li:has(.g-ic){grid-template-columns:auto minmax(0,1fr)}.g-groupe li:has(.g-ic) .g-a{grid-column:2}}
 /* Téléphone et tablette : liens « Essayer » et « Demander » assez grands pour le doigt (20/12/2026) */
 @media (max-width:800px),(hover:none){.g-groupe .g-a{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:6px}.g-groupe .g-a .g-p{margin-right:auto}.g-groupe .g-lien{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #d9d9d4;border-radius:99px;background:#fff;font-size:13.5px;font-weight:600;text-decoration:none}.g-groupe .g-lien.g-dem{background:#0b0b0b;border-color:#0b0b0b;color:#fff}}
@@ -207,7 +207,7 @@
   .g-acc .g-tete i{display:block;grid-column:2;grid-row:1/3;position:relative;width:36px;height:36px;border-radius:12px;background:#f1f2f4;transition:transform .35s cubic-bezier(.32,.72,0,1)}
   .g-acc .g-tete i::before{content:"";position:absolute;left:13px;top:11px;width:8px;height:8px;border-right:2px solid #0a0a0a;border-bottom:2px solid #0a0a0a;transform:rotate(45deg)}
   .g-acc.ouvert .g-tete i{transform:rotate(180deg)}
-  .g-acc .g-tete:focus-visible{outline:2px solid var(--bleu,#2f6bff);outline-offset:-2px;border-radius:28px}
+  .g-acc .g-tete:focus-visible{outline:2px solid var(--bleu,#1b2d66);outline-offset:-2px;border-radius:28px}
   .g-acc ul{padding:0 20px 8px}
   .g-acc:not(.ouvert) ul{display:none}
 }

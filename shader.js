@@ -38,7 +38,7 @@ void main(){
  float bande=.5+.5*sin(f*14.+w.x*6.-T*3.);
  // filaments fins sur les arêtes
  float fil=pow(1.-abs(sin(f*22.+uv.x*2.)),18.)*smoothstep(.42,.7,f);
- vec3 violet=vec3(0.25,0.48,1.00),nuit=vec3(0.05,0.10,0.20),fluo=vec3(0.93,1.00,0.12);
+ vec3 violet=vec3(0.12,0.19,0.44),nuit=vec3(0.05,0.10,0.20),fluo=vec3(0.93,1.00,0.12);
  vec3 col=vec3(.012,.01,.02);
  col+=nuit*soie*1.6;
  col+=violet*pow(soie,1.9)*(.45+.55*bande);
