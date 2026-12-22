@@ -3,93 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Gravitik · Usine Nord, jumeau numérique</title>
+<title>Gravitik · Pilotage d’une usine en 3D</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
-<style>
-@font-face{font-family:Inter;src:url(/fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:Inter;src:url(/fonts/inter-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F}
-:root{--bg:#e4e8ee;--glass:rgba(255,255,255,.74);--line:rgba(30,45,70,.11);--txt:#18202e;--mute:#6b7383;--amber:#c97a06;--red:#d9392e;--ok:#1d9a62;--blue:#3f7bff;--r:16px}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:12.5px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-#scene{position:fixed;inset:0}
-.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.8);border-radius:var(--r);box-shadow:0 12px 40px rgba(30,50,90,.14),inset 0 1px 0 rgba(255,255,255,.9)}
-aside{position:fixed;top:14px;bottom:76px;padding:16px;overflow:auto;scrollbar-width:thin}
-#left{left:14px;width:330px}
-#right{right:14px;width:320px}
-.head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-#left .head{display:none}
-.head img{width:32px;height:32px;border-radius:8px}
-.head b{display:block;font-size:14px}
-.head span{color:var(--mute);font-size:11.5px}
-h2{font-size:10.5px;font-weight:650;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:16px 0 8px}
-h3{font-size:17px;font-weight:650;letter-spacing:-.01em}
-.sum{color:var(--amber);font-size:12px;margin-bottom:10px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{font-size:10.5px;color:var(--mute);font-weight:500;text-align:right;padding:4px 4px 6px}
-th:first-child{text-align:left}
-td{padding:7px 4px;border-top:1px solid var(--line);text-align:right}
-td:first-child{text-align:left;font-weight:600}
-tr.z{cursor:pointer}
-tr.z:hover td{background:rgba(63,123,255,.06)}
-tr.on td{background:rgba(63,123,255,.13)}
-tr.warn td:first-child,tr.warn td:last-child{color:var(--amber)}
-tr.alert td:first-child,tr.alert td:last-child{color:var(--red)}
-tr.note td{border-top:0;padding-top:0;text-align:left;font-weight:400;font-size:11.5px}
-tr.alert.note td{color:var(--red)}
-tr.warn.note td{color:var(--amber)}
-.tag{display:inline-block;font-size:10.5px;font-weight:650;padding:2px 7px;border-radius:6px;background:rgba(255,90,78,.15);color:var(--red);margin-bottom:6px}
-.tag.warn{background:rgba(245,165,36,.15);color:var(--amber)}
-.tag.ok{background:rgba(95,211,148,.14);color:var(--ok)}
-.blk{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
-.blk b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin-bottom:4px;font-weight:650}
-.imp{width:100%;margin-top:4px}
-.imp td,.imp th{text-align:center}
-.imp td:first-child,.imp th:first-child{text-align:left;font-weight:500;color:var(--mute)}
-.good{color:var(--ok)!important;font-weight:650}
-.bad{color:var(--red)!important;font-weight:650}
-.tl{list-style:none;padding:0;margin:6px 0 0}
-.tl li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
-.tl li i{font-style:normal;color:var(--ok)}
-.tl li small{display:block;color:var(--mute);font-size:11px}
-.btn{border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--txt);border-radius:10px;padding:8px 12px;font:600 12.5px Inter,system-ui;cursor:pointer;width:100%}
-.btn:hover{background:#fff}
-.btn.main{background:var(--blue);color:#fff;border-color:var(--blue)}
-.link{background:none;border:0;color:var(--mute);font:600 12px Inter,system-ui;cursor:pointer;padding:0;margin-bottom:10px}
-.link:hover{color:var(--txt)}
-#toinc{color:var(--blue);margin:8px 0 0}
-.cells{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.cells div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.7)}
-.cells small{display:block;color:var(--mute);font-size:11px}
-.cells strong{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
-.cells span{font-size:11px;color:var(--mute);margin-left:3px}
-.alist .al{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px;cursor:pointer}
-.alist .al:hover{background:rgba(255,255,255,.7)}
-.alist .al.on{border-color:rgba(255,90,78,.5)}
-.alist .al.w.on{border-color:rgba(245,165,36,.5)}
-.alist .al.d{opacity:.72}.alist .al.d.on{border-color:rgba(29,154,98,.5)}
-.vie.v-usine{top:14px;left:358px;right:348px}
-@container app (max-width:1000px){.vie.v-usine{right:14px}}
-@container app (max-width:640px){.vie.v-usine{left:10px;right:10px;top:10px}}
-footer{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:8px 10px 8px 16px}
-footer .clock{font-variant-numeric:tabular-nums;font-weight:650}
-footer .clock small{color:var(--mute);font-weight:500;margin-left:6px}
-footer .btn{width:auto}
-.demo{position:fixed;left:50%;transform:translateX(-50%);bottom:2px;color:var(--mute);font-size:10px}
-.zl{pointer-events:auto;cursor:pointer;font:650 11px Inter,system-ui;color:#18202e;background:rgba(255,255,255,.9);border:1px solid #fff;box-shadow:0 4px 14px rgba(30,45,70,.18);padding:4px 8px;border-radius:7px;white-space:nowrap}
-.zl small{display:block;font-weight:500;font-size:10px;color:var(--mute)}
-.zl.warn{border-color:rgba(245,165,36,.7)}.zl.warn small{color:var(--amber)}
-.zl.alert{border-color:rgba(255,90,78,.8)}.zl.alert small{color:var(--red)}
-.zl.on{background:rgba(63,123,255,.9);border-color:#9db8ff}.zl.on small{color:#e6edff}
-.mob{display:none}
-@container app (max-width:1000px){#right{display:none}body.side #right{display:block}body.side #left{display:none}.mob{display:inline-block}}
-/* Téléphone : le panneau ne dépasse pas 30 % de l'écran, la maquette reste visible derrière (demande de Teddy, 21/12). */
-@container app (max-width:640px){#left,#right{top:auto;bottom:96px;height:auto;max-height:30vh;width:auto;left:14px;right:14px}}
-#gk-charge{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(120% 90% at 50% 40%,#f7f9fc 0%,#e7edf4 100%);color:#6f7684;font:500 13px/1.4 Inter,system-ui,sans-serif;transition:opacity .45s ease,visibility .45s}
-#gk-charge img{width:52px;height:52px;border-radius:14px;box-shadow:0 10px 30px rgba(30,50,90,.16);animation:gk-respire 1.6s ease-in-out infinite}
-#gk-charge.fini{opacity:0;visibility:hidden}
-@keyframes gk-respire{50%{transform:scale(.94);opacity:.82}}
-@media (prefers-reduced-motion:reduce){#gk-charge img{animation:none}}
-</style>
+<link rel="stylesheet" href="../kit/interface.css?v=9">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -97,105 +13,104 @@ footer .btn{width:auto}
 <script>setTimeout(function(){var c=document.getElementById('gk-charge');if(c)c.className='fini'},15000)</script>
 <div id="scene"></div>
 
-<aside id="left" class="glass">
-  <div class="head"><img src="../kit/gravitik-icon.svg" alt=""><div><b>Gravitik · Usine Nord</b><span>Jumeau numérique · production et stock</span></div></div>
-  <h2 style="margin-top:0">État des zones</h2>
-  <div class="sum" id="sum"></div>
-  <button class="link mob" id="toinc">Voir les alertes ›</button>
-  <table id="zt"></table>
-</aside>
-<aside id="right" class="glass"></aside>
+<header id="bande" class="carte">
+  <div class="ind"><small>Zones<i> dans les temps</i></small><strong id="k-z"></strong><em id="k-z-d"></em></div>
+  <div class="ind"><small>Arrêts<i> en cours</i></small><strong id="k-ar"></strong><em id="k-ar-d"></em></div>
+  <div class="ind"><small>Tâches<i> en cours</i></small><strong id="k-t"></strong><em id="k-t-d"></em></div>
+</header>
+<strong id="k-gain" class="ok"></strong>
 
-<footer class="glass">
+<aside id="right" class="carte"></aside>
+
+<footer class="carte">
   <span class="clock" id="clock"></span>
-  <button class="btn main" id="tour">Visite guidée</button>
+  <button class="btn" id="tour" title="Visite guidée" aria-label="Visite guidée">▶</button>
 </footer>
-<div class="demo">Données de démonstration</div>
 
 <script type="module">
-import { on as nav, pret, suit, badge, reduire, deplie, VW, VH, OX, OY } from '../kit/rail.js?v=11';
-import { chaine, MOBILE } from '../kit/rendu.js?v=3';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=12';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { fil, rythme, ondes, tirer } from '../kit/vie.js?v=6';
+import { degager, moteur, chaine, ciel, cadreur, vitrage, grain, arbres, circulation, boite, fusion, geoVoiture, poidsLourd, geoPersonne, geoPalette, geoChariot, geoRobot, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=13';
+import { fil, rythme, ondes, tirer } from '../kit/vie.js?v=7';
+import { recit } from '../kit/recit.js?v=3';
 
-/* ---------- moteur (léger : pas de post-traitement, tout instancié) ---------- */
+/* ---------- moteur ---------- */
+document.documentElement.style.setProperty('--fw', '380px');
 const host = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
-renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 2 : 1.5));
-renderer.setSize(VW(), VH());
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-host.appendChild(renderer.domElement);
-const labels = new CSS2DRenderer();
-labels.setSize(VW(), VH());
+const renderer = moteur(host, VW(), VH());
+const labels = new CSS2DRenderer(); labels.setSize(VW(), VH());
 Object.assign(labels.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
-host.appendChild(labels.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xdde4ec);
-scene.fog = new THREE.Fog(0xdde4ec, 230, 460);
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.35;
-renderer.toneMappingExposure = 0.95;
-const camera = new THREE.PerspectiveCamera(34, VW() / VH(), 1, 800);
+host.appendChild(labels.domElement); degager(labels.domElement);
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xdde4ec, 260, 620);
+const camera = new THREE.PerspectiveCamera(28, VW() / VH(), 1, 1000);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = 0.08;
-controls.maxPolarAngle = 1.25; controls.minDistance = 30; controls.maxDistance = 260;
-const HOME = { pos: new THREE.Vector3(18, 118, 128), target: new THREE.Vector3(0, 0, 4) };
-HOME.pos.sub(HOME.target).multiplyScalar(Math.max(1, 1.5 / camera.aspect)).add(HOME.target);
-camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
+Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, maxPolarAngle: 1.3, minDistance: 22, maxDistance: 450 });
+const CIBLE = new THREE.Vector3(0, 0, 3), REGARD = new THREE.Vector3(38, 104, 138).normalize(), homeDist = () => Math.min(440, 242 * Math.max(1, 1.42 / camera.aspect));
+controls.target.copy(CIBLE); camera.position.copy(CIBLE).addScaledVector(REGARD, homeDist());
+const cadre = cadreur(camera, 'recit', VW, VH);
+const meteo = ciel(renderer, scene, camera, { rayon: 800, ombre: 96, expo: 1.08 });
 
-scene.add(new THREE.HemisphereLight(0xf2f6ff, 0x9c9384, 0.85));
-const key = new THREE.DirectionalLight(0xffe0b8, 3.1);
-key.position.set(-95, 85, 60); key.castShadow = true;
-key.shadow.mapSize.setScalar(MOBILE ? 2048 : 4096); key.shadow.radius = 2.5;
-Object.assign(key.shadow.camera, { left: -85, right: 85, top: 85, bottom: -85, near: 20, far: 320 });
-key.shadow.camera.updateProjectionMatrix(); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03;
-scene.add(key);
-
-/* ---------- utilitaires ---------- */
+/* ---------- utilitaires et matières ---------- */
 let sd = 3;
 const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+const pick = a => a[Math.floor(rnd() * a.length)];
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
-function box(w, h, d, x, y, z, mat, parent = scene, shadow = true) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z);
-  m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
+const pose = (geo, mat, x, y, z, p = scene, ombre = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = ombre; m.receiveShadow = true; p.add(m); return m; };
+const sol = (w, d, x, y, z, mat) => pose(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mat, x, y, z, scene, false);
+const O = new THREE.Object3D(), BOX = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+/** boîtes instanciées, posées au sol : [x, y, z, largeur, hauteur, profondeur, rotation, couleur] */
+function boites(L, mat, ombre = true, geo = BOX, p = scene) {
+  const m = new THREE.InstancedMesh(geo, mat, L.length), c = new THREE.Color();
+  L.forEach(([x, y, z, w = 1, h = 1, d = 1, r = 0, col], i) => { O.position.set(x, y, z); O.rotation.set(0, r, 0); O.scale.set(w, h, d); O.updateMatrix(); m.setMatrixAt(i, O.matrix); if (col !== undefined) m.setColorAt(i, c.set(col)); });
+  m.castShadow = ombre; m.receiveShadow = true; p.add(m); return m;
 }
-const o3 = new THREE.Object3D();
-function instanced(geo, mat, items, set, shadow = true) {   // items: tableau ; set(o3, item, i) -> couleur facultative
-  const im = new THREE.InstancedMesh(geo, mat, items.length);
-  items.forEach((it, i) => { o3.position.set(0, 0, 0); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1); const c = set(o3, it, i); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); if (c && c.isColor) im.setColorAt(i, c); });
-  im.castShadow = shadow; im.receiveShadow = true; scene.add(im); return im;
-}
+const alu = M(0xc3c9cf, { roughness: 0.35, metalness: 0.6 }), acier = M(0x7d858e, { roughness: 0.45, metalness: 0.5 }), sombre = M(0x262c35, { roughness: 0.45, metalness: 0.35 }), nuit = M(0x22305a, { roughness: 0.4, metalness: 0.2 });
+const laque = M(0xf0f1f1, { roughness: 0.35, metalness: 0.05 }), blanc = M(0xf1f0ec, { roughness: 0.6 }), tapis = M(0x2a2f37, { roughness: 0.6 }), orange = M(0xc9743a, { roughness: 0.45, metalness: 0.2 });
+const bard = grain(M(0xdcdfe1, { roughness: 0.5, metalness: 0.2 }), { nervures: 1, f: 0.03 }), bardG = grain(M(0xaeb5bb, { roughness: 0.5, metalness: 0.3 }), { nervures: 1, f: 0.05 }), beton = grain(M(0xc9c5bc, { roughness: 0.9 }), { e: 3, f: 0.1 });
+const ecran = new THREE.MeshStandardMaterial({ color: 0x0c1220, emissive: 0x4f7fc4, emissiveIntensity: 0.55, roughness: 0.3 });
+const verre = new THREE.MeshPhysicalMaterial({ color: 0xc8d6de, roughness: 0.06, transparent: true, opacity: 0.24, depthWrite: false }), verreS = new THREE.MeshPhysicalMaterial({ color: 0x18222c, roughness: 0.07, metalness: 0.2, envMapIntensity: 1.6 });
+const vc = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
+const KRAFT = [0xc7a67e, 0xd2b48c, 0xb99670, 0xdcc6a4, 0xe9e6df, 0xc9ced2];
 
-/* ---------- sol, cour, murs ---------- */
-const outside = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), M(0xb4b2a8, { roughness: 1 }));
-outside.rotation.x = -Math.PI / 2; outside.position.y = -0.05; outside.receiveShadow = true; scene.add(outside);
-function gridTex(bg, line, cells) {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
-  g.fillStyle = bg; g.fillRect(0, 0, 512, 512); g.strokeStyle = line; g.lineWidth = 2;
-  for (let i = 0; i <= cells; i++) { const p = i * 512 / cells; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.moveTo(0, p); g.lineTo(512, p); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+/* ---------- site : cour, parking, voisinage ---------- */
+sol(1200, 1200, 0, -0.12, 0, grain(M(0x8b9a6b, { roughness: 1 }), { e: 22, f: 0.2 }));
+const asph = grain(M(0x74777b, { roughness: 0.95 }), { e: 6, f: 0.14 });
+sol(168, 46, 0, -0.04, 57.5, asph); sol(12, 92, -78, -0.05, 2, asph); sol(12, 92, 78, -0.05, 2, asph); sol(168, 14, 0, -0.05, -45, asph); sol(1100, 9, 0, -0.06, 98, asph); sol(10, 20, 62, -0.05, 88, asph);
+sol(1100, 2.4, 0, -0.05, 92, beton); sol(128, 3, 0, -0.03, 36.9, beton);
+const traits = []; for (let x = -540; x < 540; x += 8) traits.push([x, -0.05, 98, 3, 0.01, 0.16]);
+const parkX = []; for (let x = -26; x <= 22; x += 2.7) parkX.push(x);
+for (const x of parkX) traits.push([x, -0.03, 63, 0.12, 0.01, 4.8], [x, -0.03, 72, 0.12, 0.01, 4.8]);
+for (const x of [-58, -52, -46, -40, -34, 27, 33, 39, 45, 51, 57]) traits.push([x, -0.03, 45.5, 0.16, 0.01, 15]);
+boites(traits, M(0xebe9e2, { roughness: 0.8 }), false);
+{
+  const VO = geoVoiture(), L = []; parkX.slice(0, -1).forEach(x => { if (rnd() < 0.8) L.push([x + 1.35, -0.04, 63, 1, 1, 1, Math.PI / 2 * (rnd() < 0.5 ? 1 : -1), pick(PEINTURES)]); if (rnd() < 0.62) L.push([x + 1.35, -0.04, 72, 1, 1, 1, Math.PI / 2 * (rnd() < 0.5 ? 1 : -1), pick(PEINTURES)]); });
+  boites(L, new THREE.MeshPhysicalMaterial({ roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 }), true, VO.corps); boites(L.map(l => l.slice(0, 7)), FIXM, true, VO.fixes);
+  // bâtiments d'activité voisins
+  const V = [[-150, -30, 46, 11, 70, 0], [150, -36, 48, 9, 60, 1], [-60, -98, 70, 10, 46, 1], [48, -100, 84, 12, 48, 0], [-150, 62, 44, 8, 40, 1], [152, 50, 46, 10, 52, 0], [-70, 142, 80, 9, 50, 0], [60, 146, 90, 11, 52, 1], [-190, -120, 60, 10, 60, 0], [190, -130, 70, 11, 60, 1]];
+  for (const s of [0, 1]) { const W = V.filter(v => v[5] === s); boites(W.map(([x, z, w, h, d]) => [x, -0.1, z, w, h, d]), s ? bard : bardG); boites(W.map(([x, z, w, h, d]) => [x, h - 1.6, z, w + 0.3, 1.2, d + 0.3]), nuit); boites(W.map(([x, z, w, h, d]) => [x, h - 0.08, z, w - 1, 0.1, d - 1]), grain(M(0xb0b1b0, { roughness: 1 }), { e: 3, f: 0.12 })); boites(W.flatMap(([x, z, w, h, d]) => [-0.3, 0, 0.3].map(k => [x + k * w, h, z, 3, 1.2, 2.4])), alu); }
+  const A = []; for (let x = -84; x <= 84; x += 8) A.push([x, 85, 1.1], [x + 3, -56, 1.1]); for (let z = -50; z <= 80; z += 9) A.push([-89, z, 1.1], [89, z, 1.1]);
+  for (let k = 0; k < 170; k++) { const a = rnd() * 6.283, d = 175 + rnd() * 260, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(z - 98) > 10 && !V.some(([vx, vz, w, , D]) => Math.abs(x - vx) < w / 2 + 4 && Math.abs(z - vz) < D / 2 + 4)) A.push([x, z, 1.3 + rnd() * 0.7]); }
+  arbres(scene, A.filter(p => Math.hypot(p[0], p[1]) < 100)); arbres(scene, A.filter(p => Math.hypot(p[0], p[1]) >= 100), { simple: true, ombre: false });
 }
-const ft = gridTex('#d3d5d4', '#c2c5c5', 8); ft.repeat.set(15, 9);
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 70), M(0xaeb3b8, { map: ft, roughness: 0.5, metalness: 0.05 }));
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-const yard = new THREE.Mesh(new THREE.PlaneGeometry(150, 42), M(0x777c84, { roughness: 0.95 }));
-yard.rotation.x = -Math.PI / 2; yard.position.set(0, 0.01, 56); yard.receiveShadow = true; scene.add(yard);
-// marquages au sol de la cour
-instanced(new THREE.BoxGeometry(0.25, 0.02, 14), new THREE.MeshBasicMaterial({ color: 0xf6f6f4 }), [-58, -52, -46, -40, -34, 27, 33, 39, 45, 51, 57], (o, x) => o.position.set(x, 0.03, 43), false);
-const parkX = []; for (let x = -24; x <= 20; x += 2.8) parkX.push(x);
-instanced(new THREE.BoxGeometry(0.15, 0.02, 4.6), new THREE.MeshBasicMaterial({ color: 0xf6f6f4 }), parkX.flatMap(x => [[x, 60], [x, 68]]), (o, [x, z]) => o.position.set(x, 0.03, z), false);
-// murs bas (vue en coupe)
-const wallM = M(0xc8ccd3, { roughness: 0.7 });
-box(120.8, 3.2, 0.4, 0, 0, -35.2, wallM); box(0.4, 3.2, 70.8, -60.2, 0, 0, wallM); box(0.4, 3.2, 70.8, 60.2, 0, 0, wallM);
-for (const [a, b] of [[-60.4, -60], [-32, 25.5], [60, 60.4]]) if (b > a) box(b - a, 3.2, 0.4, (a + b) / 2, 0, 35.2, wallM);
-const capM = new THREE.MeshBasicMaterial({ color: 0xffffff });
-box(121, 0.08, 0.5, 0, 3.2, -35.2, capM, scene, false); box(0.5, 0.08, 71, -60.2, 3.2, 0, capM, scene, false); box(0.5, 0.08, 71, 60.2, 3.2, 0, capM, scene, false);
+const circ = circulation(scene, [[-500, 98, 500, 98]], MOBILE ? 10 : 18);
+
+/* ---------- bâtiment en coupe : mur du fond plein, pignons en biais, façade basse ---------- */
+sol(120, 70, 0, 0, 0, grain(new THREE.MeshPhysicalMaterial({ color: 0xc4c8ca, roughness: 0.34, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.8 }), { e: 9, f: 0.05, dalle: 6, joint: 0.12, r: 0.12 }));
+{
+  const all = sol(120, 2.8, 0, 0.012, -4.5, grain(M(0xb3b9bd, { roughness: 0.5 }), { e: 5, f: 0.05 })); all.material.polygonOffset = true; all.material.polygonOffsetFactor = -1;
+  boites([[0, 0.014, -5.95, 118, 0.008, 0.12], [0, 0.014, -3.05, 118, 0.008, 0.12]], blanc, false);
+  const H = 9.5, B = 2.6;
+  pose(new THREE.BoxGeometry(121, H, 0.35), bard, 0, H / 2, -35.2); pose(new THREE.BoxGeometry(121.2, 0.35, 0.6), nuit, 0, H, -35.2);
+  const f = vitrage({ piece: [5, 1.5, 4], trame: 2.5, force: 0, graine: 3 }); pose(new THREE.BoxGeometry(112, 1.5, 0.1), f, 0, 7.6, -35, scene, false);
+  const s = new THREE.Shape(); s.moveTo(-35.3, 0); s.lineTo(35.3, 0); s.lineTo(35.3, B); s.lineTo(8, B); s.lineTo(-20, H); s.lineTo(-35.3, H); s.closePath();
+  const pg = new THREE.ExtrudeGeometry(s, { depth: 0.35, bevelEnabled: false }).rotateY(-Math.PI / 2); for (const x of [-60.05, 60.4]) pose(pg, bard, x, 0, 0);
+  for (const [a, b] of [[-32, 25.5]]) { pose(new THREE.BoxGeometry(b - a, B, 0.35), bard, (a + b) / 2, B / 2, 35.2); pose(new THREE.BoxGeometry(b - a, 0.2, 0.5), nuit, (a + b) / 2, B, 35.2); }
+  // charpente : poteaux acier le long des murs, portiques au fond
+  const P = []; for (let x = -60; x <= 60; x += 12) P.push([x, 0, -34.8, 0.35, H, 0.35]); for (const x of [-25.5, 25.5]) for (const z of [-20, -3.8, 34.6]) P.push([x, 0, z, 0.35, z > 0 ? B : 5, 0.35]);
+  boites(P, acier); boites(P.map(([x, , z]) => [x, 0, z, 0.5, 0.7, 0.5]), M(0xdfe51f, { roughness: 0.6 }), false);
+}
 
 /* ---------- zones ---------- */
 const ZONES = [
@@ -206,187 +121,178 @@ const ZONES = [
   { id: 'recep', name: 'Réception', r: [-58, -32, -3, 33], st: 'ok', run: 2, q: 1, fin: '13:20' },
   { id: 'qc', name: 'Contrôle qualité', r: [-29, -5, -3, 33], st: 'ok', run: 2, q: 1, fin: '13:38' },
   { id: 'emb', name: 'Emballage', r: [-2, 24, -3, 33], st: 'warn', run: 2, q: 3, fin: '13:41', note: 'Attend la ligne 2.' },
-  { id: 'exp', name: 'Expédition', r: [27, 58, -3, 33], st: 'alert', run: 1, q: 3, fin: '13:45', note: 'Quai 15 : départ 13 h 20, 11 commandes menacées.' },
+  { id: 'exp', name: 'Expédition', r: [27, 58, -3, 33], st: 'alert', run: 1, q: 3, fin: '13:45', note: 'Quai 15 : départ 13 h 20, 11 commandes menacées.' },
 ];
-const COL = { ok: 0x3f7bff, warn: 0xf5a524, alert: 0xff5a4e };
+const COL = { ok: 0x22305a, warn: 0xd98300, alert: 0xc5312a };
 const zonePick = [];
 for (const z of ZONES) {
   const [x0, x1, z0, z1] = z.r, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   z.c = new THREE.Vector3(cx, 0, cz); z.size = Math.max(w, d);
-  const bm = new THREE.MeshBasicMaterial({ color: COL[z.st], transparent: true, opacity: z.st === 'ok' ? 0.45 : 0.95 });
-  z.border = [box(w, 0.06, 0.3, cx, 0.02, z0, bm, scene, false), box(w, 0.06, 0.3, cx, 0.02, z1, bm, scene, false), box(0.3, 0.06, d, x0, 0.02, cz, bm, scene, false), box(0.3, 0.06, d, x1, 0.02, cz, bm, scene, false)];
-  z.bm = bm;
-  const tint = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: COL[z.st], transparent: true, opacity: z.st === 'ok' ? 0.0 : 0.08, depthWrite: false }));
-  tint.rotation.x = -Math.PI / 2; tint.position.set(cx, 0.03, cz); tint.userData.zone = z.id; scene.add(tint); zonePick.push(tint); z.tint = tint;
-  const el = document.createElement('div'); el.className = 'zl ' + (z.st === 'ok' ? '' : z.st);
-  el.innerHTML = `${z.name}<small>${z.st === 'ok' ? 'Fin estimée ' + z.fin : z.note.split(':')[0]}</small>`;
-  el.onclick = e => { e.stopPropagation(); selectZone(z.id); };
-  const lab = new CSS2DObject(el); lab.position.set(cx, z.id === 'stock' ? 12 : 7, z0 + 2); scene.add(lab); z.el = el;
+  z.bm = new THREE.MeshBasicMaterial({ color: COL[z.st], transparent: true, opacity: z.st === 'ok' ? 0.35 : 0.95 });
+  for (const [bw, bd, x, y] of [[w, 0.22, cx, z0], [w, 0.22, cx, z1], [0.22, d, x0, cz], [0.22, d, x1, cz]]) { const b = pose(new THREE.PlaneGeometry(bw, bd).rotateX(-Math.PI / 2), z.bm, x, 0.03, y, scene, false); b.receiveShadow = false; }
+  z.tint = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: COL[z.st], transparent: true, opacity: z.st === 'ok' ? 0 : 0.07, depthWrite: false }));
+  z.tint.position.set(cx, 0.025, cz); z.tint.userData.zone = z.id; scene.add(z.tint); zonePick.push(z.tint);
+  const el = document.createElement('div'); el.onclick = e => { e.stopPropagation(); arretVisite(); selectZone(z.id); };
+  const lab = new CSS2DObject(el); lab.position.set(cx, z.id === 'stock' ? 12 : 6.5, z.id === 'stock' ? -30 : z0 + (d > 20 ? 6 : 3)); scene.add(lab); z.el = el; etiquette(z);
 }
+function etiquette(z) { z.el.className = 'tag ' + (z.st === 'ok' ? '' : z.st) + (z.sel ? ' on' : ''); z.el.innerHTML = `${z.name}<small>${z.st === 'ok' ? 'Fin estimée ' + z.fin : (z.note || '').split(':')[0]}</small>`; }
 
 /* ---------- stockage automatisé : racks, palettes, transstockeurs ---------- */
-const aisles = [-29.8, -23.4, -17, -10.6];
-const rows = aisles.flatMap(a => [a - 2.1, a + 2.1]);
-const LV = 5, LH = 1.65, POS = [];
+const aisles = [-29.8, -23.4, -17, -10.6], rows = aisles.flatMap(a => [a - 2.1, a + 2.1]), LV = 5, LH = 1.65, POS = [];
 for (let x = -56; x <= -4.5; x += 1.3) POS.push(x);
+const palG = geoPalette(), milieu = (POS[0] + POS.at(-1)) / 2, lg = POS.at(-1) - POS[0] + 1.4;
 {
-  const ups = [];
-  rows.forEach(z => POS.forEach((x, i) => { if (i % 2 === 0) { ups.push([x - 0.6, z - 0.6], [x - 0.6, z + 0.6]); } }));
-  instanced(new THREE.BoxGeometry(0.12, LV * LH + 0.4, 0.12), M(0x4c6fd1, { roughness: 0.5 }), ups, (o, [x, z]) => o.position.set(x, (LV * LH + 0.4) / 2, z));
-  const beams = []; rows.forEach(z => { for (let l = 1; l <= LV; l++) beams.push([z, l]); });
-  instanced(new THREE.BoxGeometry(POS.at(-1) - POS[0] + 1.3, 0.12, 1.3), M(0xf08a24, { roughness: 0.5 }), beams, (o, [z, l]) => o.position.set((POS[0] + POS.at(-1)) / 2, l * LH - 0.06, z), false);
-  const pal = [], cols = [0xc9a27a, 0xd8b98f, 0xb98b5f, 0xe9dcc8, 0x8fa9c9, 0xd6d0c4].map(c => new THREE.Color(c));
-  rows.forEach(z => POS.forEach(x => { for (let l = 0; l < LV; l++) if (rnd() < 0.86) pal.push([x, l, z]); }));
-  instanced(new THREE.BoxGeometry(1.05, 1.15, 1.1), M(0xffffff, { roughness: 0.9 }), pal, (o, [x, l, z]) => { o.position.set(x, l * LH + 0.04 + 0.575, z); o.scale.y = 0.7 + rnd() * 0.3; o.position.y -= (1 - o.scale.y) * 0.575; return cols[Math.floor(rnd() * cols.length)]; });
+  const ups = [], lisses = [], diag = [], pal = [];
+  for (const z of rows) {
+    POS.forEach((x, i) => { if (i % 2 === 0) { ups.push([x - 0.65, 0, z - 0.6, 0.1, LV * LH + 0.5, 0.1], [x - 0.65, 0, z + 0.6, 0.1, LV * LH + 0.5, 0.1]); for (let l = 0; l < LV; l++) diag.push([x - 0.65, l * LH + 0.8, z, 0.05, 0.05, 1.2]); } });
+    for (let l = 1; l <= LV; l++) for (const s of [-0.55, 0.55]) lisses.push([milieu, l * LH - 0.14, z + s, lg, 0.13, 0.07]);
+    for (const x of POS) for (let l = 0; l < LV; l++) if (rnd() < 0.87) pal.push([x, l * LH + (l ? 0 : 0.03), z, 1, 0.72 + rnd() * 0.42, 1, rnd() < 0.5 ? 0 : Math.PI, pick(KRAFT)]);
+  }
+  boites(ups, nuit); boites(diag, nuit, false); boites(lisses, orange); boites(pal, vc, true, palG);
+  boites(aisles.map(z => [milieu, 0, z, lg + 1, 0.09, 0.16]), acier, false);
 }
+const FEUX = { vert: new THREE.Color(0x35c27a).multiplyScalar(1.6), ambre: new THREE.Color(0xffa52a).multiplyScalar(1.6), rouge: new THREE.Color(0xff3b2e).multiplyScalar(2) };
 const cranes = aisles.map((z, i) => {
   const g = new THREE.Group(); g.position.set(-30, 0, z); scene.add(g);
-  const stuck = i === 3, c = stuck ? 0xff5a4e : 0xf5d24a;
-  box(0.5, LV * LH + 1.2, 0.5, 0, 0, 0, M(c, { roughness: 0.4 }), g);
-  box(1.6, 0.4, 1.4, 0, LV * LH + 1.2, 0, M(c, { roughness: 0.4 }), g);
-  box(1.8, 0.5, 1.4, 0, 0, 0, M(0x2b2d31), g);
-  const car = box(1.3, 0.5, 1.2, 0.6, 2, 0, M(0xe8e8e8), g);
-  const beacon = box(0.4, 0.4, 0.4, 0, LV * LH + 1.6, 0, new THREE.MeshBasicMaterial({ color: stuck ? 0xff3b30 : 0x5fd394 }), g, false);
-  return { g, car, stuck, beacon, ph: rnd() * 6, sp: 0.18 + rnd() * 0.1 };
+  const mat = M(0xeceded, { roughness: 0.35, metalness: 0.2 }), H = LV * LH + 1;
+  pose(boite(2.4, 0.5, 0.9, 0.08), sombre, 0, 0.05, 0, g); for (const x of [-0.75, 0.75]) pose(new THREE.BoxGeometry(0.24, H, 0.3), mat, x, H / 2 + 0.4, 0, g); pose(boite(1.9, 0.4, 0.7, 0.08), mat, 0, H + 0.4, 0, g);
+  const car = new THREE.Group(); g.add(car); pose(boite(1.25, 0.24, 1.15, 0.05), sombre, 0, 0, 0, car); const c = pose(palG, M(0xd2b48c), 0, 0.24, 0, car); c.scale.set(0.95, 0.8, 0.95); pose(boite(0.5, 0.8, 0.5, 0.06), nuit, -1.15, -0.4, 0, g).position.y = 0.6;
+  const beacon = pose(new THREE.CylinderGeometry(0.16, 0.16, 0.36, 12), new THREE.MeshBasicMaterial(), 0, H + 1, 0, g, false);
+  const C = { g, car, beacon, stuck: false, ph: rnd() * 6, sp: 0.18 + rnd() * 0.1, etat(k) { this.stuck = k; beacon.visible = true; beacon.material.color.copy(k ? FEUX.rouge : FEUX.vert); mat.color.set(k ? 0xcf4a3c : 0xeceded); } };
+  C.etat(i === 3); car.position.y = 2.6; return C;
 });
-// rails des allées
-instanced(new THREE.BoxGeometry(POS.at(-1) - POS[0] + 2, 0.08, 0.25), M(0x6b6f78), aisles, (o, z) => o.position.set((POS[0] + POS.at(-1)) / 2, 0.04, z), false);
 
-/* ---------- préparation ---------- */
+/* ---------- préparation : rayonnages légers et bacs ---------- */
 {
-  const shelves = [4, 8.5, 13, 17.5, 22];
-  instanced(new THREE.BoxGeometry(1.3, 2.2, 24), M(0x3a5fbf, { roughness: 0.6 }), shelves, (o, x) => o.position.set(x, 1.1, -19.5));
-  const bins = []; shelves.forEach(x => { for (let z = -31; z <= -8; z += 0.9) for (let l = 0; l < 3; l++) if (rnd() < 0.8) bins.push([x, l, z]); });
-  const bc = [0xf2c14e, 0x5fd394, 0x8fb3ff, 0xe8e8e8].map(c => new THREE.Color(c));
-  instanced(new THREE.BoxGeometry(1.15, 0.45, 0.7), M(0xffffff), bins, (o, [x, l, z]) => { o.position.set(x, 0.35 + l * 0.72, z); return bc[Math.floor(rnd() * bc.length)]; }, false);
+  const X = [4, 8.5, 13, 17.5, 22], ups = [], pl = [], bacs = [];
+  for (const x of X) { for (let z = -31.5; z <= -7.4; z += 2.4) ups.push([x - 0.55, 0, z, 0.06, 2.3, 0.06], [x + 0.55, 0, z, 0.06, 2.3, 0.06]); for (let l = 0; l < 4; l++) pl.push([x, 0.18 + l * 0.6, -19.5, 1.2, 0.04, 24.2]); for (let z = -31.1; z <= -7.8; z += 0.62) for (let l = 0; l < 4; l++) for (const s of [-0.29, 0.29]) if (rnd() < 0.8) bacs.push([x + s, 0.22 + l * 0.6, z, 0.52, 0.3 + rnd() * 0.08, 0.5, 0, pick([0x33457a, 0x5c6a84, 0xd9dcde, 0xd9dcde, 0x8a94a3, 0xc7a67e])]); }
+  boites(ups, acier, false); boites(pl, alu); boites(bacs, M(0xffffff, { roughness: 0.55 }));
 }
 
 /* ---------- lignes de production ---------- */
-const lines = [];
-function line(z, running, accent) {
-  box(30, 0.9, 1.6, 42.5, 0, z, M(0x55595f, { roughness: 0.5 }));
-  box(30, 0.06, 1.3, 42.5, 0.9, z, M(0x30343b, { roughness: 0.4 }), scene, false);
-  const lights = [];
-  for (const [x, w] of [[31, 4], [38.5, 3.5], [46, 4.5], [53.5, 3.5]]) {
-    box(w, 3.2, 4.2, x, 0, z, M(0xd9dbe0, { roughness: 0.5 }));
-    box(w + 0.1, 0.35, 4.3, x, 3.2, z, M(accent, { roughness: 0.4 }));
-    lights.push(box(0.35, 0.8, 0.35, x + w / 2 - 0.4, 3.55, z - 1.6, new THREE.MeshBasicMaterial({ color: running ? 0x5fd394 : 0xf5a524 }), scene, false));
+const convoyeur = (x0, x1, z, w = 1, h = 0.95) => {
+  const L = x1 - x0, c = (x0 + x1) / 2; pose(new THREE.BoxGeometry(L, 0.1, w - 0.16), tapis, c, h - 0.06, z); for (const s of [-1, 1]) pose(new THREE.BoxGeometry(L, 0.2, 0.08), alu, c, h - 0.06, z + s * w / 2);
+  const p = []; for (let x = x0 + 0.4; x < x1; x += 2.2) p.push([x, 0, z - w / 2 + 0.05, 0.08, h - 0.15, 0.08], [x, 0, z + w / 2 - 0.05, 0.08, h - 0.15, 0.08]); boites(p, acier);
+};
+const bouteilleG = fusion([[new THREE.CylinderGeometry(0.1, 0.1, 0.34, 10).translate(0, 0.17, 0), 0x2f5a45], [new THREE.CylinderGeometry(0.035, 0.09, 0.18, 10).translate(0, 0.43, 0), 0x2f5a45], [new THREE.CylinderGeometry(0.104, 0.104, 0.14, 10).translate(0, 0.17, 0), 0xf1efe8], [new THREE.CylinderGeometry(0.04, 0.04, 0.05, 8).translate(0, 0.54, 0), 0xdfe51f]]);
+const cartonG = fusion([[new THREE.BoxGeometry(0.72, 0.56, 0.6).translate(0, 0.28, 0), 0xc7a67e], [new THREE.BoxGeometry(0.725, 0.57, 0.08).translate(0, 0.28, 0), 0xe2d2b4]]);
+const MACH = [[30.8, 3.8], [38.6, 3.4], [46.2, 4.2], [54, 3.4]], lines = [];
+function line(z, running) {
+  convoyeur(27.6, 57.4, z);
+  const feux = [];
+  for (const [x, w] of MACH) {
+    pose(boite(w, 0.35, 3.4, 0.05), sombre, x, 0, z); pose(boite(w, 2.5, 3.3, 0.1), laque, x, 0.35, z); pose(new THREE.BoxGeometry(w + 0.02, 0.34, 3.32), nuit, x, 2.45, z, scene, false);
+    pose(new THREE.BoxGeometry(w * 0.72, 1.05, 0.06), verreS, x - w * 0.06, 1.65, z + 1.66, scene, false); for (const k of [-0.42, -0.06, 0.3]) pose(new THREE.BoxGeometry(0.05, 1.12, 0.1), alu, x + k * w, 1.65, z + 1.67, scene, false);
+    pose(new THREE.BoxGeometry(w * 0.7, 0.05, 2.2), verreS, x, 2.88, z, scene, false); pose(boite(0.8, 0.5, 0.9, 0.06), alu, x - w * 0.3, 2.85, z - 0.9);
+    const p = pose(new THREE.BoxGeometry(0.62, 0.44, 0.07), ecran, x + w / 2 + 0.1, 1.6, z + 2.1, scene, false); p.rotation.x = -0.2; pose(new THREE.BoxGeometry(0.08, 1.4, 0.08), acier, x + w / 2 + 0.1, 0.7, z + 2.05);
+    pose(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8), acier, x + w / 2 - 0.3, 3.1, z - 1.2, scene, false); feux.push(pose(new THREE.CylinderGeometry(0.12, 0.12, 0.42, 12), new THREE.MeshBasicMaterial(), x + w / 2 - 0.3, 3.5, z - 1.2, scene, false));
   }
-  const arm = new THREE.Group(); arm.position.set(42.3, 0, z + 2.6); scene.add(arm);
-  box(1, 0.6, 1, 0, 0, 0, M(0xf08a24), arm);
-  const a1 = new THREE.Group(); a1.position.y = 0.6; arm.add(a1);
-  box(0.4, 2.4, 0.4, 0, 0, 0, M(0xf08a24), a1);
-  const a2 = new THREE.Group(); a2.position.y = 2.4; a1.add(a2);
-  box(0.3, 0.3, 2, 0, 0, 1, M(0xf08a24), a2);
-  const cartons = new THREE.InstancedMesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), M(0xc9a27a), 16); cartons.castShadow = true; scene.add(cartons);
-  lines.push({ z, running, cartons, arm, a1, a2, lights, off: rnd() });
+  // cellule robotisée : palettisation, protégée par un vitrage
+  const arm = new THREE.Group(); arm.position.set(42.4, 0, z + 2.3); scene.add(arm);
+  pose(new THREE.CylinderGeometry(0.42, 0.5, 0.45, 20), sombre, 0, 0.22, 0, arm); const a1 = new THREE.Group(); a1.position.y = 0.5; arm.add(a1);
+  pose(boite(0.5, 0.5, 0.6, 0.12), orange, 0, -0.1, 0, a1); pose(boite(0.26, 1.5, 0.3, 0.1), orange, 0, 0.2, 0, a1); const a2 = new THREE.Group(); a2.position.y = 1.6; a1.add(a2);
+  pose(new THREE.CylinderGeometry(0.2, 0.2, 0.44, 16).rotateZ(Math.PI / 2), sombre, 0, 0, 0, a2); pose(boite(0.2, 0.22, 1.5, 0.08), orange, 0, -0.1, -0.75, a2); pose(new THREE.BoxGeometry(0.5, 0.12, 0.4), sombre, 0, -0.2, -1.45, a2);
+  const n = 40, bout = new THREE.InstancedMesh(bouteilleG, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.2, clearcoat: 0.6 }), n), cart = new THREE.InstancedMesh(cartonG, vc, 9); bout.frustumCulled = cart.frustumCulled = false; bout.castShadow = cart.castShadow = true; scene.add(bout, cart);
+  const L = { z, running, bout, cart, arm, a1, a2, feux, av: rnd(), etat(k) { this.running = k; feux.forEach((f, i) => { f.visible = true; f.material.color.copy(k ? FEUX.vert : FEUX.ambre); }); } }; L.etat(running); lines.push(L);
 }
-line(-27, true, 0x3f7bff); line(-12, false, 0x3f7bff);
+line(-28, true); line(-13, false);
 
 /* ---------- réception, contrôle qualité, emballage, expédition ---------- */
+const convoi = [];
 {
-  const pc = [0xc9a27a, 0xd8b98f, 0xe9dcc8, 0x8fa9c9].map(c => new THREE.Color(c));
-  const staged = [];
-  for (let x = -56; x <= -36; x += 2.2) for (let z = 4; z <= 26; z += 2.4) if (rnd() < 0.55) staged.push([x, z]);
-  for (let lane = 0; lane < 5; lane++) for (let z = 4; z <= 28; z += 2.2) if (rnd() < (lane >= 3 ? 0.95 : 0.6)) staged.push([30 + lane * 6, z]);
-  instanced(new THREE.BoxGeometry(1.4, 1.3, 1.4), M(0xffffff, { roughness: 0.9 }), staged, (o, [x, z]) => { o.position.set(x, 0.65, z); o.scale.y = 0.7 + rnd() * 0.5; o.position.y *= o.scale.y; return pc[Math.floor(rnd() * pc.length)]; });
-  // contrôle qualité
-  for (const [x, z] of [[-24, 6], [-14, 6], [-24, 18], [-14, 18]]) { box(6, 0.9, 2.4, x, 0, z, M(0xe3e5ea, { roughness: 0.5 })); box(0.2, 2.6, 2.8, x + 3.6, 0, z, M(0x3f7bff)); box(1.2, 0.3, 2.8, x + 3.6, 2.6, z, M(0x3f7bff)); }
-  box(4, 2.4, 6, -9, 0, 28, M(0x9aa0ab, { roughness: 0.4 }));
-  // emballage
-  for (const x of [3, 11, 19]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 0.3, 24), M(0x5f636b)); c.position.set(x, 0.15, 10); c.receiveShadow = true; scene.add(c); box(0.4, 3.4, 0.4, x + 2.2, 0, 10, M(0xf08a24)); }
-  box(24, 0.9, 1.4, 11, 0, 22, M(0x55595f));
-  instanced(new THREE.BoxGeometry(0.9, 0.7, 0.9), M(0xc9a27a), Array.from({ length: 12 }, (_, i) => i), (o, i) => o.position.set(1 + i * 1.9, 1.25, 22));
-  // quais et camions
-  const doorX = [-55, -49, -43, -37, 30, 36, 42, 48, 54];
-  doorX.forEach((x, i) => {
-    const late = x === 48 || x === 54;
-    box(3.6, 0.15, 0.6, x, 3.2, 35.2, new THREE.MeshBasicMaterial({ color: late ? 0xff5a4e : 0x5b5f67 }), scene, false);
-    if (i === 2 || i === 6) return;
-    const t = new THREE.Group(); t.position.set(x, 0, 44); scene.add(t);
-    box(2.5, 3, 12, 0, 0.6, 0, M(i < 4 ? 0xe8e8ea : (late ? 0xd9d9dc : 0x3f7bff), { roughness: 0.6 }), t);
-    box(2.4, 2.4, 2.6, 0, 0.5, 7.6, M(0x2b2e35, { roughness: 0.4 }), t);
-    box(2.2, 0.8, 0.1, 0, 2.1, 8.92, M(0x9bb7d9, { roughness: 0.1 }), t, false);
-  });
-  // parking
-  const cars = []; parkX.slice(0, -1).forEach(x => { if (rnd() < 0.7) cars.push([x + 1.4, 60]); if (rnd() < 0.55) cars.push([x + 1.4, 68]); });
-  const cc = [0xe8e8ea, 0x2b2e35, 0x9aa0ab, 0x5a6a8a, 0xb04a3c].map(c => new THREE.Color(c));
-  instanced(new THREE.BoxGeometry(1.7, 1.2, 4), M(0xffffff, { roughness: 0.4 }), cars, (o, [x, z]) => { o.position.set(x, 0.6, z); return cc[Math.floor(rnd() * cc.length)]; });
+  const st = [], voies = [];
+  for (let x = -56; x <= -36; x += 2.4) for (let z = 5; z <= 26; z += 2.3) if (rnd() < 0.5 && Math.abs(x + 45) > 3) st.push([x, 0, z, 1.25, 0.95 + rnd() * 0.4, 1.25, 0, pick(KRAFT)]);
+  for (let k = 0; k < 5; k++) { for (let z = 4.5; z <= 28; z += 1.75) if (rnd() < (k >= 3 ? 0.95 : 0.55)) st.push([30 + k * 6, 0, z, 1.25, 0.95 + rnd() * 0.4, 1.25, 0, pick(KRAFT)]); for (const s of [-1.1, 1.1]) voies.push([30 + k * 6 + s, 0.015, 16, 0.09, 0.006, 26]); }
+  boites(st, vc, true, palG); boites(voies, blanc, false);
+  // contrôle qualité : postes de travail, écrans, laboratoire vitré
+  for (const [x, z] of [[-24, 7], [-13.5, 7], [-24, 18], [-13.5, 18]]) {
+    pose(boite(5, 0.07, 1.5, 0.03), blanc, x, 0.88, z); boites([[-2.3, -0.6], [2.3, -0.6], [-2.3, 0.6], [2.3, 0.6]].map(([a, b]) => [x + a, 0, z + b, 0.07, 0.88, 0.07]), acier); pose(new THREE.BoxGeometry(5, 0.05, 0.4), alu, x, 1.9, z - 0.6); boites([-2.4, 2.4].map(a => [x + a, 0.9, z - 0.7, 0.05, 1.05, 0.05]), acier);
+    pose(new THREE.BoxGeometry(0.75, 0.45, 0.04), ecran, x - 1.2, 1.32, z - 0.45, scene, false); pose(boite(0.9, 0.55, 0.7, 0.06), laque, x + 1.2, 0.95, z - 0.1); boites([[x - 0.1, 0.95, z + 0.1, 0.4, 0.22, 0.4], [x + 0.3, 0.95, z - 0.3, 0.3, 0.3, 0.3]], M(0xc7a67e));
+  }
+  pose(new THREE.BoxGeometry(6, 2.5, 0.05), verre, -9.5, 1.25, 25, scene, false); pose(new THREE.BoxGeometry(0.05, 2.5, 6), verre, -12.5, 1.25, 28, scene, false); pose(new THREE.BoxGeometry(0.05, 2.5, 6), verre, -6.5, 1.25, 28, scene, false); boites([[-12.5, 25], [-6.5, 25], [-9.5, 25], [-12.5, 31], [-6.5, 31]].map(([x, z]) => [x, 0, z, 0.08, 2.55, 0.08]), alu);
+  pose(boite(2.2, 1.5, 1.4, 0.08), laque, -9.6, 0, 29, scene); pose(new THREE.BoxGeometry(1, 0.6, 0.05), verreS, -9.9, 1, 28.28, scene, false); pose(boite(1.6, 0.9, 0.8, 0.04), blanc, -11.2, 0, 26.6);
+  // emballage : filmeuses à plateau et convoyeur de sortie
+  for (const x of [3.5, 11, 18.5]) { pose(new THREE.CylinderGeometry(1.25, 1.35, 0.14, 40), acier, x, 0.07, 10); pose(boite(0.45, 2.9, 0.5, 0.06), laque, x + 1.9, 0, 10); pose(new THREE.BoxGeometry(0.46, 0.3, 0.51), nuit, x + 1.9, 2.5, 10, scene, false); const b = pose(boite(0.36, 0.7, 0.4, 0.05), sombre, x + 1.55, 1, 10); const p = pose(palG, new THREE.MeshPhysicalMaterial({ color: 0xe9e6df, roughness: 0.25, clearcoat: 0.7 }), x, 0.14, 10); p.scale.set(1.2, 1.35, 1.2); convoi.push({ p, b, ph: x }); }
+  convoyeur(-0.5, 22.5, 22, 1.1);
+  const cs = new THREE.InstancedMesh(cartonG, vc, 14); cs.castShadow = true; cs.frustumCulled = false; scene.add(cs); convoi.cartons = cs;
+  // quais, portes et camions
+  const X = [-55, -49, -43, -37, 30, 36, 42, 48, 54], phare = M(0xdfe3e8), arr = M(0x7c1a16);
+  boites(X.flatMap(x => [[x - 1.75, 0, 35.2, 0.3, 3.6, 0.5], [x + 1.75, 0, 35.2, 0.3, 3.6, 0.5], [x, 3.5, 35.2, 3.8, 0.4, 0.5]]), sombre); boites(X.map(x => [x, 0.01, 34, 2.6, 0.05, 2]), acier, false);
+  const murs = []; for (const L of [[-60, -55, -49, -43, -37, -32], [25.5, 30, 36, 42, 48, 54, 60]]) for (let i = 0; i < L.length - 1; i++) { const a = L[i] + (i ? 1.9 : 0), b = L[i + 1] - (i < L.length - 2 ? 1.9 : 0); if (b - a > 0.1) murs.push([(a + b) / 2, 0, 35.2, b - a, 2.6, 0.35]); } boites(murs, bard);
+  X.forEach((x, i) => { if (i === 2 || i === 6) return; const t = poidsLourd('semi', i < 4 ? 0xf1f2f3 : x >= 48 ? 0xf1f2f3 : 0x1b2c5c, phare, arr); t.position.set(x, -0.04, 43); scene.add(t); });
 }
 
-/* ---------- engins mobiles : chariots, AGV, préparateurs ---------- */
-const movers = [];
+/* ---------- engins mobiles et équipe ---------- */
+const movers = [], chariotG = geoChariot(), robotG = geoRobot(), persG = geoPersonne();
 function mover(kind, path, speed) {
   const g = new THREE.Group(); scene.add(g);
-  if (kind === 'chariot') { box(1.4, 1.2, 2.2, 0, 0.2, 0, M(0xf5d24a, { roughness: 0.4 }), g); box(1.3, 1.2, 0.15, 0, 1.4, -0.4, M(0x1e1f22), g); box(1.2, 1, 1.2, 0, 0.2, 1.8, M(0xc9a27a), g); }
-  else if (kind === 'agv') { box(1.6, 0.4, 2.2, 0, 0.05, 0, M(0xf08a24, { roughness: 0.4 }), g); box(1.2, 0.9, 1.2, 0, 0.45, 0, M(0xd8b98f), g); }
-  else { const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.9, 3, 8), M(0x3f7bff, { roughness: 0.5 })); c.position.y = 0.75; c.castShadow = true; g.add(c); }
+  if (kind === 'chariot') { pose(chariotG, FIXM, 0, 0, 0, g); pose(palG, new THREE.MeshStandardMaterial({ vertexColors: true, color: pick(KRAFT), roughness: 0.8 }), 0, 0.24, 1.5, g); }
+  else if (kind === 'agv') { pose(robotG, FIXM, 0, 0, 0, g); pose(palG, new THREE.MeshStandardMaterial({ vertexColors: true, color: pick(KRAFT), roughness: 0.8 }), 0, 0.42, 0, g).scale.y = 0.8; }
+  else pose(persG, vc, 0, 0, 0, g);
   const curve = new THREE.CatmullRomCurve3(path.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'catmullrom', 0.2);
-  movers.push({ g, curve, len: curve.getLength(), u: rnd(), speed });
+  movers.push({ g, curve, len: curve.getLength(), u: rnd(), speed, pas: kind === 'pers' });
 }
-mover('chariot', [[-50, 30], [-50, -2], [-40, -4], [-40, 28]], 5);
-mover('chariot', [[-45, 31], [-45, 0], [-34, 2], [-34, 30]], 4.5);
-mover('chariot', [[33, 31], [33, 0], [45, 0], [45, 31]], 5);
-mover('chariot', [[51, 31], [51, 1], [57, 1], [57, 31]], 4);
-mover('agv', [[-1, -4], [26, -4], [26, 1], [-1, 1]], 4);
-mover('agv', [[-30, -4.5], [-1, -4.5], [-1, 2], [-30, 2]], 3.5);
-mover('agv', [[25, -8], [25, 30], [26.5, 30], [26.5, -8]], 3);
-for (const x of [6.2, 10.7, 15.2, 19.7]) mover('pers', [[x, -31], [x, -8], [x + 0.3, -8], [x + 0.3, -31]], 1.2);
-for (const [x, z] of [[-22, 9], [-12, 9], [-22, 21], [-12, 21], [5, 14], [14, 14]]) mover('pers', [[x, z], [x + 2, z], [x + 2, z + 1], [x, z + 1]], 0.5);
+mover('chariot', [[-46.5, 31], [-46.5, 1], [-43.5, 1], [-43.5, 31]], 3.6);
+mover('chariot', [[-59, 31.5], [-34, 31.5], [-34, 29.5], [-59, 29.5]], 3.2);
+mover('chariot', [[33, 31], [33, 1], [39, 1], [39, 31]], 3.6);
+mover('chariot', [[51, 31], [51, 1], [57, 1], [57, 31]], 3.2);
+mover('agv', [[-28, -4.9], [24, -4.9], [24, -4.1], [-28, -4.1]], 3);
+mover('agv', [[-56, -4.9], [-5, -4.9], [-5, -4.1], [-56, -4.1]], 2.7);
+mover('agv', [[25.8, -31], [25.8, 30], [24.9, 30], [24.9, -31]], 2.6);
+for (const x of [6.2, 10.7, 15.2, 19.7]) mover('pers', [[x, -31], [x, -8], [x + 0.3, -8], [x + 0.3, -31]], 1.1);
+for (const [x, z] of [[-25, 8.6], [-14, 8.6], [-24, 19.6], [-13, 19.6], [6, 12.8], [14, 12.8], [8, 24], [33, -24.6], [48, -24.6], [36, -9.4], [46.5, -9.4], [-51, 27.8], [44.6, 30]]) mover('pers', [[x, z], [x + 2, z], [x + 2, z + 0.6], [x, z + 0.6]], 0.35);
 
 /* ---------- incidents et données ---------- */
 const INC = [
-  { id: 'i1', zone: 'stock', lvl: 'alert', t: 'Transstockeur de l’allée 4 à l’arrêt', open: 'Ouvert automatiquement à 12 h 22 · alerte prioritaire',
+  { id: 'i1', zone: 'stock', lvl: 'alert', t: 'Transstockeur de l’allée 4 à l’arrêt', open: 'Ouvert automatiquement à 12 h 22 · alerte prioritaire',
     diag: 'Défaut du capteur de position du transstockeur 4, remonté par le système de stockage automatisé.',
-    fix: 'Prélèvements redirigés vers les allées 3 et 5. Appliqué automatiquement par Gravitik à 12 h 29 (simulation).',
-    imp: [['Quais qui ratent le départ de 13 h 20', 'Aucun', 'Quais 15 et 16'], ['Commandes livrées avec un jour de retard', '2', '11']],
-    tl: [['12:22', 'Alarme du transstockeur', 'Détectée par le système de stockage'], ['12:24', 'Maintenance prévenue', 'Message envoyé avec la cause de l’arrêt'], ['12:29', 'Redirection des prélèvements', 'Allées 3 et 5'], ['12:41', 'Technicien sur place', 'Remise en service estimée 13 h 10']],
+    fix: 'Prélèvements redirigés vers les allées 2 et 3. Appliqué automatiquement par Gravitik à 12 h 29 (simulation).',
+    imp: [['Quais qui ratent le départ de 13 h 20', 'Aucun', 'Quais 15 et 16'], ['Commandes livrées avec un jour de retard', '2', '11']],
+    tl: [['12:22', 'Alarme du transstockeur', 'Détectée par le système de stockage'], ['12:24', 'Maintenance prévenue', 'Message envoyé avec la cause de l’arrêt'], ['12:29', 'Redirection des prélèvements', 'Allées 2 et 3'], ['12:41', 'Technicien sur place', 'Remise en service estimée 13 h 10']],
     at: new THREE.Vector3(-30, 4, -10.6) },
-  { id: 'i2', zone: 'l2', lvl: 'warn', t: 'Ligne 2 : changement de format plus long que prévu', open: 'Ouvert à 12 h 35 · à surveiller',
+  { id: 'i2', zone: 'l2', lvl: 'warn', t: 'Ligne 2 : changement de format plus long que prévu', open: 'Ouvert à 12 h 35 · à surveiller',
     diag: 'Réglage de la remplisseuse au format 75 cl : 18 minutes de plus que le standard.',
-    fix: 'Emballage réorganisé : priorité aux commandes de la ligne 1 jusqu’à 13 h 45.',
+    fix: 'Emballage réorganisé : priorité aux commandes de la ligne 1 jusqu’à 13 h 45.',
     imp: [['Fin de l’emballage', '13:41', '14:05'], ['Commandes reportées à demain', '0', '6']],
-    tl: [['12:35', 'Arrêt de la ligne 2', 'Changement de format lancé'], ['12:53', 'Dépassement du temps standard', 'Signalé au chef d’équipe']],
+    tl: [['12:35', 'Arrêt de la ligne 2', 'Changement de format lancé'], ['12:40', 'Dépassement du temps standard', 'Signalé au chef d’équipe']],
     at: new THREE.Vector3(42, 2, -12) },
 ];
-let selZone = null, selInc = 'i1', simMin = 12 * 60 + 41;
+const CADENCE = Array.from({ length: 61 }, (_, i) => { const h = 6 + i / 4, creux = (c, l, p) => p * Math.exp(-(((h - c) / l) ** 2)); return 100 * Math.min(1, 0.35 + (h - 6) * 0.9) * Math.min(1, 0.25 + (21 - h) * 1.1) * (1 - creux(10, 0.3, 0.35) - creux(12.75, 0.42, 0.45) - creux(14, 0.22, 0.4) - creux(17.5, 0.3, 0.35)); });   // cadence de la journée, 6 h à 21 h
+let vue = { k: 'tout' }, simMin = 12 * 60 + 41;                         // vue du panneau : tout, zone ou alerte
 
 /* ---------- l'usine vit : l'équipe avance, les incidents se règlent, le fil raconte ---------- */
+const $ = id => document.getElementById(id);
 const hm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+const ouvertes = () => INC.filter(x => !x.done);
 function setZone(id, st, o = {}) {
-  const z = ZONES.find(x => x.id === id); Object.assign(z, { st }, o); if (st === 'ok' && !('note' in o)) z.note = undefined;
-  z.bm.color.setHex(COL[st]); z.bm.opacity = st === 'ok' ? 0.45 : 0.95;
-  z.tint.material.color.setHex(COL[st]); z.tint.material.opacity = st === 'ok' ? 0 : 0.08;
-  z.el.className = 'zl ' + (st === 'ok' ? '' : st) + (selZone === id ? ' on' : '');
-  z.el.innerHTML = `${z.name}<small>${st === 'ok' ? 'Fin estimée ' + z.fin : (z.note || '').split(':')[0]}</small>`;
-  renderLeft(); if (selZone === id) renderZone(z); else if (!selZone) renderInc();
+  const z = Z(id); Object.assign(z, { st }, o); if (st === 'ok' && !('note' in o)) z.note = undefined;
+  z.bm.color.setHex(COL[st]); z.bm.opacity = st === 'ok' ? 0.35 : 0.95; z.tint.material.color.setHex(COL[st]); z.tint.material.opacity = st === 'ok' ? 0 : 0.07;
+  etiquette(z); render();
 }
-function resolve(id, tl) { const i = INC.find(x => x.id === id); i.done = hm(simMin); i.tl.push(tl); if (!selZone) renderInc(); renderLeft(); badge('alertes', INC.filter(x => !x.done).length); }
-const vie = fil({ cls: 'v-usine', label: 'De retards évités', gain0: 420, titre: 'En direct · Usine Nord' });
+function resolve(id, tl) { const i = INC.find(x => x.id === id); i.done = hm(simMin); i.tl.push(tl); badge('alertes', ouvertes().length); render(); }
+const vie = fil({ gain0: 420, titre: 'Dernières minutes' });
 const waves = ondes(THREE, scene);
-const R_ = (a, b) => Math.round(a + Math.random() * (b - a));
-const Z = id => ZONES.find(z => z.id === id);
+const R_ = (a, b) => Math.round(a + Math.random() * (b - a)), Z = id => ZONES.find(z => z.id === id);
 function say(zone, txt, o = {}) {
-  const z = Z(zone); waves.at(z.c.x, 0.15, z.c.z, z.size * 0.7, o.lvl === 'warn' ? 0xf5a524 : o.gain ? 0x1d9a62 : 0x3f7bff);
-  vie.push({ h: hm(simMin), txt, ...o, go: () => selectZone(zone) });
+  const z = Z(zone); waves.at(z.c.x, 0.15, z.c.z, z.size * 0.6, o.lvl === 'warn' ? 0xd98300 : o.gain ? 0x1d9a62 : 0x22305a);
+  vie.push({ h: hm(simMin), txt, ...o, go: () => { arretVisite(); selectZone(zone); } });
 }
 const STORY = [
   [12 * 60 + 44, () => say('stock', 'Technicien allée 4 : capteur de position en cours de remplacement', { lvl: 'warn' })],
   [12 * 60 + 58, () => {
-    lines[1].running = true; lines[1].lights.forEach(l => { l.visible = true; l.material.color.setHex(0x5fd394); });
+    lines[1].etat(true);
     setZone('l2', 'ok', { run: 1, q: 2, fin: '13:52' });
     resolve('i2', ['12:58', 'Ligne 2 relancée', 'Format 75 cl réglé, cadence 380 u/h']);
     say('l2', 'Ligne 2 relancée au format 75 cl : 6 commandes restent pour aujourd’hui', { gain: 180 });
   }],
   [13 * 60 + 8, () => {
-    const c = cranes[3]; c.stuck = false; c.beacon.visible = true; c.beacon.material.color.setHex(0x5fd394);
-    c.g.traverse(o => { if (o.isMesh && o !== c.beacon && o.material.color?.getHex() === 0xff5a4e) o.material.color.setHex(0xf5d24a); });
+    cranes[3].etat(false);
     setZone('stock', 'warn', { run: 4, q: 2, fin: '13:51', note: 'Rattrapage des prélèvements : +6 min.' });
     resolve('i1', ['13:08', 'Transstockeur 4 relancé', 'Capteur remplacé, prélèvements répartis à nouveau']);
     say('stock', 'Transstockeur 4 relancé : capteur remplacé, rattrapage en cours', { gain: 340 });
   }],
-  [13 * 60 + 16, () => { setZone('stock', 'ok', { run: 3, q: 1, fin: '13:49' }); setZone('emb', 'ok', { run: 3, q: 1, fin: '13:40' }); say('emb', 'Emballage revenu dans les temps : fin estimée 13 h 40'); }],
-  [13 * 60 + 19, () => { setZone('exp', 'ok', { run: 1, q: 1, fin: '13:45' }); say('exp', 'Quai 15 parti à 13 h 20 avec ses 11 commandes', { gain: 560 }); }],
+  [13 * 60 + 16, () => { setZone('stock', 'ok', { run: 3, q: 1, fin: '13:49' }); setZone('emb', 'ok', { run: 3, q: 1, fin: '13:40' }); say('emb', 'Emballage revenu dans les temps : fin estimée 13 h 40'); }],
+  [13 * 60 + 19, () => { setZone('exp', 'ok', { run: 1, q: 1, fin: '13:45' }); say('exp', 'Quai 15 parti à 13 h 20 avec ses 11 commandes', { gain: 560 }); }],
   [13 * 60 + 55, () => say('exp', 'Fin d’équipe dans 5 min : 98 % des commandes du jour sont parties')],
   [14 * 60, () => say('recep', 'Relève : l’équipe d’après-midi est en poste')],
 ];
@@ -404,131 +310,127 @@ const ROUT = [
 ];
 let lastR = '';
 function routine() { let e; for (let k = 0; k < 5 && (!e || e[1] === lastR); k++) e = tirer(ROUT)?.f(); if (!e) return; lastR = e[1]; say(e[0], e[1], e[2] ? { gain: e[2] } : {}); }
-setTimeout(routine, 1500); rythme(routine, 6000, 10000);
-const $ = id => document.getElementById(id);
-function renderLeft() {
-  const late = ZONES.filter(z => z.st !== 'ok').length;
-  const stops = INC.filter(i => !i.done && i.lvl === 'alert').length;
-  $('sum').textContent = late ? `${late} zone${late > 1 ? 's' : ''} sous surveillance avant la fin d’équipe (14 h)${stops ? ' · ' + stops + ' arrêt en cours' : ''}` : 'Toutes les zones sont dans les temps.';
-  $('sum').style.color = late ? '' : 'var(--ok)';
-  $('zt').innerHTML = `<tr><th>Zone</th><th>En cours</th><th>En file</th><th>Fin estimée</th></tr>` +
-    ZONES.map(z => `<tr class="z ${z.st === 'ok' ? '' : z.st} ${selZone === z.id ? 'on' : ''}" data-z="${z.id}"><td>${z.name}</td><td>${z.run}</td><td>${z.q}</td><td>${z.fin}</td></tr>` + (z.note ? `<tr class="note ${z.st}"><td colspan="4">${z.note}</td></tr>` : '')).join('');
-  $('zt').querySelectorAll('[data-z]').forEach(r => r.onclick = () => selectZone(r.dataset.z));
+
+/* ---------- la fenêtre unique : une phrase, reliée à la zone concernée ---------- */
+const sommet = new THREE.Vector3();
+const DIT = {
+  i1: ['Le transstockeur de l’allée 4 est *à l’arrêt*.', 'Les prélèvements passent par les allées 2 et 3. Reprise estimée à *13 h 10*.'],
+  i2: ['La ligne 2 met *18 min de plus* que prévu à changer de format.', 'L’emballage traite d’abord les commandes de la ligne 1.'],
+};
+const ditInc = i => ({ ou: Z(i.zone).name, zone: i.zone, lvl: i.done ? 'ok' : i.lvl, pos: i.id === 'i1' ? () => sommet.set(cranes[3].g.position.x, 10.2, cranes[3].g.position.z) : i.at, demi: 0, txt: i.done ? `Résolu à *${i.done}*.` : DIT[i.id][0], suite: i.done ? i.tl.at(-1)[2] + '.' : DIT[i.id][1], act: ['Voir sur place', () => selectInc(i.id)] });
+const ditZone = z => ({ ou: z.name, zone: z.id, lvl: z.st === 'ok' ? '' : z.st, pos: new THREE.Vector3(z.c.x, 0.5, z.c.z), demi: 0,
+  txt: z.id === 'exp' && z.st === 'alert' ? '*11 commandes* risquent de rater le départ de 13 h 20.' : z.id === 'emb' && z.st === 'warn' ? 'L’emballage *attend la ligne 2*.' : z.st === 'ok' ? `Dans les temps, fin estimée à *${z.fin}*.` : z.note,
+  suite: z.id === 'exp' && z.st === 'alert' ? 'Le quai 15 est servi en priorité dès la reprise de l’allée 4.' : `${z.run} ${z.run > 1 ? 'tâches' : 'tâche'} en cours, ${z.q} en file.`, act: ['Voir sur place', () => selectZone(z.id)] });
+const voix = recit({
+  THREE, camera, vie, detail: 'right', accueil: ['Toute l’usine', () => accueil()],
+  sujets() {
+    const L = [...ouvertes().map(ditInc), ...ZONES.filter(z => z.id === 'exp' && z.st === 'alert').map(ditZone)];
+    return L.length ? L : [{ ou: 'Usine Nord', txt: 'Les *8 zones* sont dans les temps.', suite: `${ZONES.reduce((t, z) => t + z.run, 0)} tâches en cours, aucun arrêt.` }];
+  },
+  choisi() {
+    if (vue.k === 'inc') return { ...ditInc(INC.find(i => i.id === vue.id)), act: null };
+    if (vue.k !== 'zone') return null;
+    const i = ouvertes().find(x => x.zone === vue.id); return i ? { ...ditInc(i), act: null } : { ...ditZone(Z(vue.id)), act: null };
+  },
+  parle(x) { ZONES.forEach(z => z.el.classList.toggle('parle', z.id === x.zone)); },
+  courbe: () => CADENCE, part: () => Math.max(0, Math.min(1, (simMin - 360) / 900)),
+});
+setTimeout(routine, 1500); rythme(routine, 7000, 12000);
+
+/* ---------- interface ---------- */
+function renderBande() {
+  const ok = ZONES.filter(z => z.st === 'ok').length, ar = ouvertes().filter(i => i.lvl === 'alert'), u = (v, x) => `${v}<span style="font-size:13px;font-weight:400">${x}</span>`;
+  $('k-z').innerHTML = u(ok, 'sur 8'); $('k-z-d').textContent = ok === 8 ? 'Rien à signaler' : `${8 - ok} sous surveillance`;
+  $('k-ar').textContent = ar.length; $('k-ar').className = ar.length ? 'bad' : ''; $('k-ar-d').textContent = ar.length ? Z(ar[0].zone).name : 'Aucun arrêt';
+  $('k-t').textContent = ZONES.reduce((t, z) => t + z.run, 0); $('k-t-d').textContent = `${ZONES.reduce((t, z) => t + z.q, 0)} en file`;
 }
-const side = on => document.body.classList.toggle('side', on);
-function renderInc() {
-  const i = INC.find(x => x.id === selInc);
-  $('right').innerHTML = `<button class="link mob" id="tozones">‹ Zones</button><h2 style="margin-top:0">${(n => n ? `Alertes · ${n} ouverte${n > 1 ? 's' : ''}` : 'Alertes · aucune ouverte')(INC.filter(x => !x.done).length)}</h2>
-    <div class="alist">${[...INC].sort((a, b) => !!a.done - !!b.done).map(x => `<div class="al ${x.done ? 'd' : x.lvl === 'warn' ? 'w' : ''} ${x.id === selInc ? 'on' : ''}" data-i="${x.id}"><span class="tag ${x.done ? 'ok' : x.lvl === 'warn' ? 'warn' : ''}">${x.done ? 'Résolu à ' + x.done : x.lvl === 'warn' ? 'À surveiller' : 'Arrêt'}</span><div>${x.t}</div></div>`).join('')}</div>
-    <button class="btn" id="goto">Voir sur la maquette</button>
-    <div class="blk"><b>Diagnostic</b>${i.diag}<div style="color:var(--mute);font-size:11px;margin-top:4px">${i.open}</div></div>
-    <div class="blk"><b>Correction</b>${i.fix}</div>
-    <div class="blk"><b>Impact estimé</b><table class="imp"><tr><th></th><th>Avec</th><th>Sans</th></tr>${i.imp.map(([k, a, b]) => `<tr><td>${k}</td><td class="good">${a}</td><td class="bad">${b}</td></tr>`).join('')}</table></div>
-    <div class="blk"><b>Chronologie</b><ul class="tl">${i.tl.map(([h, a, b]) => `<li><i>✓</i><div>${a}<small>${h} · ${b}</small></div></li>`).join('')}</ul></div>`;
-  $('right').querySelectorAll('[data-i]').forEach(e => e.onclick = () => { selInc = e.dataset.i; renderInc(); });
-  $('tozones').onclick = () => { side(false); selZone = null; highlight(null); renderLeft(); };
-  $('goto').onclick = () => { const x = INC.find(v => v.id === selInc); highlight(x.zone); flyTo(x.at, 48); };
+function renderTout() {
+  $('right').innerHTML = `<h2>Fin estimée par zone</h2><div class="zones">${ZONES.map(z => `<div class="${z.st === 'ok' ? '' : z.st}" data-z="${z.id}" role="button" tabindex="0"><span>${z.name}</span><span>${z.fin}</span>${z.note ? `<small>${z.note}</small>` : ''}</div>`).join('')}</div>`;
+  $('right').querySelectorAll('[data-z]').forEach(e => e.onclick = () => { arretVisite(); selectZone(e.dataset.z); });
+}
+function renderInc(i) {
+  $('right').innerHTML = `<h2>Impact estimé</h2><table class="impact"><tr><th></th><th>Avec Gravitik</th><th>Sans</th></tr>${i.imp.map(([k, a, b]) => `<tr><td>${k}</td><td class="ok">${a}</td><td class="bad">${b}</td></tr>`).join('')}</table>
+    <h2>Diagnostic</h2><p>${i.diag}</p><h2>Correction</h2><p>${i.fix}</p><h2>Chronologie</h2><div class="chrono">${i.tl.map(([h, a, b]) => `<div><time>${h}</time><span>${a}<small>${b}</small></span></div>`).join('')}</div>`;
 }
 function renderZone(z) {
-  deplie('right');
-  const cad = { stock: ['Mouvements / h', 186, ''], prep: ['Lignes préparées', 742, ''], l1: ['Cadence', 412, 'u/h'], l2: ['Cadence', 0, 'u/h'], recep: ['Palettes reçues', 38, ''], qc: ['Lots contrôlés', 27, ''], emb: ['Colis fermés', 615, ''], exp: ['Camions partis', 7, '/ 12'] }[z.id];
-  const inc = INC.find(i => i.zone === z.id);
-  $('right').innerHTML = `<button class="link" id="back">‹ Alertes</button><span class="tag ${z.st === 'ok' ? 'ok' : z.st === 'warn' ? 'warn' : ''}">${z.st === 'ok' ? 'Normal' : z.st === 'warn' ? 'À surveiller' : 'Arrêt ou retard'}</span><h3>${z.name}</h3>
-    <div class="cells"><div><small>${cad[0]}</small><strong>${cad[1]}</strong><span>${cad[2]}</span></div><div><small>Fin estimée</small><strong>${z.fin}</strong></div><div><small>Tâches en cours</small><strong>${z.run}</strong></div><div><small>En file</small><strong>${z.q}</strong></div></div>
-    ${z.note ? `<div class="blk"><b>Situation</b>${z.note}</div>` : '<div class="blk"><b>Situation</b>Rien à signaler sur cette zone.</div>'}
-    ${inc ? `<div class="blk"><button class="btn" id="seeinc">Ouvrir l’alerte liée</button></div>` : ''}`;
-  $('back').onclick = () => { selZone = null; highlight(null); renderLeft(); renderInc(); };
-  if (inc) $('seeinc').onclick = () => { selInc = inc.id; selZone = null; renderLeft(); renderInc(); };
+  const cad = { stock: ['Mouvements par heure', cranes[3].stuck ? 186 : 244, ''], prep: ['Lignes préparées', 742, ''], l1: ['Cadence', 412, 'u/h'], l2: ['Cadence', lines[1].running ? 380 : 0, 'u/h'], recep: ['Palettes reçues', 38, ''], qc: ['Lots contrôlés', 27, ''], emb: ['Colis fermés', 615, ''], exp: ['Camions partis', 7, 'sur 12'] }[z.id];
+  $('right').innerHTML = `<div class="cells"><div><small>${cad[0]}</small><strong>${cad[1]}</strong><span>${cad[2]}</span></div><div><small>Fin estimée</small><strong>${z.fin}</strong></div><div><small>Tâches en cours</small><strong>${z.run}</strong></div><div><small>En file</small><strong>${z.q}</strong></div></div>
+`;
+}
+function render() {
+  renderBande();
+  const haut = $('right').scrollTop;
+  if (vue.k === 'zone') renderZone(Z(vue.id)); else if (vue.k === 'inc') renderInc(INC.find(i => i.id === vue.id)); else renderTout();
+  $('right').scrollTop = haut; voix.maj();
 }
 
 /* ---------- sélection et caméra ---------- */
 let fly = null;
-const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-function flyTo(target, dist) {
-  const dir = camera.position.clone().sub(controls.target).normalize();
-  fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), q1: target.clone(), p1: target.clone().add(dir.multiplyScalar(dist)) };
-}
-function highlight(id) { ZONES.forEach(z => z.el.classList.toggle('on', z.id === id)); }
-function selectZone(id) {
-  const z = ZONES.find(x => x.id === id); selZone = id; highlight(id); side(true); suit('zone', id);
-  flyTo(z.c.clone(), 30 + z.size * 1.1); renderLeft(); renderZone(z);
-}
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, kz = () => Math.max(1, 1.35 / camera.aspect);
+const DIR = () => { const d = camera.position.clone().sub(controls.target).normalize(); d.y = Math.min(0.62, Math.max(0.45, d.y)); return d.normalize(); };
+function flyTo(target, dist, dir = DIR()) { fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), q1: target.clone(), p1: target.clone().addScaledVector(dir, dist) }; }
+function marque(id) { ZONES.forEach(z => { z.sel = z.id === id; z.el.classList.toggle('on', z.sel); }); }
+function selectZone(id) { const z = Z(id); vue = { k: 'zone', id }; marque(id); suit('zone', id); flyTo(z.c.clone().setY(id === 'stock' ? 3 : 0.5), (24 + z.size * 1.45) * kz()); render(); $('right').scrollTop = 0; }
+function selectInc(id) { const i = INC.find(x => x.id === id); arretVisite(); vue = { k: 'inc', id }; marque(i.zone); suit('alertes', 1); flyTo(i.at, 58 * kz()); render(); $('right').scrollTop = 0; }
+function accueil() { arretVisite(); vue = { k: 'tout' }; marque(null); render(); $('right').scrollTop = 0; flyTo(CIBLE, homeDist(), REGARD.clone()); suit(null); }
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+const vise = e => { ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera); return ray.intersectObjects(zonePick, false)[0]; };
 renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
-renderer.domElement.addEventListener('pointerup', e => {
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
-  ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera);
-  const h = ray.intersectObjects(zonePick, false)[0];
-  if (h) selectZone(h.object.userData.zone);
-});
+renderer.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const h = vise(e); if (h) { arretVisite(); selectZone(h.object.userData.zone); } else if (vue.k !== 'tout') accueil(); });
 renderer.domElement.addEventListener('pointermove', e => {
-  ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera);
-  const h = ray.intersectObjects(zonePick, false)[0];
-  ZONES.forEach(z => z.tint.material.opacity = (h && h.object === z.tint ? 0.1 : 0) + (z.st === 'ok' ? 0 : 0.08));
-  renderer.domElement.style.cursor = h ? 'pointer' : '';
+  if (e.buttons || e.pointerType === 'touch') return; const h = vise(e);
+  ZONES.forEach(z => { const v = h && h.object === z.tint; z.tint.material.opacity = (v ? 0.08 : 0) + (z.st === 'ok' ? 0 : 0.07); z.el.classList.toggle('vise', !!v); }); renderer.domElement.style.cursor = h ? 'pointer' : '';
 });
-controls.addEventListener('start', () => { fly = null; stopTour(); });
+controls.addEventListener('start', () => { fly = null; arretVisite(); });
 
 // visite guidée
 let tour = null;
 const TOUR = ['recep', 'stock', 'prep', 'l1', 'l2', 'qc', 'emb', 'exp'];
-function stopTour() { if (tour) { clearInterval(tour); tour = null; $('tour').textContent = 'Visite guidée'; } }
+function arretVisite() { if (tour) { clearInterval(tour); tour = null; $('tour').textContent = '▶'; $('tour').title = 'Visite guidée'; } }
 $('tour').onclick = () => {
-  if (tour) { stopTour(); selZone = null; highlight(null); renderLeft(); renderInc(); flyTo(HOME.target, HOME.pos.distanceTo(HOME.target)); return; }
-  let k = 0; selectZone(TOUR[k]); $('tour').textContent = 'Arrêter la visite';
-  tour = setInterval(() => { k = (k + 1) % TOUR.length; selectZone(TOUR[k]); }, 4500);
+  if (tour) return accueil();
+  let k = 0; selectZone(TOUR[k]); $('tour').textContent = '❚❚'; $('tour').title = 'Arrêter la visite';
+  tour = setInterval(() => { k++; if (k >= TOUR.length) return accueil(); selectZone(TOUR[k]); }, 4500);
 };
-function renderClock() { const h = Math.floor(simMin / 60) % 24, m = Math.floor(simMin % 60); $('clock').innerHTML = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}<small>${simMin < 14 * 60 ? 'Équipe du matin · fin 14:00' : 'Équipe d’après-midi · fin 21:00'}</small>`; }
+function renderClock() { const am = simMin >= 14 * 60; $('clock').textContent = hm(simMin); $('clock').title = am ? 'Équipe d’après-midi, fin 21:00' : 'Équipe du matin, fin 14:00'; }
 
 /* ---------- boucle ---------- */
-const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 1.6, thickness: 2, intensity: 0.9 }, bloom: { force: 0.35, rayon: 0.4, seuil: 1.8 } });
-const clock = new THREE.Clock();
+const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 1.8, thickness: 2, intensity: 1 }, bloom: { force: 0.2, rayon: 0.4, seuil: 1.5 }, cache: [meteo.sky] });
+let avant = performance.now(), t = 0, dernier = -1, ciel0 = -9;
 const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
+const met = (im, i, x, y, z) => { O.position.set(x, y, z); O.rotation.set(0, 0, 0); O.scale.setScalar(1); O.updateMatrix(); im.setMatrixAt(i, O.matrix); };
+function lumiere() { const e = meteo.maj((simMin / 60) % 24); circ.nuit = e.nuit; ciel0 = simMin; }
 function tick() {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  simMin += dt / 3; renderClock();
+  const n = performance.now(), dt = Math.min((n - avant) / 1000, 0.05); avant = n; t += dt;
+  simMin += dt / 3; const m = Math.floor(simMin); if (m !== dernier) { dernier = m; renderClock(); } if (simMin - ciel0 > 2) lumiere();
   while (storyK < STORY.length && simMin >= STORY[storyK][0]) STORY[storyK++][1]();
-  waves.update(dt);
+  waves.update(dt); circ.maj(dt, circ.nuit || 0);
   for (const c of cranes) {
     if (c.stuck) { c.beacon.visible = Math.sin(t * 6) > 0; continue; }
-    const k = (Math.sin(t * c.sp + c.ph) + 1) / 2;
-    c.g.position.x = POS[0] + 1 + k * (POS.at(-1) - POS[0] - 2);
-    c.car.position.y = 0.5 + ((Math.sin(t * c.sp * 2.3 + c.ph) + 1) / 2) * (LV * LH - 1.5);
+    c.g.position.x = POS[0] + 1 + (Math.sin(t * c.sp + c.ph) + 1) / 2 * (POS.at(-1) - POS[0] - 2); c.car.position.y = 0.6 + (Math.sin(t * c.sp * 2.3 + c.ph) + 1) / 2 * (LV * LH - 1.9);
   }
   for (const L of lines) {
-    for (let i = 0; i < 16; i++) {
-      const f = ((L.running ? t * 0.06 : 0) + i / 16 + L.off) % 1;
-      o3.position.set(28 + f * 29, 1.25, L.z); o3.rotation.set(0, 0, 0); o3.scale.setScalar(1); o3.updateMatrix(); L.cartons.setMatrixAt(i, o3.matrix);
-    }
-    L.cartons.instanceMatrix.needsUpdate = true;
-    if (L.running) { L.arm.rotation.y = Math.sin(t * 1.4) * 1.2; L.a1.rotation.z = 0.3 + Math.sin(t * 2.1) * 0.25; L.a2.rotation.x = Math.sin(t * 1.7) * 0.4; }
-    else L.lights.forEach((l, i) => l.visible = i !== 1 || Math.sin(t * 5) > 0);
+    if (L.running) L.av += dt * 0.055;
+    for (let i = 0; i < 40; i++) met(L.bout, i, 28 + ((L.av * 1.3 + i / 40) % 1) * 18, 0.94, L.z + (i % 2 ? 0.16 : -0.16)); for (let i = 0; i < 9; i++) met(L.cart, i, 47 + ((L.av + i / 9) % 1) * 10, 0.94, L.z);
+    L.bout.instanceMatrix.needsUpdate = L.cart.instanceMatrix.needsUpdate = true;
+    if (L.running) { L.arm.rotation.y = Math.sin(t * 1.1) * 1.1; L.a1.rotation.x = -0.25 + Math.sin(t * 1.7) * 0.2; L.a2.rotation.x = 0.15 + Math.sin(t * 1.4) * 0.3; } else L.feux.forEach((f, i) => f.visible = i !== 1 || Math.sin(t * 5) > 0);
   }
-  for (const m of movers) {
-    m.u = (m.u + dt * m.speed / m.len) % 1; m.curve.getPointAt(m.u, tmp); m.curve.getTangentAt(m.u, tan);
-    m.g.position.set(tmp.x, 0, tmp.z); m.g.rotation.y = Math.atan2(tan.x, tan.z);
-  }
-  const pulse = 0.55 + 0.45 * Math.sin(t * 4);
-  ZONES.forEach(z => { if (z.st === 'alert') z.bm.opacity = 0.4 + 0.6 * pulse; });
-  if (fly) { fly.t = Math.min(1, fly.t + dt / 1.1); const k = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.q0, fly.q1, k); if (fly.t >= 1) fly = null; }
-  controls.update();
-  rendu.rendre(); labels.render(scene, camera);
+  for (const c of convoi) { c.p.rotation.y = t * 0.9 + c.ph; c.b.position.y = 0.3 + (Math.sin(t * 0.5 + c.ph) + 1) * 0.6; }
+  for (let i = 0; i < 14; i++) met(convoi.cartons, i, -0.2 + ((t * 0.022 + i / 14) % 1) * 22.4, 0.94, 22); convoi.cartons.instanceMatrix.needsUpdate = true;
+  for (const k of movers) { k.u = (k.u + dt * k.speed / k.len) % 1; k.curve.getPointAt(k.u, tmp); k.curve.getTangentAt(k.u, tan); k.g.position.set(tmp.x, k.pas ? Math.abs(Math.sin(t * k.speed * 5 + k.len)) * 0.02 : 0, tmp.z); k.g.rotation.y = Math.atan2(tan.x, tan.z); }
+  const pulse = 0.5 + 0.5 * Math.sin(t * 3); for (const z of ZONES) if (z.st === 'alert') z.bm.opacity = 0.55 + 0.45 * pulse;
+  if (fly) { fly.t = Math.min(1, fly.t + dt / 1.2); const k = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.q0, fly.q1, k); if (fly.t >= 1) fly = null; }
+  controls.update(); cadre(dt); { const e = Math.max(0, camera.position.distanceTo(controls.target) - 242); scene.fog.near = 260 + e; scene.fog.far = 620 + e; } meteo.suit();
+  rendu.rendre(); labels.render(scene, camera); voix.relie();
   requestAnimationFrame(tick);
 }
 addEventListener('resize', () => { camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); renderer.setSize(VW(), VH()); rendu.taille(VW(), VH()); labels.setSize(VW(), VH()); });
-function accueil() { stopTour(); side(false); selZone = null; highlight(null); renderLeft(); renderInc(); flyTo(HOME.target, HOME.pos.distanceTo(HOME.target)); suit(null); }
-addEventListener('keydown', e => { if (e.key === 'Escape') accueil(); });
-// ombres calculées une seule fois : les engins mobiles n'en projettent pas (allège beaucoup le rendu)
-cranes.forEach(c => c.g.traverse(o => o.castShadow = false));
-movers.forEach(m => m.g.traverse(o => o.castShadow = false));
-lines.forEach(L => { L.cartons.castShadow = false; L.arm.traverse(o => o.castShadow = false); });
-renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
-$('toinc').onclick = () => { side(true); renderInc(); };
-renderLeft(); renderInc(); renderClock(); tick();
-nav.zone = selectZone; nav.accueil = accueil;
-nav.alertes = () => { deplie('right'); stopTour(); selZone = null; highlight(null); renderLeft(); renderInc(); side(true); const i = INC.find(x => x.id === selInc); if (i) flyTo(i.at, 70); suit('alertes', 1); };
-reduire([['left', 'État des zones'], ['right', 'Alertes']]);
-badge('alertes', INC.filter(x => !x.done).length); pret();
+addEventListener('keydown', e => { if (e.key === 'Escape') accueil(); if (e.key === 'Enter' && e.target.matches?.('[role=button]')) e.target.click(); });
+lumiere(); render(); renderClock(); tick();
+nav.zone = id => { arretVisite(); selectZone(id); }; nav.accueil = accueil; nav.alertes = () => selectInc((ouvertes()[0] || INC[0]).id);
+badge('alertes', ouvertes().length);
+if (new URLSearchParams(location.search).get('q')) Object.assign(window, { gk: { minute(m) { simMin = m; lumiere(); }, selectZone, selectInc, accueil, voix, rendu, renderer, camera, controls, scene } });
+pret();
 </script>
 </body>
 </html>

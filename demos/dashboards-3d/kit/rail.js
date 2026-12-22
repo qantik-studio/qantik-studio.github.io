@@ -80,7 +80,7 @@ const LOGICIELS = {
       ] },
       { titre: 'Logistique', items: [
         { q: 'zone=recep', label: 'Réception', ic: 'quai' },
-        { q: 'zone=stock', label: 'Stockage automatisé', ic: 'stock', sous: '4 allées · transstockeurs' },
+        { q: 'zone=stock', label: 'Stockage automatisé', ic: 'stock', sous: '4 allées' },
         { q: 'zone=exp', label: 'Expédition', ic: 'flotte', sous: 'Quais 15 et 16' },
       ] },
     ],
@@ -119,39 +119,39 @@ const CSS = `
 #app{position:fixed;top:0;bottom:0;right:0;left:var(--rw);transform:translateZ(0);overflow:hidden;container:app/size}
 body.r-pret #app{transition:left .28s cubic-bezier(.3,.7,.2,1)}
 #rail{position:fixed;left:0;top:0;bottom:0;z-index:40;width:var(--rw);display:flex;flex-direction:column;
-  background:rgba(250,251,253,.9);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
-  border-right:1px solid rgba(30,45,70,.09);font:13px/1.35 Inter,system-ui,sans-serif;color:#18202e;overflow:hidden}
+  background:#fff;
+  border-right:1px solid rgba(30,45,70,.09);font:13px/1.35 Geist,system-ui,sans-serif;color:#0f1729;overflow:hidden}
 body.r-pret #rail{transition:width .28s cubic-bezier(.3,.7,.2,1),transform .28s cubic-bezier(.3,.7,.2,1)}
 #rail svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .r-top{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 16px;min-height:58px}
 .r-top img{width:28px;height:28px;flex:none;border-radius:8px}
-.r-top b{font-size:15px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.r-top b{font:600 15px Archivo,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
 .r-ico{margin-left:auto;width:32px;height:32px;display:grid;place-items:center;border:0;background:none;border-radius:9px;color:#6b7383;cursor:pointer}
 .r-ico:hover{background:rgba(30,45,70,.07);color:#18202e}
-.r-ws{margin:0 12px 10px;padding:9px 11px;border-radius:12px;background:#fff;border:1px solid rgba(30,45,70,.09);box-shadow:0 1px 2px rgba(30,45,70,.05);white-space:nowrap}
-.r-ws strong{display:block;font-size:13px}.r-ws span{font-size:11.5px;color:#6b7383}
+.r-ws{margin:0 12px 12px;padding:0 6px;white-space:nowrap}
+.r-ws strong{display:block;font:600 18px/1.3 Archivo,system-ui,sans-serif;letter-spacing:-.02em}.r-ws span{font-size:11.5px;color:#6b7383}
 .r-find{position:relative;margin:0 12px 6px}
-.r-find svg{position:absolute;left:10px;top:9px;width:16px;height:16px;color:#8a92a1}
+.r-find svg{position:absolute;left:10px;top:9px;width:16px;height:16px;color:#6b7588}
 .r-find input{width:100%;height:34px;border-radius:10px;border:1px solid transparent;background:rgba(30,45,70,.06);padding:0 10px 0 33px;font:inherit;color:inherit;outline:none}
-.r-find input:focus{background:#fff;border-color:rgba(63,123,255,.45);box-shadow:0 0 0 3px rgba(63,123,255,.12)}
+.r-find input:focus{background:#fff;border-color:#101d3f;box-shadow:0 0 0 3px rgba(16,29,63,.1)}
 .r-nav{flex:1;overflow:auto;padding:2px 8px 10px;scrollbar-width:thin}
 .r-g{margin-top:10px}
-.r-h{display:flex;justify-content:space-between;padding:6px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#8a92a1;white-space:nowrap}
+.r-h{display:flex;justify-content:space-between;padding:6px 10px 4px;font-size:12px;font-weight:500;color:#717b8d;white-space:nowrap}
 .r-i{display:flex;align-items:center;gap:11px;width:100%;padding:7px 10px;border-radius:10px;color:#3b4454;text-decoration:none;white-space:nowrap;border:0;background:none;font:inherit;cursor:pointer;text-align:left}
 .r-i:hover{background:rgba(30,45,70,.06);color:#18202e}
-.r-i.on{background:#fff;color:#18202e;font-weight:600;box-shadow:0 1px 3px rgba(30,45,70,.1),0 0 0 1px rgba(30,45,70,.06)}
-.r-i.on svg{color:#3f7bff}
+.r-i.on{background:#101d3f;color:#fff;font-weight:550}
+.r-i.on svg{color:#eeff1f}.r-i.on small{color:rgba(255,255,255,.7)}
 .r-i .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.r-i small{display:block;font-size:11px;font-weight:400;color:#8a92a1}
-.r-b{font-size:11px;font-weight:700;color:#fff;background:#d9392e;border-radius:9px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.r-i small{display:block;font-size:11px;font-weight:400;color:#6b7588}
+.r-b{font-size:11px;font-weight:700;color:#fff;background:#c5312a;border-radius:9px;padding:1px 7px;font-variant-numeric:tabular-nums}
 .r-i.more{color:#6b7383}.r-i.more svg{transition:transform .2s}.r-g.ouvert .r-i.more svg{transform:rotate(180deg)}
 .r-i.cache{display:none}.r-g.ouvert .r-i.cache{display:flex}
 .r-nav.filtre .r-i.cache{display:flex}.r-nav.filtre .r-i.more{display:none}.r-i.non{display:none!important}
 .r-foot{padding:10px 12px 12px;border-top:1px solid rgba(30,45,70,.08)}
 .r-me{display:flex;align-items:center;gap:10px;padding:6px;border-radius:12px;white-space:nowrap}
-.r-av{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3f7bff,#7aa2ff)}
-.r-me strong{display:block;font-size:12.5px}.r-me span{font-size:11px;color:#8a92a1}
-.r-demo{font-size:10.5px;color:#8a92a1;padding:6px 6px 0;white-space:nowrap}
+.r-av{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#101d3f!important;background:#e8ebf2}
+.r-me strong{display:block;font-size:12.5px}.r-me span{font-size:11px;color:#6b7588}
+.r-demo{font-size:10.5px;color:#6b7588;padding:6px 6px 0;white-space:nowrap}
 #rail-open{display:none;position:fixed;left:10px;top:10px;z-index:41;width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.85);
   background:rgba(255,255,255,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(30,45,70,.14);color:#18202e;place-items:center;cursor:pointer}
 #rail-open svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -174,8 +174,6 @@ body.r-tiroir #rail-open{display:grid}
 body.r-tiroir.r-ouvert #rail-open{display:none}
 body.r-tiroir .r-top .r-ico{display:none}
 @container app (max-width:699px){
-  header{left:58px!important}
-  .vie.v-bat,.vie.v-usine{left:58px!important}
 }
 @media (min-width:700px){#app header .brand{display:none}}
 @media (prefers-reduced-motion:reduce){#app,#rail{transition:none}}
@@ -287,13 +285,13 @@ export const OX = () => app.getBoundingClientRect().left, OY = () => app.getBoun
    Réduit, il ne garde que son titre ; un clic le rouvre. L'état est retenu pour la page.
    Sur petit écran (moins de 900 px), les panneaux gardent leur comportement habituel. */
 const CSS_RED = `
-.gk-red{position:absolute;top:10px;right:10px;z-index:3;width:26px;height:26px;border:0;border-radius:8px;background:rgba(255,255,255,.7);color:#5b6475;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit}
-.gk-red:hover{background:#fff;color:#1d1a3a}
+.gk-red{position:absolute;top:14px;right:14px;z-index:3;width:26px;height:26px;border:0;border-radius:8px;background:none;color:#5d677a;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit}
+.gk-red:hover{background:rgba(16,29,63,.08);color:#0f1729}
 .gk-red svg{width:14px;height:14px;transition:transform .2s}
 .gk-red span{display:none}
 aside.gk-reduit{height:auto!important;overflow:hidden!important;padding:0!important}
 aside.gk-reduit>*:not(.gk-red){display:none!important}
-aside.gk-reduit .gk-red{position:static;width:100%;height:auto;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 16px;background:none;border-radius:inherit;font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:var(--mute,#6f7684);white-space:nowrap}
+aside.gk-reduit .gk-red{position:static;width:100%;height:auto;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 16px;background:none;border-radius:inherit;font:600 13px Archivo,system-ui,sans-serif;color:var(--ink,#0f1729);white-space:nowrap}
 aside.gk-reduit .gk-red span{display:inline}
 aside.gk-reduit .gk-red svg{transform:rotate(180deg)}
 @container app (min-width:901px){aside.gk-reduit:not(.gk-bas){bottom:auto!important}}
