@@ -540,7 +540,7 @@ export function miroir(y, caches = [], o = {}) {
     },
   };
 }
-/** Ajoute le miroir à une matière issue de grain() ou eau(). Sans miroir (téléphone, machine lente), elle reflète quand même le ciel de l'heure. force : part reflétée ; flou : 0 net, 3 satiné ; rides : déformation par le relief de l'eau. */
+/** Ajoute le miroir à une matière issue de grain() ou eau(). Sans miroir (téléphone, machine lente), elle reflète quand même le ciel de l'heure. force : part reflétée ; eclat : lumière la plus forte reflétée de jour ; flou : 0 net, 3 satiné ; rides : déformation par le relief de l'eau. */
 export function reflechit(mat, mir, o = {}) {
   const av = mat.onBeforeCompile, cle = mat.customProgramCacheKey();
   mat.onBeforeCompile = s => {
@@ -551,11 +551,11 @@ export function reflechit(mat, mir, o = {}) {
           vec3 gkRf = mix(gkCh, gkCt, 1.0 - exp(-gkRy * mix(3.2, 7.0, gkCn))) + gkCb * exp(-gkRy * 13.0);
           vec4 gkP4 = gkMM * vec4(vGkW, 1.0); vec2 gkUv = gkP4.xy / gkP4.w + gkNw.xz * ${(o.rides ?? 0).toFixed(3)};
           float gkCos = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), gkFz = ${(o.force ?? 0.3).toFixed(3)} + (1.0 - ${(o.force ?? 0.3).toFixed(3)}) * pow(1.0 - gkCos, 4.0);
-          if (gkMF > 0.0) gkRf = mix(gkRf, textureLod(gkMir, gkUv, ${(o.flou ?? 0).toFixed(2)}).rgb, gkMF);
+          if (gkMF > 0.0) { vec3 gkMc = textureLod(gkMir, gkUv, ${(o.flou ?? 0).toFixed(2)}).rgb; ${o.eclat ? `gkMc *= min(1.0, mix(${o.eclat.toFixed(2)}, 9.0, gkCn) / max(max(gkMc.r, max(gkMc.g, gkMc.b)), 1e-4));` : ''} gkRf = mix(gkRf, gkMc, gkMF); }
           outgoingLight = mix(outgoingLight, gkRf * ${(o.gain ?? 1).toFixed(2)}, gkFz); }
         #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => cle + 'm' + [o.force, o.flou, o.rides, o.gain].join('_');
+  mat.customProgramCacheKey = () => cle + 'm' + [o.force, o.flou, o.rides, o.gain, o.eclat].join('_');
   return mat;
 }
 
