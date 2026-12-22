@@ -23,6 +23,13 @@
     go.setAttribute('aria-disabled', choix.length ? 'false' : 'true');
   }
   b.addEventListener('change', maj); maj();
+  // « En savoir plus » : l'explication s'ouvre dans la case, la sélection ne bouge pas
+  b.addEventListener('click', e => {
+    const t = e.target.closest('.cp-sv'); if (!t) return;
+    const d = document.getElementById(t.getAttribute('aria-controls')); d.hidden = !d.hidden;
+    t.setAttribute('aria-expanded', String(!d.hidden)); t.textContent = d.hidden ? 'En savoir plus' : 'Réduire';
+    t.setAttribute('aria-label', t.textContent + ' : ' + t.closest('.cp-o').querySelector('input').dataset.n);
+  });
   go.addEventListener('click', e => {
     const f = document.querySelector('#devis'); if (!f) return;
     e.preventDefault();
