@@ -9,7 +9,7 @@ const CSS = `
 .vie-ev{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;padding:0 4px 0 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .vie-ev time,.vie-l time{font-variant-numeric:tabular-nums;color:var(--mute);flex:none}
 .vie-ev span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vie-ev:hover span{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(16,29,63,.3)}
+.vie-ev:hover span{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(8,18,38,.3)}
 .vie-ev.anim span{animation:vie-in .45s cubic-bezier(.22,1,.36,1)}
 .vie-g{flex:none;width:34px;height:34px;margin-right:9px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--mute);cursor:pointer}
 .vie-g:hover{background:var(--nuit-10);color:var(--ink)}

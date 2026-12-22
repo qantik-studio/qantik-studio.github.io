@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Pilotage d’un bâtiment par étage</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
-<link rel="stylesheet" href="../kit/interface.css?v=9">
+<link rel="stylesheet" href="../kit/interface.css?v=10">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -43,12 +43,12 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=12';
+import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=13';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, arbres, circulation, boite, fusion, MOBILE } from '../kit/rendu.js?v=13';
-import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=7';
+import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=8';
 import { recit } from '../kit/recit.js?v=3';
 
 /* ---------- moteur ---------- */
@@ -316,7 +316,7 @@ function renderPanneau() {
 function sparkSVG(i) {
   const W2 = 288, H = 76, v = []; for (let h = 0; h < 24; h += 0.5) v.push(power(i, h + 0.25)); const mx = Math.max(...v) * 1.1;
   const d = v.map((y, k) => (k ? 'L' : 'M') + (k / (v.length - 1) * W2).toFixed(1) + ' ' + (H - y / mx * (H - 4)).toFixed(1)).join(' '), x = hour / 24 * W2;
-  return `<svg viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W2} ${H} L0 ${H}Z" fill="#101d3f" fill-opacity=".07"/><path d="${d}" fill="none" stroke="#101d3f" stroke-width="1.6" vector-effect="non-scaling-stroke"/><line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="#101d3f" stroke-opacity=".5" stroke-dasharray="3 3"/></svg>`;
+  return `<svg viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W2} ${H} L0 ${H}Z" fill="#081226" fill-opacity=".07"/><path d="${d}" fill="none" stroke="#081226" stroke-width="1.6" vector-effect="non-scaling-stroke"/><line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="#081226" stroke-opacity=".5" stroke-dasharray="3 3"/></svg>`;
 }
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2600); }
 
@@ -325,7 +325,7 @@ let nuitF = 0, jourF = 1;
 function paint() {
   for (const f of floors) {
     const c = layerColor(f.i), cache = sel !== null && f.i > sel, on = f.i === sel, vu = f.i === (hover ?? (sel === null ? parle : null)), hl = vu || on, U = f.glass.userData.U, op = cache ? 0.16 : 1;
-    f.all.color.copy(c); f.all.emissive.copy(hl && !on ? tmpC.set(0xeeff1f) : c); f.all.emissiveIntensity = hl && !on ? 0.35 : 0.05 + nuitF * 0.45;
+    f.all.color.copy(c); f.all.emissive.copy(hl && !on ? tmpC.set(0xa3ff12) : c); f.all.emissiveIntensity = hl && !on ? 0.35 : 0.05 + nuitF * 0.45;
     f.all.opacity = op; f.all.depthWrite = !cache; f.glass.opacity = op; f.glass.depthWrite = !cache; f.fins.forEach(m => { m.material.opacity = op; m.material.depthWrite = !cache; });
     for (const m of [f.bas, f.sol, f.rid]) m.castShadow = !cache; f.vit.castShadow = !cache;
     f.vit.visible = f.rid.visible = !on; f.bas.visible = !on;

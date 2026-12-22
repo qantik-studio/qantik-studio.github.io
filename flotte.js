@@ -46,11 +46,11 @@ void main(){
  // filaments nets sur les arêtes, et lignes très fines entre eux (du détail qui défile)
  float fil=trait(f*16.+q.x*2.,.35)*smoothstep(.38,.72,f);
  float fin=trait(f*48.,.15)*(.35+.65*soie);
- vec3 bleu=vec3(.106,.176,.40),ciel=vec3(.50,.60,.86);
+ vec3 bleu=vec3(0.071,0.149,0.310),ciel=vec3(.50,.60,.86);
 #ifdef TACTILE
  // Couleurs prémultipliées sur le fond CSS. La texture ne contient aucune limite de section.
  float a=clamp(.27*pow(soie,1.9)*(.42+.58*onde)+.49*fil+.09*fin,0.,.68);
- vec4 encre=vec4(mix(vec3(.09,.15,.36),bleu,fil)*a,a);
+ vec4 encre=vec4(mix(vec3(0.059,0.118,0.247),bleu,fil)*a,a);
  vec2 dp=P/r.y*12.+vec2(0.,s*18.),di=floor(dp),df=fract(dp)-.5;
  float hz=h(di+11.3),w=fwidth(dp.x);
  vec2 centre=(vec2(h(di+1.7),h(di+5.9))-.5)*.6;
@@ -70,9 +70,9 @@ void main(){
  float bord=4.*N*(1.-N);
  // Attenuer les reflets sous les petits textes, surtout en portrait.
  float portrait=1.-smoothstep(.72,1.15,r.x/r.y);
- dk=mix(dk,min(dk,vec3(.085,.14,.32)),.55+.45*portrait);
+ dk=mix(dk,min(dk,vec3(0.059,0.118,0.247)),.55+.45*portrait);
  vec3 col=mix(lt,dk,N);
- col=mix(col,vec3(.085,.14,.32),bord*bord*(.30+.24*onde));
+ col=mix(col,vec3(0.059,0.118,0.247),bord*bord*(.30+.24*onde));
  col+=vec3(.02,.07,.14)*fil*bord;
  // poussière : petits points nets, plus proches, qui défilent plus vite que la soie
  vec2 dp=P/r.y*12.+vec2(0.,s*dv),di=floor(dp),df=fract(dp)-.5;

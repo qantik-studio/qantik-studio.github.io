@@ -1,7 +1,7 @@
 /* Lecteur de visite Gravitik : écrit pour Gravitik, sans reprise d'un gabarit tiers. */
 :root{
   --fond:#0e1013; --fond-2:#161a1f; --trait:#262b33; --texte:#f3efe8; --doux:#a7adb7;
-  --accent:#3f7bff; --accent-2:#8fb0ff; --jaune:#f5c842; --rayon:14px;
+  --accent:#7d9fdc; --accent-2:#8fb0ff; --jaune:#f5c842; --rayon:14px;
   font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texte); background:var(--fond);
 }
 *{box-sizing:border-box}
