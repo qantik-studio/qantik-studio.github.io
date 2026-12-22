@@ -180,16 +180,17 @@ if (tactile && !calme.matches && 'IntersectionObserver' in window) {
 // reflet des boutons qui suit le pointeur
 document.addEventListener('pointermove', e => { const b = e.target.closest && e.target.closest('.btn'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--mx', (e.clientX - r.left) + 'px'); b.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
 
-// La maison en 3D (Gaussian splatting) pèse ~20 Mo : on la télécharge dès que le visiteur montre de l'intérêt
-// (survol, toucher, ou la section de la maison à l'écran), pour qu'elle s'ouvre tout de suite au clic.
+// La maison en 3D (Gaussian splatting) pèse ~22 Mo : on la télécharge quand la souris vise la maison elle-même,
+// pour qu'elle s'ouvre tout de suite au clic. Jamais au doigt (faire défiler la page en touchant la vidéo d'accueil
+// téléchargeait tout sur le forfait du visiteur), ni sur un lien qui ouvre d'abord le choix des démos.
 {
   const MAS = '/demos/mas-provencal/', fichiers = ['scene.json', 'mas.spz', 'sol_h.bin', 'sol_proche.jpg', 'sol_large.jpg', 'fond_ciel_b.jpg'];
   const c = navigator.connection, econome = c && (c.saveData || /2g/.test(c.effectiveType || ''));
   let fait = false;
   const precharger = () => { if (fait || econome) return; fait = true;
     fichiers.forEach(f => fetch(MAS + f, { priority: 'low', credentials: 'same-origin' }).then(r => r.ok && r.arrayBuffer()).catch(() => {})); };
-  const vise = e => { const t = e.target.closest && e.target.closest('a[href^="/demo/mas/"], button[data-k="mas"]'); if (t) precharger(); };
-  ['pointerover', 'touchstart', 'focusin'].forEach(ev => addEventListener(ev, vise, { passive: true, capture: true }));
+  const vise = e => { const t = e.target.closest && e.target.closest('a[href^="/demo/mas/"]:not([data-essai="choix"]), button[data-k="mas"]'); if (t && e.pointerType === 'mouse') precharger(); };
+  addEventListener('pointerover', vise, { passive: true, capture: true });
   const sec = document.getElementById('rendu-photo');
   if (sec && 'IntersectionObserver' in window) {
     let minuterie; const io = new IntersectionObserver(es => es.forEach(e => {

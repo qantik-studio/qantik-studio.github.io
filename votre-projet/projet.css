@@ -6,8 +6,9 @@
 .vp-l{list-style:none;margin:0;padding:0 0 12px;border-bottom:1px dashed rgba(255,255,255,.25)}
 .vp-l li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px}
 .vp-l li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.vp-l li span:only-child{white-space:normal}
 .vp-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}
-.vp-p>.l[hidden],.vp-tot[hidden],.vp-mois[hidden],.vp-cal[hidden],.vp-h[hidden],.vp-fin[hidden],#vp[hidden],.vp-mod[hidden],.vp-tel small[hidden]{display:none}
+.vp-p>.l[hidden],.vp-tot[hidden],.vp-mois[hidden],.vp-cal[hidden],.vp-h[hidden],.vp-fin[hidden],#vp[hidden],.vp-mod[hidden],.vp-tel small[hidden],.vp-mo small[hidden]{display:none}
 .vp-tot span{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.75)}
 .vp-tot b{font:500 38px/1 Geist,system-ui,sans-serif;letter-spacing:-.042em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .vp-r .vp-mois{margin:6px 0 0;text-align:right;font-size:14px;color:rgba(255,255,255,.85)}
@@ -58,3 +59,7 @@
 @media (max-width:980px){.vp-g{grid-template-columns:1fr;gap:16px;margin-top:22px}.vp-r,#vp,.vp-fin{grid-column:1;grid-row:auto}.vp-r{position:static;padding:18px 20px;order:-1}.vp-r .vp-n{display:none}}
 @media (max-width:720px){.vp-a{grid-template-columns:1fr}#vp{padding:20px 16px;border-radius:24px}#vp .dm-2{grid-template-columns:1fr}.vp-cal{padding:12px}#vp .dm-e .btn{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.vp-cal{animation:none}}
+/* demande sur mesure : la description en premier */
+#vp>.vp-mo:first-child{margin:0 0 22px}
+/* un champ oublié reste visible sous le menu fixe */
+#vp :is(input,textarea,button),.vp-cal{scroll-margin:calc(var(--hh,80px) + 70px) 0 40px}

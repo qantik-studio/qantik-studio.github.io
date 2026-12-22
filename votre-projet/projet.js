@@ -5,6 +5,10 @@
   const f = document.querySelector('#vp'); if (!f) return;
   const $ = s => document.querySelector(s), eur = n => n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' €';
 
+  // « Demande sur mesure » (/votre-projet/?sur-mesure) : la description passe en premier, une sélection éventuelle est gardée
+  // « Demander un appel » (/votre-projet/?rappel) : le rappel est déjà choisi et le calendrier ouvert
+  const demande = new URLSearchParams(location.search), surMesure = demande.has('sur-mesure'), appel = demande.has('rappel');
+
   // récapitulatif
   let sel = null; try { sel = JSON.parse(sessionStorage.getItem('gk-projet')); } catch (e) {}
   const choix = sel && Array.isArray(sel.choix) ? sel.choix.filter(c => c && typeof c.n === 'string') : [];
@@ -18,6 +22,19 @@
     $('.vp-mod').textContent = 'Modifier ma sélection';
     if (sel.page === '/tarifs/') $('.vp-mod').href = '/tarifs/#compose';
   }
+  if (surMesure) {
+    $('.vp-p h1').textContent = 'Votre demande sur mesure.';
+    $('.vp-p > .l').textContent = 'Dites-nous ce que vous imaginez. On vous répond sous 48 heures, avec un prix fixe.';
+    const ul = $('.vp-l'), li = document.createElement('li'); li.innerHTML = '<span>Demande sur mesure</span><span>Sur devis</span>';
+    if (!choix.length) ul.textContent = ''; ul.append(li);
+    f.prepend($('.vp-mo'));
+  }
+  if (appel) {
+    $('.vp-p h1').textContent = 'Choisissez votre heure.';
+    $('.vp-p > .l').textContent = 'Un appel de 20 minutes, offert. On vous rappelle au jour et à l’heure que vous choisissez.';
+    f.querySelector('[name=reponse][value=rappel]').checked = true;
+  }
+  if (!choix.length) $('.vp-n').textContent = 'Prix fixe donné au devis. Prix nets, TVA non applicable.';
 
   // calendrier : jours ouvrés, de 8 h à 18 h, heure de Paris
   const paris = () => { const p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
@@ -56,7 +73,10 @@
   const pas = n => { m += n; if (m < 0) { m = 11; a--; } if (m > 11) { m = 0; a++; } mois1(); };
   avant.addEventListener('click', () => pas(-1)); apres.addEventListener('click', () => pas(1));
   const rappel = () => f.elements.reponse.value === 'rappel';
-  function mode() { const r = rappel(); boite.hidden = !r; tel.required = r; $('.vp-tel small').hidden = r; }
+  // sans sélection, quelques mots sont nécessaires pour répondre par écrit ; inutiles si on se rappelle
+  const libre = surMesure || !choix.length;
+  function mode() { const r = rappel(); boite.hidden = !r; tel.required = r; $('.vp-tel small').hidden = r;
+    f.elements.mots.required = libre && !r; $('.vp-mo small').hidden = libre && !r; }
   f.querySelectorAll('[name=reponse]').forEach(x => x.addEventListener('change', mode));
   mois1(); creneaux(); mode();
 
@@ -70,13 +90,13 @@
     if (rappel() && !libres(d0).includes(h0)) { h0 = null; mois1(); creneaux(); quand.textContent = 'Ce créneau est passé, choisissez-en un autre.'; quand.classList.add('err'); boite.scrollIntoView({ block: 'center' }); return; }
     const fichiers = [...f.elements.plans.files];
     if (fichiers.length > 3 || fichiers.reduce((n, x) => n + x.size, 0) > 10000000) return dire('Sélectionnez 3 fichiers maximum, 10 Mo au total.', true);
-    const lignes = [];
+    const lignes = []; if (surMesure) lignes.push('Demande sur mesure.');
     if (choix.length) lignes.push('Ma sélection : ' + choix.map(c => c.n).join(', ') + ' (à partir de ' + eur(total) + (mois ? ', puis ' + mois + ' € / mois' : '') + ').');
     const rdv = rappel() ? long(d0) + ' à ' + hh(h0) : '';
     lignes.push(rdv ? 'Rappel souhaité : ' + rdv + ' (heure de Paris).' : 'Réponse souhaitée par e-mail.');
     const mots = f.elements.mots.value.trim(); if (mots) lignes.push(mots);
     const data = new FormData();
-    data.set('type', choix.length ? (sel.formule || 'À la carte') : 'Sur mesure');
+    data.set('type', libre ? 'Sur mesure' : sel.formule || 'À la carte');
     ['lieu', 'ville', 'budget'].forEach(n => data.set(n, ''));
     data.set('projet', lignes.join('\n').slice(0, 2000));
     fichiers.forEach(x => data.append('plans', x));
