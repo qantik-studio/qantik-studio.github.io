@@ -298,7 +298,9 @@ for (const f of document.querySelectorAll('form.qr')) {
   const t0 = performance.now(); let calme = 0, pose = false;
   addEventListener('touchstart', () => { pose = true; clearTimeout(calme); }, { passive: true });
   addEventListener('touchend', () => { pose = false; }, { passive: true });
-  const essayer = () => { if (S.getItem('rl-vue') || pose) return;
+  // jamais d'interruption sur « Votre projet » (le client est en train d'envoyer) ni sur « L'agence »
+  const calmes = document.querySelector('#vp,.ag');
+  const essayer = () => { if (S.getItem('rl-vue') || pose || calmes) return;
     if (performance.now() - t0 < 8000 || html.classList.contains('fin-vue')) return;
     if (scrollY > (html.scrollHeight - innerHeight) * .45) ouvrir(true); };
   // la pastille, au doigt, s'efface pendant le défilement (elle masquait des boutons) et revient dès que la page s'arrête

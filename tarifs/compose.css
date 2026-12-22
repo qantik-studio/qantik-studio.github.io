@@ -95,12 +95,23 @@
 .ex-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .ex-c{display:block;color:#fff;text-decoration:none}
 .ex-c .media{display:block;position:relative;aspect-ratio:16/10;border-radius:22px;overflow:hidden;background:#081226}
-.ex-c .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.ex-c .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .ex-t{display:block;padding:12px 4px 0}
 .ex-t b{display:block;font-size:17px;font-weight:600}
 .ex-t small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:#d3d9ea}
 .ex-c:focus-visible{outline:3px solid #a3ff12;outline-offset:5px;border-radius:22px}
-@media (hover:hover){.ex-c:hover .media img{transform:scale(1.04)}}
+@media (hover:hover){.ex-c:hover .media video{transform:scale(1.04)}}
 .ac-gp .g-promo{margin-block:0}
 @media (max-width:860px){.blk.ex{gap:24px}.blk.ex h2,.ex-b{grid-column:1/-1}.ex-b{justify-self:start}.ex-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.ex-c .media{aspect-ratio:4/3;border-radius:18px}.ex-t b{font-size:16px}}
-@media (prefers-reduced-motion:reduce){.ex-c .media img{transition:none;transform:none!important}}
+@media (prefers-reduced-motion:reduce){.ex-c .media video{transition:none;transform:none!important}}
+/* accueil : une petite vidéo et une phrase par formule (22/12/2026) */
+.cp-v{display:block;position:relative;overflow:hidden;border-radius:12px;background:#dfe5f2}
+.cp-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cp-x{font-size:14px;line-height:1.4;color:#3c4354}
+@media (min-width:861px){.cp-v{grid-column:1/-1;grid-row:3;aspect-ratio:16/8;margin-top:6px}.cp-x{grid-column:1/-1;grid-row:4}.cp-f .cp-i:has(.cp-v){align-content:start}}
+@media (max-width:860px){
+ .cp-f .cp-i:has(.cp-v){display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 14px;padding:12px;align-items:center}
+ .cp-i .cp-v{grid-column:1;grid-row:1/4;align-self:stretch;min-height:104px}
+ .cp-v~.cp-x{grid-column:2/-1;grid-row:3}
+ .cp-i:has(.cp-v) .t{grid-column:2;grid-row:1}.cp-i:has(.cp-v) .p{grid-column:2;grid-row:2}.cp-i:has(.cp-v) .c{grid-column:3;grid-row:1/3}
+}

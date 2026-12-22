@@ -31,9 +31,8 @@
     - [Visite Ultra](https://gravitik.fr/tarifs/visite-ultra/) : les pièces au rendu très réaliste, reflets exacts en temps réel, pour un grand écran ; sur étude, en 2 à 3 semaines.
   - [Grands projets](https://gravitik.fr/tarifs/grands-projets/) : résidences et programmes neufs en 3D photoréaliste, de 15 à 50 lots ; ce qu’il faut envoyer et les étapes.
   - [Options](https://gravitik.fr/tarifs/options/) : chaque option expliquée, quand la choisir et son prix de départ.
-- [Comment on travaille](https://gravitik.fr/comment-on-travaille/) : de l'idée à la mise en ligne.
 - [Questions fréquentes](https://gravitik.fr/faq/) : prix, délais, documents à fournir.
-- [À propos](https://gravitik.fr/a-propos/) : le studio et son fondateur.
+- [L'agence](https://gravitik.fr/a-propos/) : la méthode en cinq étapes, les délais et le fondateur.
 - [Contact](https://gravitik.fr/contact/) : devis, question rapide, appel de 20 minutes offert.
 
 ## Réalisations (démos à essayer)
