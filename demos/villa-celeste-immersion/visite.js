@@ -26,10 +26,11 @@ function image(src) {
   }))
   return cache.get(src)
 }
+const economie = () => !!(navigator.connection && navigator.connection.saveData)
 const dejaDemande = new Set()
 function prechargerVideo(src) {           // réchauffe le cache http, sans rien faire en local
   if (!src || !enLigne || dejaDemande.has(src)) return
-  if (navigator.connection && navigator.connection.saveData) return   // mode économie de données : rien d'avance
+  if (economie()) return                    // mode économie de données : rien d'avance
   dejaDemande.add(src)
   fetch(src).catch(() => dejaDemande.delete(src))
 }
@@ -90,7 +91,10 @@ function majInterface() {
 let attentePrechargement = 0
 function precharger() {                    // étapes voisines, une fois l'écran posé et au repos ; jamais pendant une pièce ou un passage
   clearTimeout(attentePrechargement)
-  attentePrechargement = setTimeout(() => {
+  const curseurVisible = D.lumiere && D.lumiere.etape === etape && !pieceOuverte && !economie()
+  const lumierePrete = curseurVisible && chargerLumiere()   // le curseur est sous les yeux : sa vidéo passe avant les étapes voisines
+  attentePrechargement = setTimeout(async () => {
+    await lumierePrete
     if (pieceOuverte || occupe) return
     for (const voisin of [etape - 1, etape + 1]) {
       if (voisin < 0 || voisin >= D.etapes.length) continue
@@ -157,20 +161,59 @@ async function aller(cible, direct = false) {
 }
 
 /* ---------- lumière du soir au midi ---------- */
-let lumiereAmorcee = false
-curseur.addEventListener('input', async () => {
-  const v = +curseur.value
-  if (!v) { lumiere.hidden = true; return }
-  if (!lumiere.src) { lumiere.preload = 'auto'; lumiere.src = D.lumiere.video }
-  if (!lumiereAmorcee) {                    // iPhone : une lecture courte autorise ensuite le positionnement
-    lumiereAmorcee = true
-    try { await lumiere.play(); lumiere.pause() } catch (_) {}
+let lumiereEnMemoire = null, lumiereAmorcee = false, lumiereSuit = false
+function chargerLumiere() {                 // vidéo entière en mémoire : ensuite, aucune position du curseur n'attend le réseau
+  if (!enLigne) return Promise.resolve(D.lumiere.video)
+  if (!lumiereEnMemoire) lumiereEnMemoire = fetch(D.lumiere.video)
+    .then(r => r.ok ? r.blob() : Promise.reject(new Error(r.status))).then(b => URL.createObjectURL(b)).catch(() => D.lumiere.video)
+  return lumiereEnMemoire
+}
+function ouvrirLumiere(src) {               // vrai si le navigateur accepte cette source
+  return new Promise(ok => {
+    const fin = oui => { clearTimeout(garde); lumiere.onloadedmetadata = lumiere.onerror = null; ok(oui) }
+    const garde = setTimeout(fin, 6000, false)
+    lumiere.onloadedmetadata = () => fin(true)
+    lumiere.onerror = () => fin(false)
+    lumiere.src = src
+  })
+}
+function instantLumiere(v) {                // milieu de l'image visée ; à défaut du nombre d'images, simple proportion
+  const d = lumiere.duration || 3, n = D.lumiere.images
+  return n ? (Math.round(v / 100 * (n - 1)) + 0.5) * d / n : Math.min(d - 0.04, v / 100 * d)
+}
+function lumierePosee() {                   // la position demandée est à l'écran ; une seconde au plus, pour ne jamais bloquer le curseur
+  return new Promise(ok => {
+    const fin = () => { clearTimeout(garde); lumiere.removeEventListener('seeked', fin); requestAnimationFrame(ok) }
+    const garde = setTimeout(fin, 1000)
+    lumiere.addEventListener('seeked', fin)
+  })
+}
+async function suivreLumiere() {            // une demande à la fois : la dernière position voulue part quand la précédente est affichée
+  if (lumiereSuit) return
+  lumiereSuit = true
+  if (!lumiere.src) {
+    lumiere.preload = 'auto'
+    if (!await ouvrirLumiere(await chargerLumiere())) await ouvrirLumiere(D.lumiere.video)   // copie en mémoire refusée : adresse du fichier
   }
-  if (lumiere.readyState < 1) await videoPrete(lumiere, 6000)
-  const d = lumiere.duration || 3
-  lumiere.currentTime = Math.min(d - 0.04, v / 100 * d)
-  lumiere.hidden = false
-})
+  if (!lumiereAmorcee) {                    // iPhone : une lecture courte autorise ensuite le positionnement
+    try { await Promise.race([lumiere.play(), attendre(1500)]); lumiereAmorcee = true } catch (_) {}
+    lumiere.pause()
+  }
+  let demandee = -1, posee = -1, essais = 0
+  while (+curseur.value) {
+    const t = instantLumiere(+curseur.value)
+    if (t === posee) break
+    if (t !== demandee) lumiere.currentTime = demandee = t
+    await lumierePosee()
+    if (lumiere.seeking) continue           // réseau lent : viser la position du moment
+    if (Math.abs(lumiere.currentTime - demandee) > 0.05 && ++essais <= 3) { demandee = -1; continue }   // WebKit répond parfois à côté juste après l'amorce
+    posee = demandee
+    essais = 0
+    if (+curseur.value) lumiere.hidden = false
+  }
+  lumiereSuit = false
+}
+curseur.addEventListener('input', () => { if (+curseur.value) suivreLumiere(); else lumiere.hidden = true })
 
 /* ---------- panorama 360° x 64° (bande équirectangulaire) ---------- */
 const DEMI_HAUTEUR = 32 * Math.PI / 180, T = Math.tan(DEMI_HAUTEUR)

@@ -39,7 +39,8 @@ window.VISITE = {
  },
  "lumiere": {
   "etape": 2,
-  "video": "medias/lumiere-rez.mp4"
+  "video": "medias/lumiere-rez-v2.mp4",
+  "images": 73
  },
  "reperes": [
   {
