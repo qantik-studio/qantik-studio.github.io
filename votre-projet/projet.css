@@ -61,7 +61,5 @@
 @media (prefers-reduced-motion:reduce){.vp-cal{animation:none}}
 /* demande sur mesure : la description en premier */
 #vp>.vp-mo:first-child{margin:0 0 22px}
-/* maquette d'essai : les plans juste après la description */
-#vp>.vp-d+.dm-2{margin-top:22px}
 /* un champ oublié reste visible sous le menu fixe */
 #vp :is(input,textarea,button),.vp-cal{scroll-margin:calc(var(--hh,80px) + 70px) 0 40px}

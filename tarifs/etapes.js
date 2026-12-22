@@ -64,7 +64,7 @@
   // Un envoi refusé par le navigateur pour un champ d'une autre étape : on y revient.
   form.addEventListener('invalid', e => { const n = etapes.findIndex(x => x.contains(e.target)); if (n > -1 && n !== ici) aller(n); }, true);
   form.addEventListener('reset', () => aller(0, true));
-  // Maquette d'essai gratuite : le serveur reçoit le type « Sur mesure » ; la demande elle-même commence par la mention, pour qu'elle se lise à la réception.
+  // Maquette d'essai gratuite : le serveur reçoit ce type ; la demande elle-même commence aussi par la mention, pour qu'elle se lise à la réception.
   const essai = form.querySelector('input[name=type][data-prefixe]');
   const mention = () => { if (!essai) return; const t = form.elements.projet, pre = essai.dataset.prefixe;
     if (essai.checked) { if (!t.value.includes(pre)) t.value = pre + t.value; }

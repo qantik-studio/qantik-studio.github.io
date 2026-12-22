@@ -39,6 +39,7 @@
   // retour depuis « Votre projet » : la sélection est encore cochée
   try { const g = JSON.parse(sessionStorage.getItem('gk-projet')); if (g) b.querySelectorAll('input').forEach(i => { if (g.valeurs.includes(i.value)) i.checked = true; }); } catch (e) {}
   b.addEventListener('change', maj); maj(); pret = true;
+  addEventListener('pageshow', e => { if (e.persisted) maj(); }); // retour après un envoi : la sélection affichée redevient la sélection envoyée
   // la fenêtre « maquette d'essai » ne s'ouvre pas toute seule sur quelqu'un qui compose
   b.addEventListener('change', () => { try { sessionStorage.setItem('rl-vue', '1'); } catch (e) {} }, { once: true });
   // « En savoir plus » : l'explication s'ouvre dans la case, la sélection ne bouge pas

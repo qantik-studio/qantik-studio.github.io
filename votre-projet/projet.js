@@ -6,9 +6,8 @@
   const $ = s => document.querySelector(s), eur = n => n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' €';
 
   // « Demande sur mesure » (/votre-projet/?sur-mesure) : la description passe en premier, une sélection éventuelle est gardée
-  // « Maquette d'essai gratuite » (/votre-projet/?essai, depuis la bulle de « L'agence ») : pareil, avec la phrase déjà écrite
   // « Demander un appel » (/votre-projet/?rappel) : le rappel est déjà choisi et le calendrier ouvert
-  const demande = new URLSearchParams(location.search), surMesure = demande.has('sur-mesure'), essai = demande.has('essai'), appel = demande.has('rappel');
+  const demande = new URLSearchParams(location.search), surMesure = demande.has('sur-mesure'), appel = demande.has('rappel');
 
   // récapitulatif
   let sel = null; try { sel = JSON.parse(sessionStorage.getItem('gk-projet')); } catch (e) {}
@@ -23,23 +22,19 @@
     $('.vp-mod').textContent = 'Modifier ma sélection';
     if (sel.page === '/tarifs/') $('.vp-mod').href = '/tarifs/#compose';
   }
-  if (surMesure || essai) {
-    $('.vp-p h1').textContent = essai ? 'Votre maquette d’essai.' : 'Votre demande sur mesure.';
-    $('.vp-p > .l').textContent = essai ? 'Envoyez un plan ou quelques photos : un premier aperçu de votre projet en 3D, en moins de 48 h.' : 'Dites-nous ce que vous imaginez. On vous répond sous 48 heures, avec un prix fixe.';
-    const ul = $('.vp-l'), li = document.createElement('li'); li.innerHTML = essai ? '<span>Maquette d’essai</span><span>Gratuite</span>' : '<span>Demande sur mesure</span><span>Sur devis</span>';
+  if (surMesure) {
+    $('.vp-p h1').textContent = 'Votre demande sur mesure.';
+    $('.vp-p > .l').textContent = 'Dites-nous ce que vous imaginez. On vous répond sous 48 heures, avec un prix fixe.';
+    const ul = $('.vp-l'), li = document.createElement('li'); li.innerHTML = '<span>Demande sur mesure</span><span>Sur devis</span>';
     if (!choix.length) ul.textContent = ''; ul.append(li);
     f.prepend($('.vp-mo'));
-  }
-  if (essai) {
-    $('.vp-mo').after($('.vp-d')); $('.vp-d').open = true;
-    try { const q = sessionStorage.getItem('gk-essai'); if (q) { f.elements.mots.value = q; sessionStorage.removeItem('gk-essai'); } } catch (e) {}
   }
   if (appel) {
     $('.vp-p h1').textContent = 'Choisissez votre heure.';
     $('.vp-p > .l').textContent = 'Un appel de 20 minutes, offert. On vous rappelle au jour et à l’heure que vous choisissez.';
     f.querySelector('[name=reponse][value=rappel]').checked = true;
   }
-  if (!choix.length) $('.vp-n').textContent = essai ? 'Une par client, sans engagement.' : 'Prix fixe donné au devis. Prix nets, TVA non applicable.';
+  if (!choix.length) $('.vp-n').textContent = 'Prix fixe donné au devis. Prix nets, TVA non applicable.';
 
   // calendrier : jours ouvrés, de 8 h à 18 h, heure de Paris
   const paris = () => { const p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
@@ -79,11 +74,11 @@
   avant.addEventListener('click', () => pas(-1)); apres.addEventListener('click', () => pas(1));
   const rappel = () => f.elements.reponse.value === 'rappel';
   // sans sélection, quelques mots sont nécessaires pour répondre par écrit ; inutiles si on se rappelle
-  const libre = surMesure || essai || !choix.length;
+  const libre = surMesure || !choix.length;
   function mode() { const r = rappel(); boite.hidden = !r; tel.required = r; $('.vp-tel small').hidden = r;
     f.elements.mots.required = libre && !r; $('.vp-mo small').hidden = libre && !r; }
   f.querySelectorAll('[name=reponse]').forEach(x => x.addEventListener('change', mode));
-  mois1(); creneaux(); mode();
+  mois1(); creneaux(); mode(); addEventListener('pageshow', mode); // au retour sur la page, le navigateur remet les choix après ce script
 
   // envoi
   const etat = f.querySelector('.dm-ok'), envoi = f.querySelector('button[type=submit]');
@@ -95,7 +90,7 @@
     if (rappel() && !libres(d0).includes(h0)) { h0 = null; mois1(); creneaux(); quand.textContent = 'Ce créneau est passé, choisissez-en un autre.'; quand.classList.add('err'); boite.scrollIntoView({ block: 'center' }); return; }
     const fichiers = [...f.elements.plans.files];
     if (fichiers.length > 3 || fichiers.reduce((n, x) => n + x.size, 0) > 10000000) return dire('Sélectionnez 3 fichiers maximum, 10 Mo au total.', true);
-    const lignes = []; if (surMesure) lignes.push('Demande sur mesure.'); if (essai) lignes.push('Maquette d’essai gratuite.');
+    const lignes = []; if (surMesure) lignes.push('Demande sur mesure.');
     if (choix.length) lignes.push('Ma sélection : ' + choix.map(c => c.n).join(', ') + ' (à partir de ' + eur(total) + (mois ? ', puis ' + mois + ' € / mois' : '') + ').');
     const rdv = rappel() ? long(d0) + ' à ' + hh(h0) : '';
     lignes.push(rdv ? 'Rappel souhaité : ' + rdv + ' (heure de Paris).' : 'Réponse souhaitée par e-mail.');
@@ -109,10 +104,10 @@
     envoi.disabled = true; envoi.textContent = 'Envoi…';
     try {
       const r = await fetch(f.action, { method: 'POST', body: data, headers: { 'X-Gravitik': 'devis' } }), o = await r.json();
-      if (!r.ok || !o.ref || !o.sent) return dire(o.error || 'Demande non enregistrée. Vérifiez les champs.', true);
+      if (!r.ok || !o.ref || !o.sent) return dire(o.error || 'Demande non envoyée. Vérifiez les champs.', true);
       try { sessionStorage.removeItem('gk-projet'); localStorage.setItem('rl-fait', '1'); } catch (x) {}
       f.reset(); // les coordonnées ne doivent pas réapparaître si on revient en arrière
-      const fin = $('.vp-fin'); fin.querySelector('p').textContent = rdv ? 'Rappel demandé : ' + rdv + ', heure de Paris.' : 'On vous répond par e-mail sous 48 heures' + (essai ? '.' : ', avec un prix fixe.');
+      const fin = $('.vp-fin'); fin.querySelector('p').textContent = rdv ? 'Rappel demandé : ' + rdv + ', heure de Paris.' : 'On vous répond par e-mail sous 48 heures, avec un prix fixe.';
       fin.querySelector('small').textContent = 'Référence ' + o.ref; $('.vp-p h1').textContent = 'Merci.'; $('.vp-p > .l').hidden = true; f.hidden = true; $('.vp-mod').hidden = true; fin.hidden = false; fin.focus(); fin.scrollIntoView({ block: 'center' });
     } catch (x) { dire('Envoi non confirmé. Vérifiez votre connexion ou écrivez à contact@gravitik.fr.', true); }
     finally { envoi.disabled = false; envoi.textContent = 'Envoyer mon projet'; }

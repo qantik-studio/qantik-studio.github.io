@@ -286,12 +286,10 @@ for (const f of document.querySelectorAll('form.qr')) {
     if (e.key === 'Tab') { const z = [...c.querySelectorAll('button, input, a[href]')].filter(x => x.offsetParent); const a = z[0], b = z[z.length - 1];
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); } } });
   f.addEventListener('submit', e => { e.preventDefault(); const q = champ.value.trim(); if (!q) return champ.focus();
-    // 20/12 (Teddy : on garde la maquette d'essai) : quand la page a le formulaire de devis, la pastille le remplit au lieu d'ouvrir la messagerie
+    // 20/12 (Teddy : on garde la maquette d'essai) : la fenêtre remplit le formulaire de devis de la page
     const dv = document.getElementById('devis'), choix = dv && dv.querySelector('input[name=type][data-prefixe]');
     if (choix) { choix.checked = true; dv.elements.projet.value = q; choix.dispatchEvent(new Event('change', { bubbles: true })); fermer();
-      const cible = document.getElementById('contact') || dv; cible.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
-    // 22/12 : sans formulaire sur la page (« L'agence »), la phrase suit le visiteur sur « Votre projet » ; sa messagerie ne s'ouvre plus
-    try { S.setItem('gk-essai', q); } catch (x) {} location.href = '/votre-projet/?essai'; });
+      const cible = document.getElementById('contact') || dv; cible.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } });
   // déclenchement : à la moitié de la page (au milieu du défilement), au plus tôt 8 s après l'arrivée, une fois par visite
   // 14/12 : jamais au milieu d'un geste (la page se figeait sous le doigt) : elle attend que le doigt soit levé et que la page
   // soit immobile depuis 450 ms ; un glissé sur le fond flouté la range en pastille et le défilement continue

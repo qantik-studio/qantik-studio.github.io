@@ -43,5 +43,6 @@
   ['dragenter', 'dragover'].forEach(n => cible.addEventListener(n, e => { e.preventDefault(); zone.classList.add('survol'); }));
   ['dragleave', 'drop'].forEach(n => cible.addEventListener(n, e => { e.preventDefault(); zone.classList.remove('survol'); }));
   cible.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) ajouter([...e.dataTransfer.files]); });
+  addEventListener('pageshow', () => { if (!liste.length && champ.files.length) ajouter([...champ.files]); }); // retour sur la page : les fichiers encore joints réapparaissent
   form.addEventListener('reset', () => { liste = []; setTimeout(afficher); });
 })();

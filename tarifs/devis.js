@@ -9,9 +9,10 @@ document.querySelectorAll('[data-pack]').forEach(a=>a.addEventListener('click',(
  if(a.dataset.item){prefix=a.dataset.item+' : ';f.elements.projet.value=prefix+f.elements.projet.value}
  status.textContent=''
 }))
-function message(t,err=false){status.textContent=t;status.classList.toggle('error',err);status.scrollIntoView({block:'nearest'})}
+function message(t,err=false){status.textContent=t;status.classList.toggle('error',err);requestAnimationFrame(()=>status.scrollIntoView({block:'nearest'}))} // après la remise en place du bouton, sinon le message reste sous l'écran
 // envoi réussi : une confirmation nette prend la place du formulaire (il revenait à l'étape 1, vide, et le message se perdait dessous)
 function fini(ref){
+ try{sessionStorage.setItem('rl-vue','1');localStorage.setItem('rl-fait','1')}catch(e){} // la fenêtre « maquette d'essai » ne s'ouvre plus après un envoi
  let b=f.nextElementSibling;
  if(!b||!b.matches('.dm-fin')){
   b=document.createElement('div');b.className='dm-fin';b.tabIndex=-1
@@ -29,7 +30,7 @@ f.addEventListener('submit',async e=>{
  try{
  const r=await fetch(f.action,{method:'POST',body:data,headers:{'X-Gravitik':'devis'}})
  const obj=await r.json()
- if(!r.ok||!obj.ref||!obj.sent)return message(obj.error||'Demande non enregistrée. Vérifiez les champs.',true)
+ if(!r.ok||!obj.ref||!obj.sent)return message(obj.error||'Demande non envoyée. Vérifiez les champs.',true)
  f.reset();prefix='';fini(obj.ref)
  }catch{message('Envoi non confirmé. Vérifiez votre connexion ou écrivez à contact@gravitik.fr.',true)}
  finally{submit.disabled=false;submit.textContent='Envoyer ma demande'}

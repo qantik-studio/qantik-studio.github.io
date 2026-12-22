@@ -1587,7 +1587,7 @@ button.btn{font-family:inherit}
 .et-js .et[hidden]{display:none}
 .et-m{margin:0;font-size:14px;font-weight:600;color:#c0392b}
 .et-js .et+.et{margin-top:0}
-.et-h{margin:0 0 24px}
+.et-h{margin:0 0 24px}.et-h button{scroll-margin-top:calc(var(--hh) + 24px)}
 .et-h ol{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .et-h button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#8a8a85;text-align:left;cursor:pointer}
 .et-h button span{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:99px;background:#e4e4df;color:#55554f;font-size:13px;font-weight:700;transition:background .3s,color .3s}
