@@ -108,8 +108,8 @@ export function recit(o) {
     for (const p of P.values()) {
       const [x, y] = lieu(p.x.pos), ok = v.z < 1 && (!neuf || p.x.vu?.() !== false); p.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       if (!neuf) continue;
-      const boite = h => [x - p.l / 2 - 5, y - h - p.ht - 4, x + p.l / 2 + 5, y - h + 4], libre = h => { const [a, b, c, d] = boite(h); return a > 2 && c < W - 2 && b > 2 && !pris.some(q => a < q[2] && c > q[0] && b < q[3] && d > q[1]) && !pris.some(q => x > q[0] - 5 && x < q[2] + 5 && y > q[1] - 5 && y < q[3] + 5); };
-      const h = n > 0 && ok && y < H && [p.h, 30, 64, 98].find(z => z && libre(z)); p.e.classList.toggle('la', !!h); if (h) { n--; if (h !== p.h) p.e.style.setProperty('--h', h + 'px'); p.h = h; pris.push(boite(h)); }
+      const boite = h => [x - p.l / 2 - 5, y - h - p.ht - 4, x + p.l / 2 + 5, y - h + 4], libre = h => { const [a, b, c, d] = boite(h); return a > 2 && c < W - 2 && b > 2 && !pris.some(q => a < q[2] && c > q[0] && b < q[3] && d > q[1]) && !pris.some(q => x > q[0] - 5 && x < q[2] + 5 && y > q[1] - 5 && y - h < q[3] + 2); };   // ni l'étiquette ni sa tige ne croisent une voisine
+      const h = n > 0 && ok && y < H && [p.h, 30, 64, 98].find(z => z && libre(z)); p.e.classList.toggle('la', !!h); if (h) { n--; if (h !== p.h) p.e.style.setProperty('--h', h + 'px'); p.h = h; pris.push(boite(h), [x - 3, y - h, x + 3, y + 5]); }
     }
   }
   const v = new o.THREE.Vector3();
