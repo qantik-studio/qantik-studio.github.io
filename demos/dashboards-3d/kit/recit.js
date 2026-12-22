@@ -8,10 +8,9 @@ const marque = t => t.replace(/\*(.+?)\*/g, '<mark>$1</mark>');            // *v
 
 /**
  * o.THREE, o.camera   pour le trait
- * o.sujets()          points à traiter, du plus urgent au moins urgent : [{ ou, txt, suite, lvl, pos, act: [texte, fonction] }]
+ * o.sujets(tenu)      points à traiter, du plus urgent au moins urgent ; tenu : nom du sujet affiché, à garder s'il existe encore : [{ ou, txt, suite, lvl, pos, act: [texte, fonction] }]
  * o.choisi()          même objet pour ce que l'utilisateur a choisi dans la maquette, sinon null
  *                     pos : point atteint par le haut (étiquette) ; bas : point atteint par le dessous (pied du bâtiment), facultatif
- * o.accueil           [texte, fonction] du retour à la vue d'ensemble
  * o.parle(sujet)      la maquette met en valeur le sujet de la phrase
  * o.courbe()          valeurs de la journée ; o.part() position actuelle de 0 à 1
  * o.reperes()         deux ou trois informations posées sur la maquette : [{ id, nom, val, lvl, pos, go }]
@@ -54,12 +53,12 @@ export function recit(o) {
 
   const pins = document.createElement('div'); pins.id = 'rc-pins'; ($('scene') || app).append(pins); const P = new Map();
 
-  let k = 0, s = null, sig = '', C = null;
+  let k = 0, s = null, sig = '', C = null, tenu = null;                      // tenu : sujet affiché, gardé quand la liste change avec l'heure
   const mesure = () => { C = { l: el.offsetLeft, t: el.offsetTop, r: el.offsetLeft + el.offsetWidth }; };
   new ResizeObserver(mesure).observe(el); addEventListener('resize', mesure);
   const ouvre = v => { el.classList.toggle('ouvert', v); const b = q('.rc-o'); b.setAttribute('aria-label', v ? 'Fermer le détail' : 'Voir le détail'); b.title = v ? 'Fermer le détail' : 'Voir le détail'; b.setAttribute('aria-expanded', v); corps.scrollTop = 0; mesure(); };
   q('.rc-o').onclick = () => ouvre(!el.classList.contains('ouvert'));
-  const va = n => { k = n; maj(); };
+  const va = n => { k = n; tenu = null; maj(); };
   prec.onclick = () => va(k - 1); suiv.onclick = () => va(k + 1);
   act.onclick = () => s?.act?.[1]();
   let d0 = null;                                                            // au doigt : glisser sur le côté change de point, vers le haut ouvre le détail
@@ -78,12 +77,13 @@ export function recit(o) {
     q('.rc-k i').style.left = (o.part() * 100).toFixed(2) + '%';
   }
   function maj() {
-    const c = o.choisi(), L = c ? [c] : o.sujets(); k = ((k % L.length) + L.length) % L.length; s = L[k];
+    const c = o.choisi(), L = c ? [c] : o.sujets(tenu?.ou);
+    if (!c) { if (tenu) { let i = L.findIndex(x => x.ou === tenu.ou && x.txt === tenu.txt); if (i < 0) i = L.findIndex(x => x.ou === tenu.ou); k = i < 0 ? 0 : i; } k = ((k % L.length) + L.length) % L.length; tenu = L[k]; }
+    s = c || L[k];
     const n = [s.ou, s.txt, s.suite, s.lvl, s.act?.[0], !!c, k, L.length].join('|');
     courbe(); reperes(!!c);
     if (n === sig) return; const neuf = sig.split('|')[1] !== s.txt; sig = n;
-    const ou = q('.rc-ou'); ou.className = 'rc-ou ' + (s.lvl || '');
-    if (c) { ou.innerHTML = `<button type="button" title="${o.accueil[0]}" aria-label="${o.accueil[0]}">${GAUCHE}</button>`; ou.firstChild.append(s.ou); ou.firstChild.onclick = () => o.accueil[1](); } else ou.textContent = s.ou;
+    const ou = q('.rc-ou'); ou.className = 'rc-ou ' + (s.lvl || ''); ou.textContent = s.ou;   // le retour à la vue d'ensemble est le bouton en haut à gauche (rail.js)
     q('.rc-p p').innerHTML = marque(s.txt); q('.rc-p small').innerHTML = marque(s.suite || '');
     if (neuf) { const p = q('.rc-p'); p.classList.remove('neuf'); void p.offsetWidth; p.classList.add('neuf'); }
     act.hidden = !s.act; act.textContent = s.act?.[0] || ''; prec.hidden = suiv.hidden = L.length < 2; q('.rc-n').textContent = L.length > 1 ? `${k + 1} sur ${L.length}` : '';
@@ -103,7 +103,7 @@ export function recit(o) {
   let range = 0;
   function pose() {
     if (!P.size) return; const W = app.clientWidth, H = app.clientHeight, t = performance.now(), neuf = t - range > 180, pris = [];
-    if (neuf) { range = t; const c0 = app.getBoundingClientRect(); for (const e of document.querySelectorAll('#recit,#rail-open,.tag.on,.tag.parle,.tag.vise,.tag.fixe,.bulle')) if (e.offsetWidth && !e.classList.contains('efface')) { const r = e.getBoundingClientRect(); pris.push([r.left - c0.left, r.top - c0.top, r.right - c0.left, r.bottom - c0.top]); } }
+    if (neuf) { range = t; const c0 = app.getBoundingClientRect(); for (const e of document.querySelectorAll('#recit,#rail-open,#retour,.tag.on,.tag.parle,.tag.vise,.tag.fixe,.bulle')) if (e.offsetWidth && !e.classList.contains('efface')) { const r = e.getBoundingClientRect(); pris.push([r.left - c0.left, r.top - c0.top, r.right - c0.left, r.bottom - c0.top]); } }
     let n = app.clientWidth < 640 ? 2 : 3;                                  // au plus trois à l'écran, deux sur téléphone
     for (const p of P.values()) {
       const [x, y] = lieu(p.x.pos), ok = v.z < 1 && (!neuf || p.x.vu?.() !== false); p.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;

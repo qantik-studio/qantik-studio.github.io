@@ -43,13 +43,13 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=14';
+import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=15';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, arbres, circulation, boite, fusion, nappe as carteLampes, MOBILE } from '../kit/rendu.js?v=14';
+import { appui, degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, arbres, circulation, boite, fusion, nappe as carteLampes, MOBILE } from '../kit/rendu.js?v=15';
 import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=10';
-import { recit } from '../kit/recit.js?v=5';
+import { recit } from '../kit/recit.js?v=6';
 
 /* ---------- moteur ---------- */
 const host = document.getElementById('scene');
@@ -109,7 +109,7 @@ const glow = (c, k, base) => { const m = new THREE.MeshStandardMaterial({ color:
       const mx = Math.max(0, 12.5 - w / 2), mz = Math.max(0, 13 - d / 2);
       const et = devant ? 2 + Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * (far < 2 ? 4 : 7));
       const sx = n > 1 ? (k % 2 ? 1 : -1) : 0, sz = n > 1 ? (k > 1 ? 1 : k ? -0.4 : 0.4) : 0;
-      blocks.push([cx + sx * mx, cz + sz * mz, w, d, et * 3.4 + 1.2]);
+      blocks.push([cx + sx * mx - (k > 1 ? 0.4 : 0), cz + sz * mz + (k > 1 ? 0.3 : 0), w, d, et * 3.4 + 1.2 + k * 0.2]);   // k : jamais deux façades ni deux toits confondus, ils scintilleraient
     }
   }
   const bm = M(0xffffff, { roughness: 0.86 }); facU = facades(bm, { part: 0.4, base: 1 });
@@ -374,10 +374,9 @@ function select(i) {
 }
 function setHover(i) { if (hover === i) return; hover = i; paint(); }
 const LIFT = 26;
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 function pickFloor(e) { ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera); const h = ray.intersectObjects(pickables, false).find(h => sel === null || h.object.userData.floor <= sel); return h ? h.object.userData.floor : null; }
-renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
-renderer.domElement.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const f = pickFloor(e); select(f === null ? null : f === sel ? null : f); } });
+appui(renderer.domElement, e => { const f = pickFloor(e); select(f === null ? null : f === sel ? null : f); });
 renderer.domElement.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') return; const f = pickFloor(e); setHover(f); renderer.domElement.style.cursor = f !== null ? 'pointer' : ''; });
 renderer.domElement.addEventListener('pointerleave', () => setHover(null));
 controls.addEventListener('start', () => fly = null);
@@ -435,7 +434,7 @@ const RECOS = {
 function applique(k) { const r = RECOS[k]; applied[k] = true; toast('Consigne envoyée à la GTB (simulation)'); vie.push({ h: hhmm(hour), txt: 'Consigne appliquée : ' + r.court, gain: r.gain, go: () => select(r.etage) }); refresh(); }
 const reste = () => ['e10', 'e7'].filter(k => !applied[k]);
 const voix = recit({
-  THREE, camera, vie, detail: 'panneau', accueil: ['Toute la tour', () => select(null)],
+  THREE, camera, vie, detail: 'panneau',
   sujets() {
     if (layer !== 'energie') {                                                            // occupation, température : la phrase dit où regarder
       const v = Array.from({ length: N }, (_, i) => RAMPS[layer].v(i)), i = v.indexOf(Math.max(...v)), t = layer === 'temperature';
@@ -489,7 +488,7 @@ setHour(hour); refresh(); tick();
 nav.etage = v => select(Math.max(0, Math.min(N - 1, +v)));
 nav.couche = v => { if (sel !== null) { sel = null; flyTo(HOME.pos.clone(), HOME.target.clone()); } setLayer(v); };
 nav.reco = () => { layer = 'energie'; select(null); suit('reco', 1); voix.va(0); };
-nav.accueil = () => { layer = 'energie'; select(null); };
+nav.accueil = () => { layer = 'energie'; select(null); }; nav.sortir = () => select(null);
 if (new URLSearchParams(location.search).get('q')) Object.assign(window, { gk: { setHour, refresh, select, voix, rendu, renderer, camera, controls, scene } });
 pret();
 </script>

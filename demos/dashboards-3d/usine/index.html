@@ -28,13 +28,13 @@
 </footer>
 
 <script type="module">
-import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=14';
+import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=15';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { degager, moteur, chaine, ciel, cadreur, vitrage, grain, arbres, circulation, boite, fusion, geoVoiture, nappe, miroir, reflechit, poidsLourd, geoPersonne, geoPalette, geoChariot, geoRobot, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=14';
+import { appui, degager, moteur, chaine, ciel, cadreur, vitrage, grain, arbres, circulation, boite, fusion, geoVoiture, nappe, miroir, reflechit, poidsLourd, geoPersonne, geoPalette, geoChariot, geoRobot, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=15';
 import { fil, rythme, ondes, tirer } from '../kit/vie.js?v=10';
-import { recit } from '../kit/recit.js?v=5';
+import { recit } from '../kit/recit.js?v=6';
 
 /* ---------- moteur ---------- */
 document.documentElement.style.setProperty('--fw', '380px');
@@ -332,7 +332,7 @@ const ditZone = z => ({ id: z.id, ou: z.name, zone: z.id, lvl: z.st === 'ok' ? '
   txt: z.id === 'exp' && z.st === 'alert' ? '*11 commandes* risquent de rater le départ de 13 h 20.' : z.id === 'emb' && z.st === 'warn' ? 'L’emballage *attend la ligne 2*.' : z.st === 'ok' ? `Dans les temps, fin estimée à *${z.fin}*.` : z.note,
   suite: z.id === 'exp' && z.st === 'alert' ? 'Le quai 15 est servi en priorité dès la reprise de l’allée 4.' : `${z.run} ${z.run > 1 ? 'tâches' : 'tâche'} en cours, ${z.q} en file.`, act: ['Voir sur place', () => selectZone(z.id)] });
 const voix = recit({
-  THREE, camera, vie, detail: 'right', accueil: ['Toute l’usine', () => accueil()],
+  THREE, camera, vie, detail: 'right',
   sujets() {
     const L = [...ouvertes().map(ditInc), ...ZONES.filter(z => z.id === 'exp' && z.st === 'alert').map(ditZone)];
     return L.length ? L : [{ ou: 'Usine Nord', txt: 'Les *8 zones* sont dans les temps.', suite: `${ZONES.reduce((t, z) => t + z.run, 0)} tâches en cours, aucun arrêt.` }];
@@ -392,10 +392,9 @@ function marque(id) { ZONES.forEach(z => { z.sel = z.id === id; z.el.classList.t
 function selectZone(id) { const z = Z(id); vue = { k: 'zone', id }; marque(id); suit('zone', id); flyTo(z.c.clone().setY(id === 'stock' ? 3 : 0.5), (24 + z.size * 1.45) * kz()); render(); $('right').scrollTop = 0; }
 function selectInc(id) { const i = INC.find(x => x.id === id); arretVisite(); vue = { k: 'inc', id }; marque(i.zone); suit('alertes', 1); flyTo(i.at, 58 * kz()); render(); $('right').scrollTop = 0; }
 function accueil() { arretVisite(); vue = { k: 'tout' }; marque(null); render(); $('right').scrollTop = 0; flyTo(CIBLE, homeDist(), REGARD.clone()); suit(null); }
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 const vise = e => { ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera); return ray.intersectObjects(zonePick, false)[0]; };
-renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
-renderer.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const h = vise(e); if (h) { arretVisite(); selectZone(h.object.userData.zone); } else if (vue.k !== 'tout') accueil(); });
+appui(renderer.domElement, e => { const h = vise(e); if (h) { arretVisite(); selectZone(h.object.userData.zone); } else if (vue.k !== 'tout') accueil(); });
 renderer.domElement.addEventListener('pointermove', e => {
   if (e.buttons || e.pointerType === 'touch') return; const h = vise(e);
   ZONES.forEach(z => { const v = h && h.object === z.tint; z.tint.material.opacity = (v ? 0.08 : 0) + (z.st === 'ok' ? 0 : 0.07); z.el.classList.toggle('vise', !!v); }); renderer.domElement.style.cursor = h ? 'pointer' : '';

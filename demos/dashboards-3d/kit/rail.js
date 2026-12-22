@@ -152,7 +152,12 @@ body.r-pret #rail{transition:width .28s cubic-bezier(.3,.7,.2,1),transform .28s 
 .r-av{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#081226!important;background:#e8ebf2}
 .r-me strong{display:block;font-size:12.5px}.r-me span{font-size:11px;color:#6b7588}
 .r-demo{font-size:10.5px;color:#6b7588;padding:6px 6px 0;white-space:nowrap}
-#rail-open{display:none;position:fixed;left:10px;top:10px;z-index:41;width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.85);
+#retour{position:absolute;left:var(--m,14px);top:var(--m,14px);z-index:6;height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 12px;border:0;border-radius:13px;background:#fff;
+  color:#081226;font:600 14px Geist,system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 24px rgba(20,30,55,.2);cursor:pointer;transition:background .2s,color .2s}
+#retour svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#retour:hover{background:#081226;color:#fff}#retour:focus-visible{outline:2px solid #081226;outline-offset:2px}#retour[hidden]{display:none}
+body.r-tiroir #retour{left:10px;top:10px}
+#rail-open{display:none;position:fixed;right:10px;top:10px;z-index:41;width:42px;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.85);
   background:rgba(255,255,255,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(30,45,70,.14);color:#18202e;place-items:center;cursor:pointer}
 #rail-open svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #rail-voile{position:fixed;inset:0;z-index:39;background:rgba(20,28,40,.28);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -245,6 +250,43 @@ q.oninput = () => {
 q.onkeydown = e => { if (e.key === 'Enter') navEl.querySelector('a.r-i:not(.non)')?.click(); };
 rail.querySelectorAll('.r-i.more').forEach(b => b.onclick = () => { const g = b.closest('.r-g'); g.classList.toggle('ouvert'); b.querySelector('.t').textContent = g.classList.contains('ouvert') ? 'Afficher moins' : 'Afficher plus'; });
 
+// ---------- le bouton Retour : un seul, en haut à gauche ----------
+// Dans un lieu, il ramène à la vue d'ensemble ; sur la vue d'ensemble, à la page d'où l'on vient. Le retour du navigateur ou du téléphone suit le même chemin.
+const ENSEMBLE = { ville: 'Toute la ville', usine: 'Toute l’usine', batiment: 'Toute la tour' }[PAGE];
+const cadre = window.top !== window;                       // dans la fenêtre d'essai du site, qui a déjà son propre retour
+const retour = document.createElement('button'); retour.id = 'retour'; retour.type = 'button'; app.appendChild(retour);
+const seule = history.length === 1;                         // ouverte dans un onglet neuf : aucune page derrière
+let dedans = false, attente = null;
+function dessineRetour() {
+  retour.hidden = cadre && !dedans;
+  retour.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>${dedans ? ENSEMBLE : 'Retour'}</span>`;
+  retour.setAttribute('aria-label', dedans ? ENSEMBLE : 'Retour à la page précédente');
+}
+dessineRetour();
+function sortir() { (on.sortir || on.accueil)?.(); }
+retour.onclick = () => {
+  if (dedans) return sortir();
+  let connu = false; try { connu = new URL(document.referrer).origin === location.origin; } catch {}
+  if (!connu || seule || window.navigation?.canGoBack === false) { location.href = '/realisations/'; return; }
+  if (!window.navigation) { const t = setTimeout(() => { location.href = '/realisations/'; }, 2500); addEventListener('pagehide', () => clearTimeout(t), { once: true }); }
+  history.back();
+};
+/** entrer dans un lieu ajoute une étape à l'historique, passer d'un lieu à l'autre la remplace, en sortir la retire */
+function adresse(qs) {
+  const url = location.pathname + (qs ? '?' + qs : ''), etape = history.state?.gk;
+  dedans = /^(site|veh|zone|alertes|etage)=/.test(qs); dessineRetour();
+  if (cadre) { history.replaceState(history.state, '', url); return; }
+  if (attente !== null) { attente = qs; return; }
+  if (dedans) history[etape ? 'replaceState' : 'pushState']({ gk: 1 }, '', url);
+  else if (etape) { attente = qs; history.back(); }
+  else history.replaceState(null, '', url);
+}
+addEventListener('popstate', () => {
+  if (cadre) return;
+  if (attente !== null) { const qs = attente; attente = null; adresse(qs); return; }
+  if (history.state?.gk) applique(location.search.slice(1)); else if (dedans) sortir();
+});
+
 // ---------- navigation dans la même page sans recharger ----------
 export const on = {};               // la page y range ses fonctions : on.site = id => …, on.veh, on.zone, on.etage
 function marque(a) { rail.querySelectorAll('a.r-i').forEach(x => x.classList.toggle('on', x === a)); }
@@ -255,7 +297,7 @@ function applique(qs) {
 }
 rail.addEventListener('click', e => {
   const a = e.target.closest('a.r-i'); if (!a || e.metaKey || e.ctrlKey) return;
-  e.preventDefault(); marque(a); history.replaceState(null, '', a.getAttribute('href')); applique(a.dataset.q);
+  e.preventDefault(); marque(a); applique(a.dataset.q); adresse(a.dataset.q);
   document.body.classList.remove('r-ouvert');
 });
 /** à appeler une fois les fonctions rangées dans `on` : ouvre ce que l'adresse demande */
@@ -271,7 +313,7 @@ export function suit(cle, val) {
   const a = liens[0];
   if (a) marque(a); else if (!cle) marque(rail.querySelector('a.r-i[data-q=""]'));
   else marque(null);
-  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  adresse(qs);
 }
 
 /** la page met à jour un compteur du menu (alertes ouvertes, recommandations restantes) */

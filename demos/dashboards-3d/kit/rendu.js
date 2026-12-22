@@ -19,6 +19,21 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
 // un éclat de lampe sur un pare-brise peut valoir mille fois le blanc : le halo noierait l'image, on le plafonne
 THREE.ShaderChunk.opaque_fragment = 'outgoingLight = min(outgoingLight, vec3(9.0));\n' + THREE.ShaderChunk.opaque_fragment;
 
+/* ---------- choisir un lieu ---------- */
+/** Appui franc sur la maquette : un seul doigt (ou le bouton gauche), sans glisser, sans rester posé. Un zoom à deux doigts ne choisit jamais un lieu. */
+export function appui(el, fn) {
+  const doigts = new Set(); let d = null;
+  el.addEventListener('pointerdown', e => {
+    if (e.isPrimary) doigts.clear(); doigts.add(e.pointerId);
+    d = doigts.size === 1 && e.button === 0 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+  });
+  el.addEventListener('pointerup', e => {
+    const a = d; d = null; doigts.delete(e.pointerId);
+    if (a && Math.hypot(e.clientX - a.x, e.clientY - a.y) <= 5 && (e.pointerType !== 'touch' || e.timeStamp - a.t < 700)) fn(e);
+  });
+  el.addEventListener('pointercancel', e => { doigts.delete(e.pointerId); d = null; });
+}
+
 /* ---------- chaîne d'image ---------- */
 export function moteur(host, w, h) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -56,17 +71,25 @@ export function chaine(o) {
   composer.addPass(bloom); composer.addPass(new OutputPass());
 
   o.miroir?.taille(o.w, o.h);
-  // qualité adaptative : moyenne glissante sur une seconde, un seul palier à la fois, jamais de retour en arrière
-  let n = 0, t0 = 0, palier = 0;
+  // qualité adaptative : la netteté passe avant la fluidité. Un écran bridé à 30 images par seconde (économie d'énergie) n'est pas une machine lente :
+  // on n'allège qu'en dessous de 24, deux mesures de suite, après 3 s de chargement ; et on revient à la pleine qualité dès que la machine respire.
+  const R0 = renderer.getPixelRatio(), CRANS = [R0, R0, Math.max(Math.min(R0, 1), R0 * 0.85), Math.max(Math.min(R0, 1), R0 * 0.72)];
+  let n = 0, t0 = 0, palier = 0, debut = 0, lent = 0, bon = 0, essais = 0;
+  const regle = p => {
+    const r = CRANS[p]; if (r !== renderer.getPixelRatio()) { renderer.setPixelRatio(r); composer.setPixelRatio(r); composer.setSize(W, H); }
+    if (ao) ao.enabled = p === 0;
+    if (p === 0) { o.miroir?.reprend(); o.miroir?.taille(W, H); } else if (palier === 0) o.miroir?.stop();
+    palier = p; lent = bon = 0;
+  };
   const mesure = () => {
     const t = performance.now();
     if (document.hidden || !t0 || t - t0 > 4000) { t0 = t; n = 0; return; }
     n++;
     if (t - t0 < 1500) return;
     const ips = n / (t - t0) * 1000; n = 0; t0 = t;
-    if (ips > 34 || FIXE) return;
-    if (palier === 0) { palier = 1; o.miroir?.stop(); if (ao) { ao.enabled = false; return; } }
-    if (palier < 4) { palier++; const r = renderer.getPixelRatio() * 0.8; renderer.setPixelRatio(r); composer.setPixelRatio(r); composer.setSize(W, H); }
+    debut ||= t; if (FIXE || t - debut < 3000) return;
+    if (ips < 24) { bon = 0; if (++lent >= 2 && palier < 3) regle(palier + 1); return; }
+    lent = 0; if (palier && ips >= 28 && essais < 2) { if (++bon >= 5 + 15 * essais) { essais++; regle(0); } } else bon = 0;   // 30 images par seconde suffisent pour revenir
   };
   return {
     composer, ao, bloom,
@@ -443,12 +466,12 @@ export function nappe(scene, o) {
 
 /** Miroir plan : la scène est rendue une seconde fois, en demi-définition, vue depuis l'autre côté du sol ou de l'eau. Ordinateur seulement. */
 export function miroir(y, caches = [], o = {}) {
-  const U = { gkMir: { value: null }, gkMM: { value: new THREE.Matrix4() }, gkMF: { value: 0 } }; if (MOBILE || Q.get('miroir') === '0') return { U, maj() {}, stop() {}, taille() {} };
+  const U = { gkMir: { value: null }, gkMM: { value: new THREE.Matrix4() }, gkMF: { value: 0 } }; if (MOBILE || Q.get('miroir') === '0') return { U, maj() {}, stop() {}, reprend() {}, taille() {} };
   const rt = new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const cam = new THREE.PerspectiveCamera(), n = new THREE.Vector3(0, 1, 0), p0 = new THREE.Vector3(0, y, 0), cp = new THREE.Vector3(), v = new THREE.Vector3(), look = new THREE.Vector3(), rot = new THREE.Matrix4(), pl = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4();
   let actif = true; U.gkMir.value = rt.texture;
   return {
-    U, taille(w, h) { rt.setSize(Math.max(64, Math.round(w * 0.5)), Math.max(64, Math.round(h * 0.5))); }, stop() { actif = false; U.gkMF.value = 0; rt.dispose(); },
+    U, taille(w, h) { rt.setSize(Math.max(64, Math.round(w * 0.5)), Math.max(64, Math.round(h * 0.5))); }, stop() { actif = false; U.gkMF.value = 0; rt.dispose(); }, reprend() { actif = true; },
     maj(renderer, scene, camera) {
       if (!actif) return;
       camera.updateMatrixWorld(); cp.setFromMatrixPosition(camera.matrixWorld); if (cp.y <= y + 0.5) { U.gkMF.value = 0; return; }
@@ -552,7 +575,7 @@ export function degager(couche) {
   const croise = (a, b, m) => a.left < b.right + m && a.right > b.left - m && a.top < b.bottom + m && a.bottom > b.top - m;
   setInterval(() => {
     if (document.hidden) return;
-    const cadre = couche.getBoundingClientRect(), pris = ['#recit'].map(s => document.querySelector(s)).filter(e => e && e.offsetWidth).map(e => e.getBoundingClientRect());
+    const cadre = couche.getBoundingClientRect(), pris = ['#recit', '#retour', '#rail-open'].map(s => document.querySelector(s)).filter(e => e && e.offsetWidth).map(e => e.getBoundingClientRect());
     const L = [...couche.querySelectorAll('.tag')].filter(e => e.style.display !== 'none').map((e, i) => ({ e, i, b: e.getBoundingClientRect(), r: rang(e) })).sort((a, b) => a.r - b.r || a.i - b.i);
     for (const { e, b } of L) {
       const dedans = b.left >= cadre.left + 2 && b.right <= cadre.right - 2 && b.top >= cadre.top, libre = dedans && !pris.some(p => croise(b, p, 2));

@@ -32,13 +32,13 @@
 </footer>
 
 <script type="module">
-import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=14';
+import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=15';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, eau, arbres, circulation, boite, fusion, geoVoiture, nappe, miroir, reflechit, phares, poidsLourd, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=14';
+import { appui, degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, eau, arbres, circulation, boite, fusion, geoVoiture, nappe, miroir, reflechit, phares, poidsLourd, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=15';
 import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=10';
-import { recit } from '../kit/recit.js?v=5';
+import { recit } from '../kit/recit.js?v=6';
 
 /* ---------- moteur ---------- */
 const host = document.getElementById('scene');
@@ -146,9 +146,16 @@ const libre = (x, z, m = 5.6) => !RX.some(([c, a, b]) => Math.abs(x - c) < m && 
   // front de quai et rive sud
   for (let x = -176; x <= 176; x += 15) { if (Math.abs(Math.abs(x) - 100) < 9) continue; if (rnd() < 0.14) { planter(x, 54, 1); planter(x + 5, 53, 1.1); continue; } const [px, w] = cale(x, 3 + Math.floor(rnd() * 2)), [pz, d] = cale(54, 3); immeubles.push([px, 0, pz, w, (3 + Math.floor(rnd() * 2)) * 3.4 + 1.1, d, 0, pick(murs)]); }
   sol(380, 14, 0, 0.045, 54, trott);
+  // deux voisins d'une même rangée se touchent, ils ne se traversent pas : leurs façades confondues scintillaient
+  for (let i = 1; i < immeubles.length; i++) { const a = immeubles[i - 1], b = immeubles[i], r = a[0] + a[3] / 2 - (b[0] - b[3] / 2); if (a[2] === b[2] && b[0] > a[0] && r > 0.01) { b[3] -= r; b[0] += r / 2; } }
+  for (let i = 1; i < maisons.length; i++) {
+    const a = maisons[i - 1], b = maisons[i], r = a.x + a.w / 2 - (b.x - b.w / 2); if (Math.abs(a.z - b.z) > 3 || b.x < a.x || r < -0.5) continue;
+    if (r > 0.01) { if (b.w >= a.w) { b.w -= r; b.x += r / 2; } else { a.w -= r; a.x -= r / 2; } }
+    if (a.h === b.h) b.h += 0.25;                                       // maisons mitoyennes : toits décalés d'une marche
+  }
   boites(immeubles, immM, scene, true);
   const ac = [], eq = [];
-  for (const [x, , z, w, h, d] of immeubles) { ac.push([x, h, z - d / 2 + 0.15, w, 0.7, 0.3], [x, h, z + d / 2 - 0.15, w, 0.7, 0.3], [x - w / 2 + 0.15, h, z, 0.3, 0.7, d], [x + w / 2 - 0.15, h, z, 0.3, 0.7, d]); eq.push([x + (rnd() - 0.5) * 3, h, z + (rnd() - 0.5) * 3, 2 + rnd(), 1.5, 2], [x + (rnd() - 0.5) * 6, h, z + (rnd() - 0.5) * 6, 1, 0.8, 1]); }
+  for (const [x, , z, w, h, d] of immeubles) { ac.push([x, h, z - d / 2 + 0.15, w, 0.7, 0.3], [x, h, z + d / 2 - 0.15, w, 0.7, 0.3], [x - w / 2 + 0.15, h, z, 0.3, 0.7, d], [x + w / 2 - 0.15, h, z, 0.3, 0.7, d]); eq.push([x + (rnd() - 0.5) * 3, h, z + (rnd() - 0.5) * 3, 2 + rnd(), 1.5, 2], [x + (rnd() - 0.5) * Math.min(6, w - 2.4), h, z + (rnd() - 0.5) * 6, 1, 0.8, 1]); }
   boites(ac, blanc); boites(eq, M(0xa7abb0, { roughness: 0.55, metalness: 0.25 }));
   // maisons à deux pentes
   boites(maisons.map(m => [m.x, 0, m.z, m.w, m.h, m.d, 0, m.mur]), maisM);
@@ -494,11 +501,9 @@ function selectVeh(id) {
   flyTo(follow.g.position.clone(), 58 * kz(), new THREE.Vector3(Math.sin(a), 0.78, Math.cos(a)).normalize()); refresh(); detail.scrollTop = 0;
 }
 function clearSel() { selected = null; follow = null; sites.forEach(x => x.el.classList.remove('on')); flyTo(CIBLE.clone(), homeDist(), REGARD.clone()); refresh(); detail.scrollTop = 0; suit(null); }
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 function vise(e) { ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY - OY()) / VH()) * 2 + 1); ray.setFromCamera(ptr, camera); return ray.intersectObjects(pickables, false).find(h => !h.object.userData.veh || h.object.parent.visible); }
-renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
-renderer.domElement.addEventListener('pointerup', e => {
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+appui(renderer.domElement, e => {
   const h = vise(e); if (!h) { if (selected) clearSel(); return; }
   if (h.object.userData.veh) selectVeh(h.object.userData.veh); else selectSite(h.object.userData.site);
 });
@@ -563,9 +568,9 @@ function visible(x, y, z) {
   return !ECRANS.some(([a, b, h, c, d]) => { let s = 0, e = 1; for (const [p, q, l, r] of [[x, dx, a, b], [y, dy, 0, h], [z, dz, c, d]]) { const i = (l - p) / q, j = (r - p) / q; s = Math.max(s, Math.min(i, j)); e = Math.min(e, Math.max(i, j)); } return s < e; });
 }
 const voix = recit({
-  THREE, camera, vie, detail: 'detail', accueil: ['Toute la ville', () => clearSel()],
-  sujets() {
-    const L = [...sites.flatMap(s => siteData(s).alerts.map(a => dit(s, a))), ...fleet.filter(f => onDuty(f) && vehData(f).late).map(ditVeh)];
+  THREE, camera, vie, detail: 'detail',
+  sujets(tenu) {
+    const L = [...sites.flatMap(s => siteData(s).alerts.map(a => dit(s, a))), ...fleet.filter(f => (onDuty(f) && vehData(f).late) || f.name === tenu).map(ditVeh)];
     return L.length ? L : [{ ou: 'Groupe Horizon', txt: 'Tout fonctionne normalement sur les *7 sites*.', suite: 'Prochain gain possible : décaler le lavage des cuves de l’usine après 22 h, environ 410 € par semaine.' }];
   },
   choisi() {
