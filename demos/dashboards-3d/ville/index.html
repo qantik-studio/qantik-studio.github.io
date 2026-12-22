@@ -36,9 +36,9 @@ import { on as nav, pret, suit, VW, VH, OX, OY } from '../kit/rail.js?v=15';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { appui, degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, eau, arbres, circulation, boite, fusion, geoVoiture, nappe, miroir, reflechit, phares, poidsLourd, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=15';
+import { appui, prise, recule, degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, eau, arbres, circulation, boite, fusion, geoVoiture, nappe, miroir, reflechit, phares, poidsLourd, FIXM, PEINTURES, MOBILE } from '../kit/rendu.js?v=15';
 import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=10';
-import { recit } from '../kit/recit.js?v=6';
+import { recit, fine } from '../kit/recit.js?v=6';
 
 /* ---------- moteur ---------- */
 const host = document.getElementById('scene');
@@ -89,7 +89,7 @@ const vitrine = o => { const m = vitrage(o); vitres.push(m.userData.U); return m
 /* ---------- terrain, rues, rivière ---------- */
 const Z0 = 67, Z1 = 93;                                                 // rives
 for (const [a, b] of [[-900, Z0], [Z1, 900]]) sol(1800, b - a, 0, 0, (a + b) / 2, herbe);
-const smoke = [], sousEau = [], mir = miroir(-1.5, sousEau), riv = reflechit(eau({ quai: { z: Z0 - 1.6, x0: -180, pas: 16 } }), mir, { force: 0.42, rides: 0.1, flou: 0.6 });
+const smoke = [], sousEau = [], mir = miroir(-1.5, sousEau), riv = reflechit(eau({ quai: { z: Z0 - 1.6, x0: -180, pas: 16 } }), mir, { force: 0.24, rides: 0.045, flou: 1.5 });
 sousEau.push(sol(1800, Z1 - Z0, 0, -1.5, (Z0 + Z1) / 2, riv));
 for (const [z, s] of [[Z0, 1], [Z1, -1]]) { pose(new THREE.BoxGeometry(1800, 2, 0.8), beton, 0, -0.85, z, scene); sol(1800, 5, 0, 0.03, z - s * 2.9, trott); }
 const RX = [[-184, -210, 46], [-142, -210, 46], [-100, -210, 240], [-58, -210, 46], [-20, -210, 42], [20, -210, 42], [58, -210, 46], [100, -210, 240], [142, -210, 46], [184, -210, 46]];
@@ -239,7 +239,7 @@ site('usine', 'Usine Nord', 'usine', -37, -26, 28, 22, 21, g => {
   const c = vehicule('camion', 0xf1f2f3, g); c.position.set(3.9, 0, 12.4); c.rotation.y = -Math.PI / 2;
 });
 
-const aQuai = [];
+const aQuai = [], auDepot = [];
 site('entrepot', 'Entrepôt logistique', 'entrepot', 37, -26, 28, 22, 16, g => {
   sol(32, 26, 0, 0.02, 0, asph, g);
   pose(new THREE.BoxGeometry(27, 8.4, 14), bardC, 0, 4.2, -3, g); pose(new THREE.BoxGeometry(27.15, 2, 14.15), bardN, 0, 7, -3, g); pose(new THREE.BoxGeometry(26.4, 0.1, 13.4), toitM, 0, 8.43, -3, g);
@@ -258,7 +258,7 @@ site('magasin', 'Magasin Centre', 'magasin', -37, 25, 26, 20, 13, g => {
   pose(new THREE.BoxGeometry(24.4, 0.35, 3), bardN, 0, 3.75, 1.7, g); pose(new THREE.BoxGeometry(7, 1.5, 0.25), glow(0xa3ff12, 0.8, 0x9cf51a), 0, 4.95, 0.75, g);
   boites([[-6, 5.6, -5, 3, 1.4, 2.4], [2, 5.6, -7, 2.4, 1.2, 2.4], [7, 5.6, -4, 2, 1, 2]], alu, g);
   const L = []; for (let i = 0; i <= 10; i++) L.push([-13 + i * 2.6, 0.03, 9.6, 0.1, 0.02, 4.6]); boites(L, blanc, g, false);
-  voitures([0, 1, 3, 4, 6, 8, 9].map(i => [-11.7 + i * 2.6, 9.6, Math.PI / 2 * (i % 2 ? 1 : -1)]), g);
+  voitures([0, 1, 3, 4, 6, 9].map(i => [-11.7 + i * 2.6, 9.6, Math.PI / 2 * (i % 2 ? 1 : -1)]), g);
 });
 
 site('commerces', 'Commerces de la Place', 'commerces', 37, 25, 27, 16, 15, g => {
@@ -284,7 +284,7 @@ site('depot', 'Dépôt transports', 'depot', 0, -26.5, 32, 18, 10, g => {
   sol(33, 22, 0, 0.02, 0, asph, g);
   pose(new THREE.BoxGeometry(30, 0.5, 13), blanc, 0, 5.4, 0, g); panneaux(g, -13.3, -4.9, 15, 5, 5.7); pose(new THREE.BoxGeometry(30.2, 0.7, 0.2), bardN, 0, 5.4, 6.55, g);
   boites([-14, -7, 0, 7, 14].flatMap(x => [-5.6, 5.6].map(z => [x, 0, z, 0.35, 5.2, 0.35])), alu, g);
-  const X = [-10.5, -3.5, 3.5, 10.5]; X.forEach((x, i) => { const b = vehicule('bus', i % 2 ? 0x1b2c5c : 0xf1f2f3, g); b.position.set(x, 0, 2.2); });
+  const X = [-10.5, -3.5, 3.5, 10.5]; X.forEach((x, i) => { const b = vehicule('bus', i % 2 ? 0x1b2c5c : 0xf1f2f3, g); b.position.set(x, 0, 2.2); auDepot.push(b); });
   boites(X.map(x => [x + 1.9, 0, 6.8, 0.5, 1.7, 0.4]), blanc, g); boites(X.map(x => [x + 1.9, 1.2, 7.01, 0.3, 0.2, 0.03]), glow(0x6fe0a4, 2, 0x2f8a62), g, false);
 });
 
@@ -314,24 +314,25 @@ function loop(hx, hz, r, cw = true) {
   if (!cw) pts.reverse();
   return new THREE.CatmullRomCurve3(pts, true, 'centripetal');
 }
-const routes = { ringOut: loop(59.6, 43.6, 6, true), ringIn: loop(56.4, 40.4, 4, false), inner: loop(21.2, 13.2, 3, true), innerB: loop(18.8, 10.8, 2, false) };
+// on roule à droite. TOUR : secondes par tour, les mêmes pour les deux sens d'une rue ; avec ces places de départ, aucun véhicule n'en touche un autre, virages compris
+const routes = { ringOut: loop(59.6, 43.6, 6, false), ringIn: loop(56.4, 40.4, 4, true), inner: loop(21.2, 13.2, 3, false), innerB: loop(18.8, 10.8, 2, true) }, TOUR = { ringOut: 42, ringIn: 42, inner: 17.5, innerB: 17.5 };
 Object.values(routes).forEach(c => c.len = c.getLength());
 const fleet = [
-  { id: 'C01', kind: 'camion', name: 'Camion C01', color: 0x1b2c5c, route: 'ringOut', u: 0.05, v: 11, mission: 'Entrepôt → Magasin Centre', load: 82, next: 'Magasin Centre' },
-  { id: 'C02', kind: 'camion', name: 'Camion C02', color: 0xf1f2f3, route: 'ringIn', u: 0.4, v: 10, mission: 'Usine Nord → Entrepôt', load: 64, next: 'Entrepôt, quai 3' },
-  { id: 'C03', kind: 'camion', name: 'Camion C03', color: 0x1b2c5c, route: 'ringOut', u: 0.55, v: 10.5, mission: 'Tournée fournisseurs', load: 37, next: 'Sortie Est' },
-  { id: 'V04', kind: 'van', name: 'Utilitaire V04', color: 0xe4e6e9, route: 'inner', u: 0.2, v: 8, mission: 'Maintenance Résidence', load: 20, next: 'Résidence Les Tilleuls' },
-  { id: 'V05', kind: 'van', name: 'Utilitaire V05', color: 0xf1f2f3, route: 'innerB', u: 0.7, v: 7.5, mission: 'Livraison commerces', load: 55, next: 'Commerces de la Place' },
-  { id: 'B06', kind: 'bus', name: 'Navette B06', color: 0x1b2c5c, route: 'ringIn', u: 0.85, v: 8.5, mission: 'Navette salariés · boucle', load: 46, next: 'Siège Horizon' },
-  { id: 'B07', kind: 'bus', name: 'Navette B07', color: 0xe4e6e9, route: 'ringOut', u: 0.3, v: 8, mission: 'Navette salariés · gare', load: 71, next: 'Dépôt transports' },
+  { id: 'C01', kind: 'camion', name: 'Camion C01', color: 0x1b2c5c, route: 'ringOut', u: 0.842, v: 11, mission: 'Entrepôt → Magasin Centre', load: 82, next: 'Magasin Centre' },
+  { id: 'C02', kind: 'camion', name: 'Camion C02', color: 0xf1f2f3, route: 'ringIn', u: 0.514, v: 10, mission: 'Usine Nord → Entrepôt', load: 64, next: 'Entrepôt, quai 3' },
+  { id: 'C03', kind: 'camion', name: 'Camion C03', color: 0x1b2c5c, route: 'ringOut', u: 0.356, v: 10.5, mission: 'Tournée fournisseurs', load: 37, next: 'Sortie Est' },
+  { id: 'V04', kind: 'van', name: 'Utilitaire V04', color: 0xe4e6e9, route: 'inner', u: 0.054, v: 8, mission: 'Maintenance Résidence', load: 20, next: 'Résidence Les Tilleuls' },
+  { id: 'V05', kind: 'van', name: 'Utilitaire V05', color: 0xf1f2f3, route: 'innerB', u: 0.107, v: 7.5, mission: 'Livraison commerces', load: 55, next: 'Commerces de la Place' },
+  { id: 'B06', kind: 'bus', name: 'Navette B06', color: 0x1b2c5c, route: 'ringIn', u: 0.459, v: 8.5, mission: 'Navette salariés · boucle', load: 46, next: 'Siège Horizon' },
+  { id: 'B07', kind: 'bus', name: 'Navette B07', color: 0xe4e6e9, route: 'ringOut', u: 0.479, v: 8, mission: 'Navette salariés · gare', load: 71, next: 'Dépôt transports' },
 ];
 const faisc = (p, av) => { const m = new THREE.Mesh(phares.geo, phares.mat); if (av) { m.rotation.y = -Math.PI / 2; m.position.z = av; } p.add(m); return m; }, auSol = [];
 fleet.forEach(f => { f.g = vehicule(f.kind, f.color); f.g.traverse(o => { if (o.isMesh) { o.userData.veh = f.id; pickables.push(o); } }); auSol.push(faisc(f.g, f.kind === 'van' ? 0.8 : 3)); });
 const passants = [];                                                    // voitures anonymes du centre
-['ringOut', 'ringIn', 'ringOut', 'ringIn', 'inner', 'innerB', 'ringOut', 'ringIn', 'inner', 'ringOut'].forEach((route, i) => {
+[['ringOut', 0.558], ['ringIn', 0.166], ['ringOut', 0.92], ['ringIn', 0.114], ['inner', 0.519], ['innerB', 0.571], ['ringOut', 0.161], ['ringIn', 0.777], ['inner', 0.836], ['ringOut', 0.013]].forEach(([route, u], i) => {
   const g = new THREE.Group(), c = new THREE.Group(); c.rotation.y = -Math.PI / 2; g.add(c); scene.add(g);
   pose(VO.corps, new THREE.MeshPhysicalMaterial({ color: PEINTURES[i % PEINTURES.length], roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 }), 0, 0, 0, c); pose(VO.fixes, fixM, 0, 0, 0, c); pose(VO.feux, phare, 0, 0, 0, c, false); auSol.push(faisc(c));
-  passants.push({ route, u: (i * 0.137 + 0.61) % 1, v: 9 + (i % 3), g });
+  passants.push({ route, u, g });
 });
 const circ = circulation(scene, [[-100, -205, -100, 235], [100, -205, 100, 235], [-142, -205, -142, 40], [142, -205, 142, 40], [-185, -84, 185, -84], [-185, -126, 185, -126], [-185, -168, 185, -168]], MOBILE ? 26 : 54);
 // piétons de la place : ils marchent le long des allées
@@ -355,7 +356,7 @@ const PROFILE = {
   magasin: h => 0.2 + 0.8 * (h > 8.5 && h < 20.5 ? 0.6 + 0.4 * bell(h, 17.5, 2.2) : 0.12),
   commerces: h => 0.15 + 0.85 * (h > 9 && h < 21 ? 0.5 + 0.5 * bell(h, 18, 2.5) : 0.05),
   residence: h => 0.3 + 0.45 * bell(h, 7.5, 1.3) + 0.6 * bell(h, 20, 2),
-  depot: h => 0.35 + 0.65 * (bell(h, 7.5, 1.5) + bell(h, 18, 1.5)),
+  depot: h => 0.3 + 0.7 * Math.min(1, bell(h, 21, 1.5) + 0.45 * bell(h, 13, 1.8) + 0.35 * bell(h, 2, 3)),      // on recharge quand les véhicules sont rentrés
 };
 const BASE = { bureau: 210, usine: 920, entrepot: 260, magasin: 340, commerces: 120, residence: 150, depot: 280 }; // kWh/h max
 function load(type, h, d = dayKey()) { return PROFILE[type](h) * (0.9 + 0.2 * hash(type + d + Math.floor(h))); }
@@ -368,6 +369,7 @@ function tw(el, v, f) {                                     // chiffre qui gliss
 }
 const fmt = (n, d = 0) => n.toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: d });
 
+const froid = () => ![4, 5, 6, 7, 8].includes(day.getUTCMonth());                                           // octobre à avril : on parle chauffage, pas climatisation
 function siteData(s) {
   const h = hour, L = load(s.type, h), E = energyHour(s, h), d = dayKey();
   const r = k => hash(s.id + k + d);
@@ -377,8 +379,8 @@ function siteData(s) {
     case 'bureau': {
       const occ = Math.round(workday() ? 100 * Math.max(0, bell(h, 13, 3.4) * 0.92 - 0.04) : 3);
       m.push(['Occupation', occ, '%'], ['Puissance', fmt(E), 'kW'], ['Température', fmt(21 + r('t') * 1.6, 1), '°C'], ['CO₂ moyen', Math.round(480 + occ * 5.5), 'ppm']);
-      if (occ < 15 && E > 120) alerts.push('La climatisation tourne alors que les étages sont *presque vides*.|Passer les plateaux 6 à 9 en mode réduit : environ 9 % d’économie sur la soirée.');
-      reco = occ < 15 ? 'Passer les plateaux 6 à 9 en mode réduit dès 19 h : environ 9 % d’économie sur la soirée.' : 'Remonter la consigne de 1 °C sur les plateaux exposés sud entre 14 h et 17 h.';
+      if (occ < 15 && E > 120) alerts.push(`${froid() ? 'Le chauffage' : 'La climatisation'} tourne alors que les étages sont *presque vides*.|` + 'Passer les plateaux 6 à 9 en mode réduit : environ 9 % d’économie sur la soirée.');
+      reco = occ < 15 ? 'Passer les plateaux 6 à 9 en mode réduit dès 19 h : environ 9 % d’économie sur la soirée.' : `${froid() ? 'Baisser' : 'Remonter'} la consigne de 1 °C sur les plateaux exposés sud entre 14 h et 17 h.`;
       break; }
     case 'usine': {
       const on = workday() && h > 5 && h < 22;
@@ -395,22 +397,22 @@ function siteData(s) {
       reco = `Envoyer C02 au quai 3, libéré à ${hhmm(hour + 0.35)}, plutôt qu’en file d’attente.`;
       break; }
     case 'magasin': {
-      const open = h > 8.5 && h < 20.5;
-      m.push(['Visiteurs / h', open ? Math.round(L * 420) : 0, ''], ['Panier moyen', fmt(38 + r('pm') * 14, 1), '€'], ['Froid alimentaire', fmt(E * 0.42), 'kW'], ['Ruptures', Math.round(r('ru') * 7), 'réf.']);
-      if (r('f') > 0.6) alerts.push('Le meuble froid 4 se réchauffe de *2,1 °C*.|À contrôler avant la fermeture.');
-      reco = open ? 'Fermer les rideaux des meubles froids dès 20 h 30 : environ 6 % d’économie sur le froid.' : 'Réassort de nuit : 3 références en rupture à recharger avant 8 h.';
+      const open = h > 8.5 && h < 20.5, ru = Math.round(r('ru') * 7);
+      m.push(['Visiteurs / h', open ? Math.round(L * 420) : 0, ''], ['Panier moyen', fmt(38 + r('pm') * 14, 1), '€'], ['Froid alimentaire', fmt(E * 0.42), 'kW'], ['Ruptures', ru, 'réf.']);
+      if (r('f') > 0.6) alerts.push(`Le meuble froid 4 se réchauffe de *2,1 °C*.|À contrôler avant ${open ? 'la fermeture' : 'l’ouverture'}.`);
+      reco = open ? 'Fermer les rideaux des meubles froids dès 20 h 30 : environ 6 % d’économie sur le froid.' : ru ? `Réassort de nuit : ${ru > 1 ? ru + ' références' : 'une référence'} en rupture à recharger avant 8 h.` : 'Aucune rupture en rayon : la réserve peut rester éteinte jusqu’à 8 h.';
       break; }
     case 'commerces': {
       m.push(['Fréquentation / h', Math.round(L * 260), ''], ['Cellules ouvertes', (h > 9 && h < 21 ? 4 : 0) + ' / 4', ''], ['Puissance', fmt(E), 'kW'], ['Éclairage', h > 17 || h < 7 ? 'Allumé' : 'Éteint', '']);
       reco = 'Éclairage des vitrines sur détecteur après 23 h.';
       break; }
     case 'residence': {
-      m.push(['Logements', 48, ''], ['Puissance', fmt(E), 'kW'], ['Eau chaude', fmt(60 + r('ec') * 4, 1), '°C'], ['Interventions', Math.round(r('i') * 3), 'ouvertes']);
-      if (r('i') > 0.66) alerts.push('Une fuite est signalée au *2e étage* du bâtiment B.|L’utilitaire V04 est en route.');
+      m.push(['Logements', 48, ''], ['Puissance', fmt(E), 'kW'], ['Eau chaude', fmt(60 + r('ec') * 4, 1), '°C'], ['Interventions', Math.round(r('i') * 3), r('i') > 0.5 ? 'ouvertes' : 'ouverte']);
+      if (r('i') > 0.66) alerts.push('Une fuite est signalée au *2e étage* du bâtiment B.|' + (onDuty(fleet.find(f => f.id === 'V04')) ? 'L’utilitaire V04 est en route.' : 'L’utilitaire V04 passera à la première heure.'));
       reco = 'Programmer le chauffe-eau collectif sur 2 h – 5 h.';
       break; }
     case 'depot': {
-      const out = Math.round(4 * Math.min(1, bell(h, 7.5, 1.6) + bell(h, 18, 1.6)));
+      const out = Math.max(fleet.filter(f => f.kind === 'bus' && onDuty(f)).length, Math.round(4 * Math.min(1, bell(h, 7.5, 1.6) + bell(h, 18, 1.6)))); auDepot.forEach((b, i) => { b.visible = i >= out; });
       m.push(['Navettes au dépôt', 4 - out + ' / 4', ''], ['Recharge moyenne', Math.round(55 + (1 - L) * 40), '%'], ['Puissance bornes', fmt(E), 'kW'], ['Km du jour', fmt(Math.round(h * 21)), 'km']);
       if (E > 230) alerts.push('Trop de véhicules se rechargent *en même temps*.|Lisser la recharge sur 4 bornes.');
       reco = 'Recharger B07 à partir de 22 h, tarif creux : environ 18 € par nuit.';
@@ -456,7 +458,9 @@ function renderOverview() {
 }
 function renderSite(s) {
   const d = siteData(s), lbl = { bureau: 'Bureaux', usine: 'Site industriel', entrepot: 'Plateforme logistique', magasin: 'Magasin', commerces: 'Commerces', residence: 'Logements', depot: 'Transports' }[s.type];
-  detail.innerHTML = `${cellules(d.m)}<p class="sub" style="margin-top:12px">${lbl} · ${fmt(energyDay(s, Math.ceil(hour)) / 1000, 2)} MWh depuis minuit</p>${d.alerts.length ? `<h2>À prévoir ensuite</h2><p>${d.reco}</p>` : ''}`;
+  const autres = d.alerts.filter(a => a !== laquelle(d));
+  detail.innerHTML = `${cellules(d.m)}${autres.length ? `<h2>Aussi sur ce site</h2>${autres.map(a => `<div class="rang seul" data-cle="${cle(a)}"><b>${fine(a.split('|')[0].replace(/\*/g, ''))}</b></div>`).join('')}` : ''}<p class="sub" style="margin-top:12px">${lbl} · ${fmt(energyDay(s, Math.ceil(hour)) / 1000, 2)} MWh depuis minuit</p>${d.alerts.length ? `<h2>À prévoir ensuite</h2><p>${fine(d.reco)}</p>` : ''}`;
+  detail.querySelectorAll('[data-cle]').forEach(e => e.onclick = () => { selected.a = e.dataset.cle; refresh(); detail.scrollTop = 0; });
 }
 function renderVeh(f) {
   const d = vehData(f), etat = !d.active ? 'Au dépôt, hors service' : d.late ? `Retard de ${Math.round(4 + d.eta / 3)} min` : 'À l’heure';
@@ -482,23 +486,30 @@ function refresh() {
 /* ---------- sélection et caméra ---------- */
 const ring = new THREE.Group(); ring.visible = false; scene.add(ring);
 for (const [a, b, c] of [[1, 1.022, 0xa3ff12]]) ring.add(new THREE.Mesh(new THREE.RingGeometry(a, b, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
-let fly = null, poursuite = false;                                       // poursuite : la caméra reste derrière le véhicule, donc dans l'axe de la rue
-function flyTo(target, dist, dir) { dir ||= camera.position.clone().sub(controls.target).normalize(); fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: target.clone(), p1: target.clone().addScaledVector(dir, dist) }; }
+let fly = null, poursuite = false, dehors = false;                       // dehors : le véhicule suivi est en tournée ; poursuite : la caméra reste derrière le véhicule, donc dans l'axe de la rue, assez haut pour qu'aucun immeuble ne le cache
+const DERRIERE = Math.PI - 0.16;
+const loin = () => selected ? kz() : homeDist() / 268; let forme = homeDist() / 268;                       // recul demandé par la forme de l'écran, et celui du dernier cadrage
+function flyTo(target, dist, dir) { forme = loin(); dir ||= camera.position.clone().sub(controls.target).normalize(); fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), t1: target.clone(), p1: target.clone().addScaledVector(dir, dist) }; }
 // point de vue propre à chaque site : dégagé, jamais derrière un voisin
-const VUES = { siege: [0.42, 0.5, 0.8, 150], depot: [0.86, 0.62, 0.62, 78], usine: [0.1, 0.6, 0.86, 88] };
+const VUES = { siege: [0.42, 0.5, 0.8, 150], depot: [0.86, 0.62, 0.62, 78], usine: [0.1, 0.6, 0.86, 88], magasin: [0.42, 0.85, 0.72, 86], residence: [0.3, 0.9, 0.7, 92] };
 const kz = () => Math.max(1, 1.35 / camera.aspect);
-function selectSite(id) {
-  const s = sites.find(x => x.id === id); selected = { kind: 'site', id }; follow = null;
+const cle = a => a.split('|')[0].replace(/[\d,]+/g, '');                    // une alerte garde le même nom quand ses chiffres bougent
+function selectSite(id, a) {
+  const s = sites.find(x => x.id === id); selected = { kind: 'site', id, a }; follow = null;
   sites.forEach(x => x.el.classList.toggle('on', x.id === id));
   ring.visible = true; ring.position.set(s.x, 0.3, s.z); ring.scale.setScalar(Math.max(s.fw, s.fd) * 0.66);
   flyTo(new THREE.Vector3(s.x, s.labelY * 0.32, s.z), (VUES[id]?.[3] || 72 + s.labelY * 0.9) * kz(), VUES[id] ? new THREE.Vector3(...VUES[id]).normalize() : REGARD.clone()); refresh(); detail.scrollTop = 0; suit('site', id);
 }
 function selectVeh(id) {
   suit('veh', id);
-  selected = { kind: 'veh', id }; follow = fleet.find(f => f.id === id);
-  sites.forEach(x => x.el.classList.remove('on')); ring.visible = true; ring.scale.setScalar(6.5);
-  poursuite = true; const a = follow.g.rotation.y + Math.PI + 0.32;
-  flyTo(follow.g.position.clone(), 58 * kz(), new THREE.Vector3(Math.sin(a), 0.78, Math.cos(a)).normalize()); refresh(); detail.scrollTop = 0;
+  selected = { kind: 'veh', id }; follow = fleet.find(f => f.id === id); rejoint(); refresh(); detail.scrollTop = 0;
+}
+// véhicule en tournée : la caméra se place derrière lui. Tournée finie : elle va au dépôt, où il est rentré
+function rejoint() {
+  const s = sites.find(x => x.id === 'depot'), r = follow.g.rotation.y + DERRIERE; dehors = poursuite = onDuty(follow); ring.visible = true;
+  sites.forEach(x => x.el.classList.toggle('on', !dehors && x === s));
+  if (dehors) { ring.scale.setScalar(6.5); flyTo(follow.g.position.clone(), 58 * kz(), new THREE.Vector3(Math.sin(r), 0.95, Math.cos(r)).normalize()); }
+  else { ring.position.set(s.x, 0.3, s.z); ring.scale.setScalar(s.fw * 0.66); flyTo(new THREE.Vector3(s.x, s.labelY * 0.32, s.z), VUES.depot[3] * kz(), new THREE.Vector3(...VUES.depot).normalize()); }
 }
 function clearSel() { selected = null; follow = null; sites.forEach(x => x.el.classList.remove('on')); flyTo(CIBLE.clone(), homeDist(), REGARD.clone()); refresh(); detail.scrollTop = 0; suit(null); }
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -508,7 +519,7 @@ appui(renderer.domElement, e => {
   if (h.object.userData.veh) selectVeh(h.object.userData.veh); else selectSite(h.object.userData.site);
 });
 renderer.domElement.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') return; const h = vise(e), id = h?.object.userData.site; renderer.domElement.style.cursor = h ? 'pointer' : ''; sites.forEach(s => s.el.classList.toggle('vise', s.id === id)); });
-controls.addEventListener('start', () => { fly = null; poursuite = false; });
+prise(renderer.domElement, () => { fly = null; poursuite = false; });
 
 /* ---------- temps ---------- */
 let nuitF = 0;
@@ -527,7 +538,7 @@ const waves = ondes(THREE, scene);
 const R = (a, b) => Math.round(a + Math.random() * (b - a)), S = id => sites.find(s => s.id === id), une = a => a[Math.floor(Math.random() * a.length)];
 const goSite = id => () => selectSite(id);
 const EV = [
-  { si: () => fleet.some(onDuty), f: () => { const v = une(fleet.filter(onDuty)); return { txt: `${v.name} ${v.kind === 'bus' ? 'arrivée' : 'arrivé'} : ${v.next}, déchargement ${R(6, 14)} min`, go: () => selectVeh(v.id), at: v }; } },
+  { si: () => fleet.some(onDuty), f: () => { const v = une(fleet.filter(onDuty)); return { txt: `${v.name} : ${v.kind === 'bus' ? `${R(9, 28)} salariés à bord` : v.id === 'V04' ? 'intervention terminée' : 'livraison terminée'}, prochain arrêt ${v.next}`, go: () => selectVeh(v.id), at: v }; } },
   { si: () => fleet.some(v => onDuty(v) && vehData(v).late), f: () => { const v = une(fleet.filter(x => onDuty(x) && vehData(x).late)); return { txt: `${v.name} ${v.kind === 'bus' ? 'déviée' : 'dévié'} par le boulevard Est : ${R(3, 7)} min gagnées`, gain: R(5, 9), go: () => selectVeh(v.id), at: v }; } },
   { si: h => h > 9 && h < 20, f: () => ({ site: 'magasin', txt: `Magasin Centre : ${R(28, 64)} passages en caisse sur la dernière heure` }) },
   { f: () => ({ site: 'magasin', txt: 'Magasin Centre : vitrine froide 3 dégivrée hors heure de pointe', gain: R(6, 11) }) },
@@ -537,7 +548,7 @@ const EV = [
   { si: h => h > 6 && h < 22, f: () => ({ site: 'usine', txt: `Usine Nord : lot ${R(4400, 4499)} terminé, ${(R(8, 14) * 100).toLocaleString("fr-FR")} pièces` }) },
   { si: h => h > 5 && h < 21, f: () => ({ site: 'entrepot', txt: `Entrepôt logistique : quai ${R(1, 6)} libéré, ${R(12, 26)} palettes chargées` }) },
   { si: h => h >= 17 || h < 9, f: () => ({ site: 'residence', txt: 'Résidence Les Tilleuls : chaufferie ajustée à la météo, −14 kW', gain: R(5, 9) }) },
-  { f: () => ({ site: 'residence', txt: `Résidence Les Tilleuls : fuite d’eau suspectée lot B${R(10, 24)}, gardien prévenu`, lvl: 'warn', rare: 1 }) },
+  { si: () => siteData(S('residence')).alerts.length, f: () => ({ site: 'residence', txt: 'Résidence Les Tilleuls : fuite au bâtiment B, gardien prévenu', lvl: 'warn', rare: 1 }) },
   { si: h => h > 19.9 && h < 21, f: () => ({ site: 'commerces', txt: 'Commerces de la Place : vitrines éteintes à 20 h comme prévu', gain: R(4, 7) }) },
   { si: h => h > 7 && h < 19.9, f: () => ({ site: 'commerces', txt: `Commerces de la Place : boulangerie, ${R(30, 70)} clients sur l’heure` }) },
   { f: () => ({ site: 'depot', txt: `Dépôt transports : recharge de ${une(['B06', 'B07', 'C02'])} décalée en heures creuses`, gain: R(8, 14) }) },
@@ -553,7 +564,8 @@ function evenement() {
 }
 
 /* ---------- la fenêtre unique : une phrase, reliée à l'endroit concerné ---------- */
-const dit = (s, a) => { const [txt, suite] = a.split('|'); return { ou: s.name, txt, suite, lvl: 'alert', pos: () => tmpV.set(s.x, s.labelY, s.z), bas: () => tmpV.set(s.x, 0.3, s.z + Math.max(s.fw, s.fd) * 0.66), site: s.id, id: s.id, act: ['Voir sur place', goSite(s.id)] }; };
+const dit = (s, a) => { const [txt, suite] = a.split('|'); return { ou: s.name, txt, suite, lvl: 'alert', pos: () => tmpV.set(s.x, s.labelY, s.z), bas: () => tmpV.set(s.x, 0.3, s.z + Math.max(s.fw, s.fd) * 0.66), site: s.id, id: s.id, act: ['Voir sur place', () => selectSite(s.id, cle(a))] }; };
+const laquelle = d => d.alerts.find(a => cle(a) === selected.a) || d.alerts[0];
 const tmpV = new THREE.Vector3(), genre = { camion: 'Le camion', bus: 'La navette', van: 'L’utilitaire' };
 function ditVeh(f) {
   const d = vehData(f), n = genre[f.kind] + ' ' + f.id, r = Math.round(4 + d.eta / 3), pos = () => tmpV.set(f.g.position.x, 4, f.g.position.z);
@@ -577,7 +589,7 @@ const voix = recit({
     if (!selected) return null;
     if (selected.kind === 'veh') return { ...ditVeh(fleet.find(f => f.id === selected.id)), act: null };
     const s = S(selected.id), d = siteData(s);
-    return d.alerts.length ? { ...dit(s, d.alerts[0]), act: null } : { ou: s.name, txt: `Rien à signaler, *${fmt(d.E)}\u00a0kW* en ce moment.`, suite: d.reco, pos: () => tmpV.set(s.x, s.labelY, s.z), bas: () => tmpV.set(s.x, 0.3, s.z + Math.max(s.fw, s.fd) * 0.66), site: s.id };
+    return d.alerts.length ? { ...dit(s, laquelle(d)), act: null } : { ou: s.name, txt: `Rien à signaler, *${fmt(d.E)}\u00a0kW* en ce moment.`, suite: d.reco, pos: () => tmpV.set(s.x, s.labelY, s.z), bas: () => tmpV.set(s.x, 0.3, s.z + Math.max(s.fw, s.fd) * 0.66), site: s.id };
   },
   parle(x) { sites.forEach(s => s.el.classList.toggle('parle', s.id === x.site)); if (!selected) { const s = x.site && S(x.site); ring.visible = !!s; if (s) { ring.position.set(s.x, 0.3, s.z); ring.scale.setScalar(Math.max(s.fw, s.fd) * 0.66); } } },
   reperes() {                                                              // les lieux qui comptent à cette heure, puis un véhicule en retard
@@ -598,7 +610,7 @@ $('date').onchange = e => { if (e.target.value) { day = new Date(e.target.value 
 
 /* ---------- boucle ---------- */
 const rendu = chaine({ renderer, scene, camera, w: VW(), h: VH(), ao: { radius: 3, thickness: 4, intensity: 0.95 }, bloom: { force: 0.22, rayon: 0.5, seuil: 1.5 }, miroir: mir, cache: [meteo.sky, circ.sols, ...auSol, ...smoke] }); sousEau.push(circ.sols, ...auSol);
-let avant = performance.now(), t = 0;
+let avant = performance.now(), t = 0, tours = 0;
 const HAUT = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3(), tan = new THREE.Vector3(), ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 function place(o, route, u) { const c = routes[route]; c.getPointAt(u, tmp); c.getTangentAt(u, tan); o.position.set(tmp.x, 0.13, tmp.z); o.rotation.y = Math.atan2(tan.x, tan.z); }
 function tick() {
@@ -611,8 +623,9 @@ function tick() {
   }
   waves.update(dt); riv.userData.t.value = t;
   const k0 = 0.35 + 0.65 * Math.min(1, bell(hour, 8, 2.5) + bell(hour, 18, 2.5) + 0.25);
-  for (const f of fleet) { f.g.visible = onDuty(f); if (!f.g.visible) continue; f.u = (f.u + dt * f.v * k0 / routes[f.route].len) % 1; place(f.g, f.route, f.u); }
-  for (const v of passants) { v.u = (v.u + dt * v.v * k0 / routes[v.route].len) % 1; place(v.g, v.route, v.u); }
+  tours += dt * k0;
+  for (const f of fleet) { f.g.visible = onDuty(f); if (f.g.visible) place(f.g, f.route, (f.u + tours / TOUR[f.route]) % 1); }
+  for (const v of passants) place(v.g, v.route, (v.u + tours / TOUR[v.route]) % 1);
   circ.maj(dt, nuitF);
   marche.forEach((p, i) => {
     p.u += dt * p.s / p.n; if (p.u > 1 || p.u < 0) { p.s *= -1; p.u = Math.min(1, Math.max(0, p.u)); }
@@ -621,21 +634,25 @@ function tick() {
   });
   pietons.count = Math.round(PIET * Math.min(1, 0.1 + bell(hour, 13.5, 4))); pietons.instanceMatrix.needsUpdate = true;
   for (const m of smoke) { m.userData.t = (m.userData.t + dt * 0.1) % 1; const k = m.userData.t; m.position.set(m.userData.x + k * k * 7, 17 + k * 11, -9 + k * 2); m.scale.setScalar(1.4 + k * 6); m.material.opacity = 0.42 * (1 - k) * Math.min(1, k * 8) * (1 - nuitF * 0.7); }
-  if (follow) { ring.visible = follow.g.visible; ring.position.set(follow.g.position.x, 0.3, follow.g.position.z); if (!fly) { const d = follow.g.position.clone().sub(controls.target); controls.target.add(d); camera.position.add(d);
-    if (poursuite) { const o = tmp.copy(camera.position).sub(controls.target), v = follow.g.rotation.y + Math.PI + 0.32 - Math.atan2(o.x, o.z), e = Math.atan2(Math.sin(v), Math.cos(v)); camera.position.copy(controls.target).add(o.applyAxisAngle(HAUT, e * Math.min(1, dt * 1.1))); } } }
+  if (follow && onDuty(follow) !== dehors) rejoint();
+  if (follow && dehors) { ring.position.set(follow.g.position.x, 0.3, follow.g.position.z); if (!fly) { const d = follow.g.position.clone().sub(controls.target); controls.target.add(d); camera.position.add(d);
+    if (poursuite) { const o = tmp.copy(camera.position).sub(controls.target), v = follow.g.rotation.y + DERRIERE - Math.atan2(o.x, o.z), e = Math.atan2(Math.sin(v), Math.cos(v)); camera.position.copy(controls.target).add(o.applyAxisAngle(HAUT, e * Math.min(1, dt * 1.1))); } } }
   if (fly) {
     fly.t = Math.min(1, fly.t + dt / 1.2); const k = ease(fly.t);
-    if (follow) { const d = follow.g.position.clone().sub(fly.t1); fly.t1.add(d); fly.p1.add(d); }
+    if (follow && dehors) { const d = follow.g.position.clone().sub(fly.t1); fly.t1.add(d); fly.p1.add(d); }
     controls.target.lerpVectors(fly.t0, fly.t1, k); camera.position.lerpVectors(fly.p0, fly.p1, k); if (fly.t >= 1) fly = null;
   }
   controls.update(); cadre(dt); { const e = Math.max(0, camera.position.distanceTo(controls.target) - 268); scene.fog.near = 300 + e; scene.fog.far = 760 + e; } meteo.suit();
   rendu.rendre(); labels.render(scene, camera); voix.relie();
   requestAnimationFrame(tick);
 }
-addEventListener('resize', () => { camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); rendu.taille(VW(), VH()); labels.setSize(VW(), VH()); });
+addEventListener('resize', () => {                                       // téléphone tourné, fenêtre étirée : même cadrage
+  camera.aspect = VW() / VH(); const r = loin() / forme; forme = loin(); if (r !== 1) fly ? recule(fly.p1, fly.t1, r) : recule(camera.position, controls.target, r);
+  camera.updateProjectionMatrix(); rendu.taille(VW(), VH()); labels.setSize(VW(), VH());
+});
 addEventListener('keydown', e => { if (e.key === 'Escape' && selected) clearSel(); });
-applyTime(); refresh(); tick();
-nav.site = selectSite; nav.veh = selectVeh; nav.accueil = clearSel;
+applyTime(); refresh(); await rendu.prepare(); tick();
+nav.site = id => sites.some(s => s.id === id) && selectSite(id); nav.veh = id => fleet.some(f => f.id === id) && selectVeh(id); nav.accueil = clearSel;
 if (new URLSearchParams(location.search).get('q')) Object.assign(window, { gk: { setHour(h) { hour = h; applyTime(); }, refresh, selectSite, selectVeh, clearSel, voix, rendu, renderer, camera, controls, scene } });
 pret();
 </script>

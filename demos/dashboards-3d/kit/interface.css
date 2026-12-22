@@ -62,6 +62,7 @@ aside h2:first-child,.gk-red+h2,aside .vue>h2:first-child{margin-top:0}
 /* liste à barres : étages, sites */
 .rang{display:grid;grid-template-columns:var(--c1,34px) 1fr 62px;align-items:center;gap:10px;padding:3.5px 6px;margin:0 -6px;border-radius:7px;cursor:pointer}
 .rang:hover{background:var(--nuit-05)}
+.rang.seul{grid-template-columns:1fr;padding-block:6px}
 .rang b{font-weight:500}
 .rang i{height:6px;border-radius:3px;display:block}
 .rang u{height:6px;border-radius:3px;background:var(--nuit-05);text-decoration:none;display:block;overflow:hidden}
@@ -241,4 +242,17 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 #gk-charge img{width:52px;height:52px;border-radius:14px;animation:gk-respire 1.6s ease-in-out infinite}
 #gk-charge.fini{opacity:0;visibility:hidden}
 @keyframes gk-respire{50%{transform:scale(.94);opacity:.82}}
+/* au doigt : chaque bouton se touche sur 40 px au moins, sans grossir à l'écran */
+@media (pointer:coarse){
+  .rc-b{width:40px;height:36px}
+  .rc-b,.rc-r>.btn,.rc-a .main,.r-ico{position:relative}
+  .rc-b::after,.rc-r>.btn::after,.rc-a .main::after,.r-ico::after{content:"";position:absolute;inset:-4px}
+  .rc-b::after{inset:-3px 0}
+  .rc-k input[type=range]{inset:-4px 0;height:calc(100% + 8px)}
+  .pin span::after{content:"";position:absolute;inset:-3px}
+  #recit .rang{min-height:40px}
+  .rc-j .btn,.rc-j input[type=date]{height:42px;min-width:42px}
+  #rail .r-i{min-height:42px}
+  #rail .r-find input{height:42px}#rail .r-find svg{top:13px}
+}
 @media (prefers-reduced-motion:reduce){.rc-p.neuf p,.rc-p.neuf small,#gk-charge img,.reco.vu{animation:none}.toast{transition:none}}

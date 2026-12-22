@@ -22,7 +22,7 @@ THREE.ShaderChunk.opaque_fragment = 'outgoingLight = min(outgoingLight, vec3(9.0
 /* ---------- choisir un lieu ---------- */
 /** Appui franc sur la maquette : un seul doigt (ou le bouton gauche), sans glisser, sans rester posé. Ni un zoom à deux doigts ni un aller-retour de la vue ne choisissent un lieu. */
 export function appui(el, fn) {
-  const doigts = new Set(); let d = null;
+  const doigts = new Set(); let d = null, fait = -1e9;
   const loin = e => Math.hypot(e.clientX - d.x, e.clientY - d.y) > (e.pointerType === 'touch' ? 12 : 5);      // un doigt tremble plus qu'une souris
   el.addEventListener('pointerdown', e => {
     if (e.isPrimary) doigts.clear(); doigts.add(e.pointerId);
@@ -31,15 +31,26 @@ export function appui(el, fn) {
   el.addEventListener('pointermove', e => { if (d && doigts.has(e.pointerId) && loin(e)) d = null; });
   el.addEventListener('pointerup', e => {
     const a = d && !loin(e) ? d : null; d = null; doigts.delete(e.pointerId);
-    if (a && (e.pointerType !== 'touch' || e.timeStamp - a.t < 700)) fn(e);
+    if (!a || e.pointerType === 'touch' && e.timeStamp - a.t > 700 || a.t - fait < 350) return;               // le deuxième appui d'un double appui ne défait pas le premier
+    fait = e.timeStamp; fn(e);
   });
   el.addEventListener('pointercancel', e => { doigts.delete(e.pointerId); d = null; });
 }
 
+/** Le visiteur prend la main sur la caméra : un vrai glissé, un pincement ou la molette. Un simple appui n'interrompt jamais un déplacement en cours. */
+export function prise(el, fn) {
+  const P = new Map();
+  el.addEventListener('pointerdown', e => P.set(e.pointerId, [e.clientX, e.clientY]));
+  el.addEventListener('pointermove', e => { const p = P.get(e.pointerId); if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > (e.pointerType === 'touch' ? 12 : 5)) { P.delete(e.pointerId); fn(); } });
+  for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, e => P.delete(e.pointerId));
+  el.addEventListener('wheel', fn, { passive: true });
+}
+
 /* ---------- chaîne d'image ---------- */
+const densite = () => Math.min(devicePixelRatio, MOBILE ? 2 : 1.5);
 export function moteur(host, w, h) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 2 : 1.5));
+  renderer.setPixelRatio(densite());
   renderer.setSize(w, h);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -74,15 +85,18 @@ export function chaine(o) {
 
   o.miroir?.taille(o.w, o.h);
   // qualité adaptative : la netteté passe avant la fluidité. Un écran bridé à 30 images par seconde (économie d'énergie) n'est pas une machine lente :
-  // on n'allège qu'en dessous de 24, deux mesures de suite, après 3 s de chargement. Si alléger suffit, reflets et ombres de contact restent coupés : les rendre
-  // ferait changer l'image sans arrêt. Si la machine rame encore après, la lenteur venait d'ailleurs : on revient une fois à la pleine qualité quand elle est passée.
-  const R0 = renderer.getPixelRatio(), CRANS = [R0, R0, Math.max(Math.min(R0, 1), R0 * 0.85), Math.max(Math.min(R0, 1), R0 * 0.72)];
+  // on n'allège qu'en dessous de 24, deux mesures de suite, après 3 s de chargement. La lenteur peut venir d'ailleurs et passer : la pleine qualité revient donc
+  // une fois, une seule, après 15 s fluides (7 s si alléger n'avait rien changé). Si la machine rame de nouveau, reflets et ombres de contact restent coupés.
+  let R0 = densite(); const cran = p => p < 2 ? R0 : Math.max(Math.min(R0, 1), R0 * (p === 2 ? 0.85 : 0.72));
   const AO = ao ? ao.blendIntensity : 0;
   let n = 0, t0 = 0, palier = 0, voulu = 0, part = 1, avant = 0, debut = 0, lent = 0, bon = 0, neuf = false, suffit = false, revenu = false, net = false, aTailler = null;
   const regle = () => {                                    // toujours juste avant de dessiner : changer la taille de la toile l'efface
     if (aTailler) { [W, H] = aTailler; aTailler = null; renderer.setSize(W, H); composer.setSize(W, H); if (part) o.miroir?.taille(W, H); }
-    if (palier === voulu) return; palier = voulu;
-    const r = CRANS[palier]; if (r !== renderer.getPixelRatio()) { renderer.setPixelRatio(r); composer.setPixelRatio(r); }
+    if (palier === voulu && R0 === densite()) return; palier = voulu; R0 = densite();      // fenêtre passée sur un autre écran, zoom du navigateur : la netteté suit
+    const r = cran(palier); if (r !== renderer.getPixelRatio()) { renderer.setPixelRatio(r); composer.setPixelRatio(r); }
+  };
+  const hote = renderer.domElement.parentElement, ajuste = () => {        // le menu se plie : la toile suit à chaque image, sans bande vide au bord
+    const w = hote.clientWidth, h = hote.clientHeight, [a, b] = aTailler || [W, H]; if (w && h && (w !== a || h !== b)) { aTailler = [w, h]; camera.aspect = w / h; camera.updateProjectionMatrix(); }
   };
   const fondu = dt => {                                    // reflets et ombres de contact s'effacent ou reviennent en une seconde, jamais d'un coup
     const but = voulu === 0 ? 1 : 0; if (part === but) return;
@@ -91,6 +105,7 @@ export function chaine(o) {
     if (part === 0) { if (ao) ao.enabled = false; o.miroir?.stop(); }
     t0 = 0;                                                // la mesure reprend une fois le fondu fini
   };
+  document.addEventListener('visibilitychange', () => { t0 = 0; lent = 0; });      // le temps passé sur un autre onglet n'est pas de la lenteur
   const mesure = t => {
     if (document.hidden || !t0 || t - t0 > 4000) { t0 = t; n = 0; return; }
     n++;
@@ -99,16 +114,25 @@ export function chaine(o) {
     debut ||= t; if (FIXE || t - debut < 3000) return;
     if (neuf) { neuf = false; suffit = ips >= 24; }
     if (ips < 24) { bon = 0; if (++lent >= 2 && palier < 3) { voulu = palier + 1; lent = 0; neuf = true; t0 = 0; } return; }
-    lent = 0; bon = palier && ips >= 28 ? bon + 1 : 0; if (bon < 5) return; bon = 0;                                      // 30 images par seconde suffisent pour revenir
-    if (!suffit && !revenu) { voulu = 0; revenu = true; } else if (palier > 1 && !net) { voulu = 1; net = true; }          // sinon, au moins la pleine netteté
+    lent = 0; bon = palier && ips >= 28 ? bon + 1 : 0; if (bon < (suffit && !revenu ? 10 : 5)) return; bon = 0;                                      // 30 images par seconde suffisent pour revenir
+    if (!revenu) { voulu = 0; revenu = true; } else if (palier > 1 && !net) { voulu = 1; net = true; }          // sinon, au moins la pleine netteté
   };
   return {
     composer, ao, bloom,
+    /** À attendre avant la première image : la carte graphique prépare toutes les matières en parallèle. Sinon elle les prépare une à une et la page fige plusieurs secondes. */
+    async prepare() {
+      const avec = renderer.getRenderTarget(); renderer.setRenderTarget(composer.renderTarget1);      // mêmes réglages que le vrai rendu, sinon tout serait préparé deux fois
+      const fait = renderer.compileAsync(scene, camera).catch(() => {}); renderer.setRenderTarget(avec);
+      await Promise.race([fait, new Promise(r => setTimeout(r, 8000))]);
+    },
     taille(w, h) { aTailler = [w, h]; },                   // la toile aussi : la page n'appelle plus renderer.setSize
-    rendre() { const t = performance.now(); regle(); fondu(Math.min(0.1, (t - avant) / 1000)); avant = t; o.miroir?.maj(renderer, scene, camera); composer.render(); mesure(performance.now()); },
+    rendre() { const t = performance.now(); ajuste(); regle(); fondu(Math.min(0.1, (t - avant) / 1000)); avant = t; o.miroir?.maj(renderer, scene, camera); composer.render(); mesure(performance.now()); },
     get palier() { return palier; },
   };
 }
+
+/** L'écran change de forme (téléphone tourné, fenêtre étirée) : la caméra avance ou recule juste assez pour garder le même cadrage. */
+export const recule = (position, cible, r) => position.sub(cible).multiplyScalar(r).add(cible);
 
 /* ---------- cadrage : la maquette reste centrée dans la partie libre de l'écran ---------- */
 export function cadreur(camera, id, VW, VH) {
@@ -152,11 +176,12 @@ export function ciel(renderer, scene, camera, o = {}) {
   Object.assign(sun.shadow.camera, { left: -demi, right: demi, top: demi, bottom: -demi, near: 10, far: demi * 5 }); sun.shadow.camera.updateProjectionMatrix();
   scene.add(sun, sun.target);
   const cielEnv = sky.material.clone(), env = reflets(renderer, scene, cielEnv), dir = new THREE.Vector3(), tmp = C(0);
-  let envH = -9;
+  let envH = -9, derniere = 14;
   const etat = { jour: 1, or: 0, nuit: 0 };
-  return {
+  const meteo = {
     sky, sun, hemi, dir, etat,
     maj(hour) {
+      derniere = hour;
       const el = Math.sin((hour - 8.6) / 8.4 * Math.PI), elev = Math.max(-0.25, el) * 0.5 + 0.06;      // lever 8 h 36, coucher 17 h (décembre à Paris)
       const th = -2.45 + (14.5 - hour) * 0.2;
       dir.set(Math.sin(th) * Math.cos(elev), Math.sin(elev), -Math.cos(th) * Math.cos(elev)).normalize();
@@ -187,6 +212,8 @@ export function ciel(renderer, scene, camera, o = {}) {
     },
     suit() { sky.position.copy(camera.position); },
   };
+  renderer.domElement.addEventListener('webglcontextrestored', () => { envH = -9; meteo.maj(derniere); });      // téléphone : au retour d'une autre application, la lumière d'ambiance est à refaire
+  return meteo;
 }
 
 /** Carte d'environnement tirée du ciel de l'heure, avec une silhouette d'immeubles : les vitres ont quelque chose à refléter. */
@@ -275,24 +302,29 @@ export function facades(mat, o = {}) {
   const U = { nuit: { value: 0 }, vitre: { value: C(o.vitre ?? 0x3c4c5e) }, lum: { value: C(o.lum ?? 0xffb866) }, pas: { value: new THREE.Vector2(o.pasX ?? 3.2, o.pasY ?? 3.4) }, part: { value: o.part ?? 0.45 } };
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, { gkNuit: U.nuit, gkVitre: U.vitre, gkLum: U.lum, gkPas: U.pas, gkPart: U.part });
-    s.vertexShader = V_MONDE(s);
+    // les travées se comptent depuis le bord de chaque façade, les étages depuis son pied : jamais de fenêtre coupée par un angle ou un toit
+    s.vertexShader = V_MONDE(s, `
+    #ifdef USE_INSTANCING
+      { bool gkX = abs(normal.x) > 0.5; float gkLg = gkX ? length(instanceMatrix[2].xyz) : length(instanceMatrix[0].xyz), gkHt = length(instanceMatrix[1].xyz);
+        vGkB = vec3(((gkX ? position.z : position.x) + 0.5) * max(1.0, floor(gkLg / gkPas.x + 0.5)), (position.y - (${(o.bas ?? 0).toFixed(1)})) * gkHt, gkHt); }
+    #endif`).replace('varying float vGkId;', 'varying float vGkId; varying vec3 vGkB; uniform vec2 gkPas;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 vGkW; varying vec3 vGkN; varying float vGkId;
+        varying vec3 vGkW; varying vec3 vGkN; varying float vGkId; varying vec3 vGkB;
         uniform float gkNuit; uniform vec3 gkVitre; uniform vec3 gkLum; uniform vec2 gkPas; uniform float gkPart;${BRUIT}
         float gkH(vec3 p){ p = mod(floor(p + 0.5), 251.0); p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
         float gkFen = 0.0; float gkToit = 0.0; vec2 gkCel = vec2(0.0); float gkStore = 0.0;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         gkToit = step(0.6, vGkN.y);
         float gkU = abs(vGkN.x) > abs(vGkN.z) ? vGkW.z : vGkW.x;
-        vec2 gkC = vec2(gkU, vGkW.y - ${(o.base ?? 0.6).toFixed(2)}) / gkPas; gkCel = floor(gkC); vec2 gkF = fract(gkC);
+        vec2 gkC = vec2(vGkB.x, (vGkB.y - ${(o.base ?? 0.6).toFixed(2)}) / gkPas.y); gkCel = floor(gkC); vec2 gkF = fract(gkC); float gkEt = gkCel.y; gkCel.x += 23.0 * floor(vGkN.x * 2.0 + 0.5) + 41.0 * floor(vGkN.z * 2.0 + 0.5);
         vec2 gkAa = fwidth(gkC) * 1.2 + 0.004;
         float gkSt = gkH(vec3(vGkId, 3.0, 7.0));
         float gkL = gkSt < 0.3 ? 0.05 : gkSt < 0.65 ? 0.22 : 0.29;
         float gkB0 = gkSt < 0.3 ? 0.3 : 0.2; float gkB2 = 0.84;
         float gkX = smoothstep(gkL - gkAa.x, gkL + gkAa.x, gkF.x) * (1.0 - smoothstep(1.0 - gkL - gkAa.x, 1.0 - gkL + gkAa.x, gkF.x));
         float gkY = smoothstep(gkB0 - gkAa.y, gkB0 + gkAa.y, gkF.y) * (1.0 - smoothstep(gkB2 - gkAa.y, gkB2 + gkAa.y, gkF.y));
-        float gkMur = (1.0 - gkToit) * step(${(o.base ?? 0.6).toFixed(2)}, vGkW.y);
+        float gkMur = (1.0 - gkToit) * step(${(o.base ?? 0.6).toFixed(2)}, vGkB.y) * step(gkEt + 0.86, (vGkB.z - ${(o.base ?? 0.6).toFixed(2)}) / gkPas.y);
         gkFen = gkX * gkY * gkMur;
         float gkNet = 1.0 - smoothstep(0.08, 0.35, max(gkAa.x, gkAa.y));
         vec3 gkMat = diffuseColor.rgb * (0.94 + 0.12 * gkFbm(vec2(gkU, vGkW.y) * 0.35));
@@ -313,7 +345,7 @@ export function facades(mat, o = {}) {
         totalEmissiveRadiance += gkLum * gkFen * gkOn * gkNuit * (0.35 + 0.65 * gkH(vec3(gkCel, vGkId + 4.0))) * 1.5;
         totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.62, 0.3) * gkNuit * 0.3 * exp(-vGkW.y * 0.32) * (1.0 - gkToit);      // lueur de la rue au pied des murs`);
   };
-  mat.customProgramCacheKey = () => 'gk-facades' + (o.base ?? '') + (o.toit ?? '');
+  mat.customProgramCacheKey = () => 'gk-facades' + (o.base ?? '') + (o.bas ?? '') + (o.toit ?? '');
   return U;
 }
 
@@ -519,15 +551,29 @@ export function reflechit(mat, mir, o = {}) {
   return mat;
 }
 
-/** Circulation : voitures sur des segments droits, feux la nuit. */
+/** Circulation : on roule à droite, à une seule vitesse par file, et les départs sont réglés pour que deux files ne se présentent jamais ensemble à un carrefour.
+ *  Aucune voiture n'en traverse une autre. Feux la nuit. */
 export function circulation(scene, voies, n = 40) {
+  let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, V = 9;                                      // V : mètres par seconde
+  const files = voies.flatMap(([x0, z0, x1, z1]) => [1, -1].map(sens => {
+    const L = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / L, dz = (z1 - z0) / L, o = 1.8 * sens; return { sens, L, dx, dz, x: x0 - dz * o, z: z0 + dx * o, phi: r(), croise: [] };
+  }));
+  const cad = files.reduce((t, f) => t + f.L, 0) / V / (1.5 * n);                                                      // secondes entre deux places ; une sur trois reste vide
+  for (const f of files) f.m = Math.max(1, Math.round(f.L / V / cad));
+  for (const f of files) for (const g of files) {                                                                       // où deux files se coupent, en part de leur longueur
+    const D = f.dx * g.dz - f.dz * g.dx; if (Math.abs(D) < 0.1) continue;
+    const ex = g.x - f.x, ez = g.z - f.z, a = (ex * g.dz - ez * g.dx) / D / f.L, b = (ex * f.dz - ez * f.dx) / D / g.L; if (a > 0 && a < 1 && b > 0 && b < 1) f.croise.push([g, a, b]);
+  }
+  const passe = (f, u) => (((u * f.m - f.phi) * f.sens) % 1 + 1) % 1, ecart = f => f.croise.reduce((m, [g, a, b]) => { const d = Math.abs(passe(f, a) - passe(g, b)); return Math.min(m, d, 1 - d); }, 1);
+  for (let k = 0; k < 14; k++) for (const f of files) { let mieux = ecart(f), garde = f.phi; for (let i = 0; i < 40; i++) { f.phi = r(); const e = ecart(f); if (e > mieux) { mieux = e; garde = f.phi; } } f.phi = garde; }
+  const autos = files.flatMap(f => Array.from({ length: f.m }, (_, k) => ({ f, u: (k + f.phi) / f.m })));
+  for (let i = autos.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [autos[i], autos[j]] = [autos[j], autos[i]]; }
+  autos.length = n = Math.min(n, autos.length); let tps = 0;
   const G = geoVoiture();
   const corps = new THREE.InstancedMesh(G.corps, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 }), n);
   const fixes = new THREE.InstancedMesh(G.fixes, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.3 }), n);
   const fx = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, emissive: 0xfff0d0, emissiveIntensity: 0 });
   const feux = new THREE.InstancedMesh(G.feux, fx, n);
-  let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const autos = Array.from({ length: n }, (_, i) => ({ v: voies[i % voies.length], u: r(), sens: r() < 0.5 ? 1 : -1, vit: 7 + r() * 6 }));
   autos.forEach((a, i) => corps.setColorAt(i, C(PEINTURES[Math.floor(r() * PEINTURES.length)])));
   corps.castShadow = fixes.castShadow = true; corps.receiveShadow = true;
   const sols = new THREE.InstancedMesh(phares.geo, phares.mat, n);
@@ -537,12 +583,11 @@ export function circulation(scene, voies, n = 40) {
     sols,
     maj(dt, nuit) {
       fx.emissiveIntensity = nuit * 7; phares.nuit(nuit);
-      autos.forEach((a, i) => {
-        const [x0, z0, x1, z1] = a.v, L = Math.hypot(x1 - x0, z1 - z0);
-        a.u = (a.u + a.sens * dt * a.vit / L + 1) % 1;
-        const dx = (x1 - x0) / L, dz = (z1 - z0) / L, off = 1.8 * a.sens;
-        d.position.set(x0 + (x1 - x0) * a.u - dz * off, 0.06, z0 + (z1 - z0) * a.u + dx * off);
-        d.rotation.set(0, Math.atan2(-dz * a.sens, dx * a.sens), 0); d.updateMatrix();
+      tps += dt / cad;
+      autos.forEach(({ f, u }, i) => {
+        const l = (((u + f.sens * tps / f.m) % 1 + 1) % 1) * f.L;
+        d.position.set(f.x + f.dx * l, 0.06, f.z + f.dz * l);
+        d.rotation.set(0, Math.atan2(-f.dz * f.sens, f.dx * f.sens), 0); d.updateMatrix();
         corps.setMatrixAt(i, d.matrix); fixes.setMatrixAt(i, d.matrix); feux.setMatrixAt(i, d.matrix); sols.setMatrixAt(i, d.matrix);
       });
       corps.instanceMatrix.needsUpdate = fixes.instanceMatrix.needsUpdate = feux.instanceMatrix.needsUpdate = sols.instanceMatrix.needsUpdate = true;

@@ -47,7 +47,7 @@ import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=1
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { appui, degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, arbres, circulation, boite, fusion, nappe as carteLampes, MOBILE } from '../kit/rendu.js?v=15';
+import { appui, prise, recule, degager, moteur, chaine, ciel, cadreur, facades, vitrage, grain, arbres, circulation, boite, fusion, nappe as carteLampes, MOBILE } from '../kit/rendu.js?v=15';
 import { fil, rythme, ondes, hhmm, tirer } from '../kit/vie.js?v=10';
 import { recit } from '../kit/recit.js?v=6';
 
@@ -62,9 +62,9 @@ scene.fog = new THREE.Fog(0xdfeaf4, 190, 620);
 const camera = new THREE.PerspectiveCamera(30, VW() / VH(), 1, 900);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.07; controls.maxPolarAngle = 1.5; controls.minDistance = 25; controls.maxDistance = 240;
-const HOME = { pos: new THREE.Vector3(98, 53, 131), target: new THREE.Vector3(0, 29, 0) };
-HOME.pos.sub(HOME.target).multiplyScalar(Math.max(1, 1.3 / (VW() / VH()))).add(HOME.target);
-camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
+const kz = () => Math.max(1, 1.3 / camera.aspect);                       // écran étroit : on recule
+const HOME = { target: new THREE.Vector3(0, 29, 0), get pos() { return new THREE.Vector3(98, 24, 131).multiplyScalar(kz()).add(this.target); } };
+controls.target.copy(HOME.target); camera.position.copy(HOME.pos);
 const cadre = cadreur(camera, 'recit', VW, VH);
 const meteo = ciel(renderer, scene, camera, { rayon: 700, ombre: 92 });
 
@@ -112,7 +112,7 @@ const glow = (c, k, base) => { const m = new THREE.MeshStandardMaterial({ color:
       blocks.push([cx + sx * mx - (k > 1 ? 0.4 : 0), cz + sz * mz + (k > 1 ? 0.3 : 0), w, d, et * 3.4 + 1.2 + k * 0.2]);   // k : jamais deux façades ni deux toits confondus, ils scintilleraient
     }
   }
-  const bm = M(0xffffff, { roughness: 0.86 }); facU = facades(bm, { part: 0.4, base: 1 });
+  const bm = M(0xffffff, { roughness: 0.86 }); facU = facades(bm, { part: 0.4, base: 1, bas: -0.5 });
   const G = new THREE.BoxGeometry(1, 1, 1), im = new THREE.InstancedMesh(G, bm, blocks.length);
   const cols = [0xe3ded3, 0xd9d3c7, 0xe9e6df, 0xcfc9be, 0xd8cdbb, 0xc3c5c6, 0xddd2c2, 0xc9ab95].map(c => new THREE.Color(c));
   blocks.forEach(([x, z, w, d, h], i) => { o.position.set(x, h / 2, z); o.rotation.set(0, 0, 0); o.scale.set(w, h, d); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, cols[Math.floor(rnd() * cols.length)]); });
@@ -187,12 +187,20 @@ const bLab = new CSS2DObject(bTag); crown.add(bLab); bLab.position.set(3, 6.4, 0
 const floors = [], pickables = [];
 const zoneDefs = [
   { id: 'os-o', name: 'Open space Ouest', r: [-9, -2, -7, 1.5], kind: 'desk' },
-  { id: 'noyau', name: 'Noyau', r: [-2, 2, -7, 1.5], kind: 'core' },
+  { id: 'noyau', name: 'Ascenseurs', r: [-2, 2, -7, 1.5], kind: 'core' },
   { id: 'os-e', name: 'Open space Est', r: [2, 9, -7, 1.5], kind: 'desk' },
   { id: 'reu', name: 'Salles de réunion', r: [-9, -1, 1.5, 7], kind: 'meet' },
   { id: 'det', name: 'Espace détente', r: [-1, 4, 1.5, 7], kind: 'rest' },
   { id: 'tech', name: 'Sanitaires et technique', r: [4, 9, 1.5, 7], kind: 'core' },
 ];
+// chaque étage montre son usage : hall d'accueil, restaurant, salle serveur, direction ; les autres sont des plateaux de bureaux
+const PIECES = {
+  0: { 'os-o': 'Salon d’attente', 'os-e': 'Café', reu: 'Salons visiteurs', det: 'Accueil', tech: 'Courrier et sécurité' },
+  1: { 'os-o': 'Salle Ouest', 'os-e': 'Salle Est', reu: 'Salons privés', det: 'Self', tech: 'Cuisine' },
+  9: { tech: 'Salle serveur' },
+  13: { 'os-o': 'Bureaux de direction', reu: 'Salle du conseil' },
+};
+const piece = (i, z) => PIECES[i]?.[z.id] ?? z.name;
 const HV = FH - AL - 0.12, nappe = new THREE.BoxGeometry(W + 0.36, 0.12, D + 0.36), allG = new THREE.BoxGeometry(W + 0.06, AL, D + 0.06), vitG = new THREE.BoxGeometry(W, HV, D);
 const rideauG = (() => {                                              // raidisseurs verticaux, un par trame de 1,5 m
   const L = [];
@@ -206,8 +214,16 @@ const chaiseG = fusion([[boite(0.5, 0.08, 0.5, 0.03).translate(0, 0.44, 0), 0x2a
 const bureauG = fusion([[boite(1.6, 0.05, 0.8, 0.02).translate(0, 0.72, 0), 0xd9c4a4], [new THREE.BoxGeometry(0.05, 0.72, 0.7).translate(-0.74, 0.36, 0), 0xe8eaed], [new THREE.BoxGeometry(0.05, 0.72, 0.7).translate(0.74, 0.36, 0), 0xe8eaed], [new THREE.BoxGeometry(0.62, 0.36, 0.03).translate(0, 1.02, -0.2), 0x151a22], [new THREE.BoxGeometry(0.2, 0.12, 0.1).translate(0, 0.8, -0.2), 0x6a717c]]);
 const tableG = fusion([[boite(2.6, 0.06, 1.1, 0.03).translate(0, 0.72, 0), 0xf0eee9], [new THREE.CylinderGeometry(0.08, 0.3, 0.72, 12).translate(-0.7, 0.36, 0), 0x59606b], [new THREE.CylinderGeometry(0.08, 0.3, 0.72, 12).translate(0.7, 0.36, 0), 0x59606b]]);
 const canapeG = fusion([[boite(2, 0.4, 0.85, 0.1), 0x2f4a7c], [boite(2, 0.75, 0.25, 0.1).translate(0, 0, 0.32), 0x2f4a7c], [new THREE.CylinderGeometry(0.4, 0.4, 0.36, 20).translate(0, 0.18, -1.1), 0xe6dfd2]]);
+const cyl = (r0, r1, h, y, x = 0, z = 0, n = 16) => new THREE.CylinderGeometry(r0, r1, h, n).translate(x, y, z), bloc = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+const repasG = fusion([[boite(1.5, 0.05, 0.8, 0.02).translate(0, 0.72, 0), 0xd9c4a4], [cyl(0.05, 0.25, 0.72, 0.36), 0x59606b], ...[-0.22, 0.22].flatMap(z => [[cyl(0.14, 0.11, 0.02, 0.785, 0, z), 0xffffff], [cyl(0.035, 0.03, 0.1, 0.82, 0.26, z), 0xcfe0ea]])]);
+const cafeG = fusion([[cyl(0.42, 0.42, 0.04, 0.74, 0, 0, 24), 0xf0eee9], [cyl(0.04, 0.22, 0.72, 0.36), 0x59606b], [cyl(0.05, 0.04, 0.07, 0.795, 0.12, 0.05), 0xffffff]]);
+const pianoG = fusion([[boite(1.5, 0.88, 0.8, 0.02), 0xc9ced4], [bloc(1.46, 0.02, 0.76, 0, 0.9, 0), 0xe3e6e9], ...[-0.4, 0.1].flatMap(x => [-0.17, 0.17].map(z => [cyl(0.13, 0.13, 0.02, 0.915, x, z), 0x1b2028])), [cyl(0.15, 0.13, 0.16, 0.99, -0.4, 0.17), 0x9aa1a9]]);
+const selfG = fusion([[boite(4.2, 0.86, 0.85, 0.03), 0xe9e4da], [bloc(4.2, 0.03, 0.85, 0, 0.88, 0), 0xc9ced4], ...[0x9cbf6a, 0xe0a44c, 0xc8553d, 0xefe3c2, 0x7fa85a, 0xd98a4a, 0xf3efe6].map((c, k) => [bloc(0.46, 0.05, 0.5, -1.74 + k * 0.58, 0.91, 0.02), c]), [bloc(4.2, 0.03, 0.34, 0, 1.32, -0.2), 0xdfe8ee], ...[-2, 0, 2].map(x => [bloc(0.04, 0.44, 0.04, x, 1.1, -0.3), 0x8a9099])]);
+const banqueG = fusion([[boite(3.2, 1.08, 0.7, 0.04), 0xd9c4a4], [bloc(3.3, 0.05, 0.8, 0, 1.1, 0), 0xf4f3f0], [bloc(3.2, 0.1, 0.72, 0, 0.05, 0), 0x2a3038], ...[-0.8, 0.8].map(x => [bloc(0.56, 0.34, 0.03, x, 1.32, -0.18), 0x151a22])]);
+const baieG = fusion([[boite(0.62, 1.95, 1, 0.02), 0x151a22], ...[0.5, 0.86, 1.22, 1.58].map((y, k) => [bloc(0.48, 0.025, 0.02, 0, y, 0.505), k === 2 ? 0x7aa8ff : 0x4dd6a0])]);
+const casierG = fusion([[boite(0.9, 1.7, 0.5, 0.02), 0xb9c0c7], ...[0.35, 0.75, 1.15, 1.5].map(y => [bloc(0.82, 0.02, 0.02, 0, y, 0.255), 0x59606b])]);
 const vc = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), murM = M(0xf4f3f0), verreI = new THREE.MeshPhysicalMaterial({ color: 0xcfdde6, roughness: 0.05, transparent: true, opacity: 0.28, depthWrite: false });
-function interieur() {                                                 // construit à la première ouverture d'un étage
+function interieur(i) {                                                // construit à la première ouverture d'un étage
   const g = new THREE.Group(), tiles = {}, o = new THREE.Object3D();
   const inst = (geo, L, mat = vc) => { const m = new THREE.InstancedMesh(geo, mat, L.length); L.forEach(([x, z, r = 0], i) => { o.position.set(x, 0, z); o.rotation.set(0, r, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
   for (const z of zoneDefs) {
@@ -217,17 +233,27 @@ function interieur() {                                                 // constr
   }
   const mur = (x, z, w, d, mat = murM, h = 1.5) => pose(new THREE.BoxGeometry(w, h, d), mat, x, h / 2, z, g);
   mur(-2, -2.75, 0.14, 8.5); mur(2, -2.75, 0.14, 8.5); mur(4, 4.25, 0.14, 5.5); mur(6.5, 1.5, 5, 0.14); mur(0, -1, 4, 0.14); mur(6.5, 4, 5, 0.1);
-  mur(-5, 1.5, 8, 0.05, verreI); mur(-1, 4.25, 0.05, 5.5, verreI); mur(-5, 4.25, 0.05, 5.5, verreI);
+  mur(-5, 1.5, 8, 0.05, verreI); mur(-1, 4.25, 0.05, 5.5, verreI); if (i !== 13) mur(-5, 4.25, 0.05, 5.5, verreI);
   for (const [w, d, x, z] of [[W, 0.05, 0, -D / 2], [W, 0.05, 0, D / 2], [0.05, D, -W / 2, 0], [0.05, D, W / 2, 0]]) mur(x, z, w, d, verreI, 1.1);
   for (const x of [-1, 1]) pose(boite(1.7, 1.5, 1.9, 0.03), M(0xaeb4bb, { roughness: 0.4, metalness: 0.4 }), x, 0, -4.4, g);       // cages d'ascenseur
-  const desks = []; for (const x0 of [-9, 2]) for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) desks.push([x0 + 1.35 + a * 2.15, -5.9 + b * 1.9]);
-  inst(bureauG, desks); inst(chaiseG, desks.map(([x, z]) => [x, z + 0.62]));
-  const salles = [[-7, 4.3], [-3, 4.3]]; inst(tableG, salles);
-  const ch = salles.flatMap(([x, z]) => [-0.8, 0, 0.8].flatMap(k => [[x + k, z + 0.85, 0], [x + k, z - 0.85, Math.PI]])); inst(chaiseG, ch);
-  inst(canapeG, [[0.5, 5.8], [2.7, 5.8]]);
-  const ppl = new THREE.InstancedMesh(persG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), 44); ppl.castShadow = true; g.add(ppl);
-  const tenues = [0x26355a, 0x6b7480, 0xdedbd3, 0x8a6f5e, 0x47525f, 0x1d222b].map(c => new THREE.Color(c)); for (let i = 0; i < 44; i++) ppl.setColorAt(i, tenues[(i * 7) % 6]);
-  return { g, tiles, ppl, desks, ch };
+  const places = [], assis = (L, y = 0.12) => L.forEach(([x, z]) => places.push([x, z, y, z > 1.5 ? x < -1 ? 'reu' : 'det' : x < 0 ? 'os-o' : 'os-e']));      // places où des personnes s'installent
+  const chaises = L => { inst(chaiseG, L); assis(L.map(([x, z, r = 0]) => [x, z - Math.cos(r) * 0.07])); }, face = (x, z, d) => [[x, z + d], [x, z - d, Math.PI]];
+  const trame = (x0, nx, nz, dx, dz) => Array.from({ length: nx * nz }, (_, k) => [x0 + (k / nz | 0) * dx, -5.9 + (k % nz) * dz]), bureaux = L => { inst(bureauG, L); chaises(L.map(([x, z]) => [x, z + 0.62])); };
+  if (i === 0) {                                                       // hall : salons d'attente, café, banque d'accueil
+    const L = [[-7.3, -4.2], [-4, -4.2], [-7.3, -0.4], [-4, -0.4]], T = trame(3.1, 3, 3, 2.2, 2.5); inst(canapeG, L); assis(L.flatMap(([x, z]) => [[x - 0.45, z - 0.1], [x + 0.45, z - 0.1]]), 0.3);
+    inst(cafeG, T); chaises(T.flatMap(([x, z]) => face(x, z, 0.62))); inst(banqueG, [[1.5, 3]]); assis([[0.8, 2.3], [2.2, 2.3]], 0.02); inst(casierG, [4.8, 5.8, 6.8, 7.8].map(x => [x, 1.95])); inst(bureauG, [[6.5, 5.4]]);
+  } else if (i === 1) {                                                // restaurant : deux salles, self, cuisine
+    const T = [...trame(-7.65, 3, 4, 2.15, 1.9), ...trame(3.35, 3, 4, 2.15, 1.9)]; inst(repasG, T); chaises(T.flatMap(([x, z]) => face(x, z, 0.62)));
+    inst(selfG, [[1.5, 2.7]]); inst(pianoG, [2.15, 3.3, 4.75, 6.3].flatMap(z => [5, 6.6, 8.2].map(x => [x, z])));
+  } else {
+    if (i === 13) { const L = [-7.25, -3.75].flatMap(x => [-5.3, -1.1].map(z => [x, z])); mur(-5.5, -2.75, 0.05, 8.5, verreI); mur(-5.5, -2.75, 7, 0.05, verreI); inst(bureauG, L); chaises(L.flatMap(([x, z]) => [[x, z + 0.62], [x - 0.4, z - 0.85, Math.PI], [x + 0.4, z - 0.85, Math.PI]])); }
+    bureaux(i === 13 ? trame(3.35, 3, 4, 2.15, 1.9) : [...trame(-7.65, 3, 4, 2.15, 1.9), ...trame(3.35, 3, 4, 2.15, 1.9)]); inst(canapeG, [[0.5, 5.8], [2.7, 5.8]]);
+    if (i === 9) inst(baieG, [2.75, 5.1].flatMap(z => [4.7, 5.4, 6.1, 6.8, 7.5, 8.2].map(x => [x, z])));
+  }
+  const salles = i === 13 ? [[-6.3, 4.3], [-3.7, 4.3]] : [[-7, 4.3], [-3, 4.3]]; inst(tableG, salles); chaises(salles.flatMap(([x, z]) => [-0.8, 0, 0.8].flatMap(k => face(x + k, z, 0.85))));
+  const ppl = new THREE.InstancedMesh(persG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), 80); ppl.castShadow = true; g.add(ppl);
+  const tenues = [0x26355a, 0x6b7480, 0xdedbd3, 0x8a6f5e, 0x47525f, 0x1d222b].map(c => new THREE.Color(c)); for (let k = 0; k < 80; k++) ppl.setColorAt(k, tenues[(k * 7) % 6]);
+  return { g, tiles, ppl, places };
 }
 for (let i = 0; i < N; i++) {
   const g = new THREE.Group(); g.position.y = Y0 + i * FH; tower.add(g);
@@ -241,6 +267,8 @@ for (let i = 0; i < N; i++) {
   floors.push({ i, g, all, glass, fins: [sol, rid], bas, vit, rid, sol, inside: null, tip, tipL, baseY: Y0 + i * FH, y: Y0 + i * FH });
 }
 const crownBase = Y0 + N * FH; crown.position.y = crownBase;
+// l'étage désigné garde la couleur de sa mesure : deux liserés citron, au-dessous et au-dessus, disent lequel c'est
+const lisere = new THREE.Mesh(fusion([0.06, FH + 0.06].map(y => [bloc(W + 0.54, 0.2, D + 0.54, 0, y, 0), 0xffffff])), M(0xa3ff12, { roughness: 0.6, emissive: 0xa3ff12, emissiveIntensity: 0.7 })); lisere.visible = false; tower.add(lisere);
 
 /* ---------- données de démonstration ---------- */
 const AREA = 230; // m² utiles par étage
@@ -250,10 +278,12 @@ let layer = 'energie';
 let applied = {};
 const key = d => d.toISOString().slice(0, 10);
 const isWE = d => [0, 6].includes(d.getUTCDay());
+const RESERVE = d => [2, 4].includes(d.getUTCDay());                      // le plateau partagé est réservé le mardi et le jeudi, 2 jours sur 5
 function occ(i, h, d = date) {
   if (i === 0) return isWE(d) ? 0.08 : 0.2 + 0.6 * bell(h, 9, 1.2) + 0.4 * bell(h, 18, 1.2);
   if (i === 1) return isWE(d) ? 0 : Math.min(1, 1.05 * bell(h, 12.75, 0.8));
   if (isWE(d)) return hash('we' + i + key(d)) > 0.8 ? 0.12 : 0.02;
+  if (i === 6 && !RESERVE(d)) return h > 8 && h < 18.5 ? 0.04 : 0;
   const base = 0.55 + 0.35 * hash('t' + i);
   const day = h > 7.5 && h < 19.5 ? Math.max(0, Math.min(1, bell(h, 11, 2.2) * 0.6 + bell(h, 15.5, 2.2) * 0.6 - 0.25 * bell(h, 12.75, 0.6))) : 0;
   return Math.min(1, base * day * (0.85 + 0.3 * hash(i + key(d))));
@@ -320,7 +350,7 @@ function renderPanneau() {
   const i = sel, prev = new Date(date); prev.setUTCDate(prev.getUTCDate() - 1);
   const ey = dayEnergy(i, prev, hour), et = dayEnergy(i, date, hour), dl = ey ? (et / ey - 1) * 100 : 0;
   $('v-etage').innerHTML = `<div class="cells"><div><small>Puissance</small><strong>${fmt(power(i, hour), 1)}</strong><span>kW</span></div><div><small>Occupation</small><strong>${Math.round(occ(i, hour) * 100)}</strong><span>%</span></div><div><small>Température</small><strong>${fmt(temp(i, hour), 1)}</strong><span>°C</span></div><div><small>CO₂</small><strong>${Math.round(430 + occ(i, hour) * 520)}</strong><span>ppm</span></div></div>
-    <h2>Occupation par zone</h2><div class="lignes">${zoneDefs.filter(z => z.kind !== 'core').map(z => `<div><span>${z.name}</span><span>${Math.round(zoneOcc(i, z.id, hour) * 100)} %</span></div>`).join('')}</div>
+    <h2>Occupation par zone</h2><div class="lignes">${zoneDefs.filter(z => z.kind !== 'core').map(z => `<div><span>${piece(i, z)}</span><span>${Math.round(zoneOcc(i, z.id, hour) * 100)} %</span></div>`).join('')}</div>
     <h2>Puissance sur la journée</h2><div class="courbe">${sparkSVG(i)}<div><span>0 h</span><span>${fmt(et)} kWh, ${ecart(dl)} sur la veille</span><span>24 h</span></div></div>`;
 }
 function sparkSVG(i) {
@@ -333,28 +363,28 @@ function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('sh
 /* ---------- état 3D ---------- */
 let nuitF = 0, jourF = 1;
 function paint() {
+  const montre = hover ?? (sel === null ? parle : null); lisere.visible = montre !== null && montre !== sel; if (lisere.visible) floors[montre].g.add(lisere);
   for (const f of floors) {
-    const c = layerColor(f.i), cache = sel !== null && f.i > sel, on = f.i === sel, vu = f.i === (hover ?? (sel === null ? parle : null)), hl = vu || on, U = f.glass.userData.U, op = cache ? 0.16 : 1;
-    f.all.color.copy(c); f.all.emissive.copy(hl && !on ? tmpC.set(0xa3ff12) : c); f.all.emissiveIntensity = hl && !on ? 0.35 : 0.05 + nuitF * 0.45;
+    const c = layerColor(f.i), cache = sel !== null && f.i > sel, on = f.i === sel, vu = f.i === montre, hl = vu || on, U = f.glass.userData.U, op = cache ? 0.16 : 1;
+    f.all.color.copy(c); f.all.emissive.copy(c); f.all.emissiveIntensity = 0.05 + nuitF * 0.45;
     f.all.opacity = op; f.all.depthWrite = !cache; f.glass.opacity = op; f.glass.depthWrite = !cache; f.fins.forEach(m => { m.material.opacity = op; m.material.depthWrite = !cache; });
     for (const m of [f.bas, f.sol, f.rid]) m.castShadow = !cache; f.vit.castShadow = !cache;
     f.vit.visible = f.rid.visible = !on; f.bas.visible = !on;
     U.gkOcc.value = occ(f.i, hour) * 0.9; U.gkTeinte.value.copy(c); U.gkNuit.value = nuitF; U.gkJour.value = jourF; U.gkSel.value = hl ? 1 : 0;
     f.tipL.visible = vu && !on;
     if (f.tipL.visible) { const R = RAMPS[layer]; f.tip.innerHTML = `<b>${floorNames(f.i)}</b>${tenants[f.i]} · ${fmt(R.v(f.i), layer === 'temperature' ? 1 : 0)} ${R.unit}`; }
-    if (on && !f.inside) { f.inside = interieur(); f.inside.g.position.y = 0.12; f.g.add(f.inside.g); }
+    if (on && !f.inside) { f.inside = interieur(f.i); f.inside.g.position.y = 0.12; f.g.add(f.inside.g); }
     if (f.inside) f.inside.g.visible = on;
     if (on) {
       const I = f.inside, o = new THREE.Object3D(); let n = 0;
       for (const z of zoneDefs) {
         const v = zoneOcc(f.i, z.id, hour), t = I.tiles[z.id];
         t.material.color.copy(z.kind === 'core' ? new THREE.Color(0xc9ccd0) : new THREE.Color(0xe2ddd4).lerp(ramp(['#d5dae2', '#9fb0cb', '#5876a8'], v), 0.4));
-        t.userData.el.innerHTML = z.kind === 'core' ? z.name : `${z.name}<small>${Math.round(v * 100)} %</small>`;
+        t.userData.el.innerHTML = z.kind === 'core' ? piece(f.i, z) : `${piece(f.i, z)}<small>${Math.round(v * 100)} %</small>`;
       }
-      const met = (x, z, r, y) => { if (n < 44) { o.position.set(x, y, z); o.rotation.set(0, r, 0); o.updateMatrix(); I.ppl.setMatrixAt(n++, o.matrix); } };
-      I.desks.forEach(([x, z], k) => { const id = k < 12 ? 'os-o' : 'os-e'; if (hash(id + k + f.i) < zoneOcc(f.i, id, hour)) met(x, z + 0.55, 0, 0.12); });
-      const ro = zoneOcc(f.i, 'reu', hour); I.ch.forEach(([x, z], k) => { if (hash('r' + k + f.i) < ro) met(x, z, 0, 0.12); });
-      const dt = Math.round(zoneOcc(f.i, 'det', hour) * 5); for (let k = 0; k < dt; k++) met(0.1 + k * 0.75, 2.8 + (k % 2) * 0.9, k, 0);
+      const met = (x, z, y) => { if (n < 80) { o.position.set(x, y, z); o.updateMatrix(); I.ppl.setMatrixAt(n++, o.matrix); } };
+      I.places.forEach(([x, z, y, id], k) => { if (hash(id + k + f.i) < zoneOcc(f.i, id, hour)) met(x, z, y); });
+      const dt = Math.round(zoneOcc(f.i, 'det', hour) * 5); for (let k = 0; k < dt; k++) met(0.4 + k * 0.66, 3.95 + (k % 2) * 0.35, 0);            // debout, devant l'étiquette de la pièce
       I.ppl.count = n; I.ppl.instanceMatrix.needsUpdate = true;
     }
   }
@@ -364,12 +394,13 @@ function refresh() { badge('reco', ['e10', 'e7'].filter(k => !applied[k]).length
 /* ---------- sélection ---------- */
 let fly = null;
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-function flyTo(pos, target) { fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: target }; }
+const loin = () => sel === null ? Math.min(controls.maxDistance / 165.4, kz()) : kz(); let forme = Math.min(controls.maxDistance / 165.4, kz());      // recul demandé par la forme de l'écran, et celui du dernier cadrage
+function flyTo(pos, target) { forme = loin(); fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: target }; }
 function select(i, ou = i !== null ? ['etage', i] : layer !== 'energie' ? ['couche', layer] : [null]) {
   suit(...ou);
   const change = sel !== i; sel = i; hover = null;
-  if (i === null) flyTo(HOME.pos.clone(), HOME.target.clone());
-  else if (change) { const y = Y0 + i * FH, k = Math.max(1, 1.3 / (VW() / VH())); flyTo(new THREE.Vector3(27 * k, y + 27 * k, 37 * k), new THREE.Vector3(0, y + 0.5, 0)); }
+  if (i === null) flyTo(HOME.pos, HOME.target.clone());
+  else if (change) { const y = Y0 + i * FH, k = kz(); flyTo(new THREE.Vector3(27 * k, y + 27 * k, 37 * k), new THREE.Vector3(0, y + 0.5, 0)); }
   refresh(); $('panneau').scrollTop = 0;
 }
 function setHover(i) { if (hover === i) return; hover = i; paint(); }
@@ -379,7 +410,7 @@ function pickFloor(e) { ptr.set((e.clientX - OX()) / VW() * 2 - 1, -((e.clientY 
 appui(renderer.domElement, e => { const f = pickFloor(e); select(f === null ? null : f === sel ? null : f); });
 renderer.domElement.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') return; const f = pickFloor(e); setHover(f); renderer.domElement.style.cursor = f !== null ? 'pointer' : ''; });
 renderer.domElement.addEventListener('pointerleave', () => setHover(null));
-controls.addEventListener('start', () => fly = null);
+prise(renderer.domElement, () => fly = null);
 
 /* ---------- temps ---------- */
 function setDate(d) { date = d; $('date').value = key(d); refresh(); }
@@ -403,16 +434,17 @@ const waves = ondes(THREE, scene);
 const R_ = (a, b) => Math.round(a + Math.random() * (b - a));
 const une = a => a[Math.floor(Math.random() * a.length)];
 const bureaux = [2, 3, 4, 5, 7, 8, 9, 10, 11, 12];
+const prochaine = () => { const d = new Date(date); do d.setUTCDate(d.getUTCDate() + 1); while (!RESERVE(d)); return d.toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'UTC' }); };       // prochain jour réservé
 const EVB = [
   { si: h => h > 7.5 && h < 10, f: () => ({ i: 0, txt: `Accueil : ${R_(14, 38)} badges en 10 min, pic d’arrivées` }) },
   { si: h => h > 11.5 && h < 14.2, f: () => ({ i: 1, txt: `Restaurant : ${R_(60, 140)} couverts servis, hotte réglée sur l’affluence`, gain: R_(2, 4) }) },
   { si: h => h > 8 && h < 18.5, f: () => { const i = une(bureaux); return { i, txt: `${tenants[i]} (${short(i)}) : salle de réunion libérée, ventilation réduite`, gain: R_(2, 5) }; } },
-  { si: h => h > 8 && h < 18.5, f: () => { const i = une(bureaux); return { i, txt: `${short(i)} : CO₂ à ${R_(920, 1080)} ppm en salle de réunion, air neuf augmenté`, lvl: 'warn' }; } },
+  { si: h => h > 8 && h < 18.5 && !isWE(date), f: () => { const i = une(bureaux); return { i, txt: `${short(i)} : CO₂ à ${R_(920, 1080)} ppm en salle de réunion, air neuf augmenté`, lvl: 'warn' }; } },
   { f: () => { const i = une(bureaux); return { i, txt: `${short(i)} : fenêtre ouverte détectée, chauffage coupé sur la zone`, gain: R_(3, 6), lvl: 'warn' }; } },
   { si: h => h > 17.5 && h < 21, f: () => { const i = une(bureaux); return { i, txt: `${tenants[i]} (${short(i)}) : dernier départ, éclairage coupé`, gain: R_(3, 7) }; } },
   { f: () => ({ i: 9, txt: `Salle serveur (É9) : ${(23 + Math.random()).toFixed(1).replace('.', ',')} °C, stable` }) },
   { si: h => h > 7 && h < 20, f: () => ({ i: 0, txt: `Ascenseurs : ${R_(80, 190)} trajets sur l’heure, cabine B en économie` }) },
-  { si: h => h > 8 && h < 18, f: () => ({ i: 6, txt: `Plateau partagé (É6) : ${R_(2, 9)} postes réservés pour demain` }) },
+  { si: h => h > 8 && h < 18, f: () => ({ i: 6, txt: `Plateau partagé (É6) : ${R_(14, 24)} postes réservés pour ${prochaine()}` }) },
   { si: h => h >= 21 || h < 6.5, f: () => ({ i: 0, txt: `Ronde de sécurité terminée : ${N} niveaux vérifiés` }) },
   { si: h => h >= 20 || h < 7, f: () => ({ i: une(bureaux), txt: 'Plateau vide : ventilation passée en mode nuit', gain: R_(4, 8) }) },
 ];
@@ -488,11 +520,14 @@ function tick() {
   rendu.rendre(); entiere(); labels.render(scene, camera); voix.relie();
   requestAnimationFrame(tick);
 }
-addEventListener('resize', () => { rendu.taille(VW(), VH()); labels.setSize(VW(), VH()); });
+addEventListener('resize', () => {                                       // téléphone tourné, fenêtre étirée : même cadrage
+  camera.aspect = VW() / VH(); const r = loin() / forme; forme = loin(); if (r !== 1) fly ? recule(fly.p1, fly.q1, r) : recule(camera.position, controls.target, r);
+  camera.updateProjectionMatrix(); rendu.taille(VW(), VH()); labels.setSize(VW(), VH());
+});
 addEventListener('keydown', e => { if (e.key === 'Escape') select(null); if (sel !== null && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.tagName !== 'INPUT') { e.preventDefault(); select(Math.max(0, Math.min(N - 1, sel + (e.key === 'ArrowUp' ? 1 : -1)))); } });
-setHour(hour); refresh(); tick();
-nav.etage = v => select(Math.max(0, Math.min(N - 1, +v)));
-nav.couche = v => { if (!RAMPS[v]) return nav.accueil(); suit('couche', v); if (sel !== null) { sel = null; flyTo(HOME.pos.clone(), HOME.target.clone()); } setLayer(v); };
+setHour(hour); refresh(); await rendu.prepare(); tick();
+nav.etage = v => isNaN(parseInt(v)) ? false : select(Math.max(0, Math.min(N - 1, parseInt(v))));
+nav.couche = v => { if (!RAMPS[v]) return nav.accueil(); suit('couche', v); if (sel !== null) { sel = null; flyTo(HOME.pos, HOME.target.clone()); } setLayer(v); };
 nav.reco = () => { layer = 'energie'; select(null, ['reco', 1]); voix.va(0); };
 nav.accueil = () => { layer = 'energie'; select(null); }; nav.sortir = () => select(null);
 if (new URLSearchParams(location.search).get('q')) Object.assign(window, { gk: { setHour, refresh, select, voix, rendu, renderer, camera, controls, scene } });

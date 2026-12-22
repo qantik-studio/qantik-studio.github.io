@@ -53,14 +53,14 @@ const LOGICIELS = {
       ] },
       { titre: 'Étages', compte: 14, mini: 'non', items: [
         { q: 'etage=13', label: 'Direction générale', ic: 'etage', sous: 'Étage 13' },
-        { q: 'etage=9', label: 'Vega Data', ic: 'etage', sous: 'Étages 9 à 11 · salle serveur' },
+        { q: 'etage=9', label: 'Vega Data', ic: 'etage', sous: 'Étages 9 à 11 · salle serveur', mots: '10' },
         { q: 'etage=7', label: 'Kora Santé', ic: 'etage', sous: 'Étages 7 et 8' },
         { q: 'etage=6', label: 'Plateau partagé', ic: 'etage', sous: 'Étage 6' },
         { q: 'etage=4', label: 'Atelier Nord', ic: 'etage', sous: 'Étages 4 et 5', plus: 1 },
         { q: 'etage=2', label: 'Lumen Conseil', ic: 'etage', sous: 'Étages 2 et 3', plus: 1 },
         { q: 'etage=12', label: 'Studio Orée', ic: 'etage', sous: 'Étage 12', plus: 1 },
-        { q: 'etage=1', label: 'Restaurant d’entreprise', ic: 'etage', sous: 'Étage 1', plus: 1 },
-        { q: 'etage=0', label: 'Accueil', ic: 'etage', sous: 'Rez-de-chaussée', plus: 1 },
+        { q: 'etage=1', label: 'Restaurant d’entreprise', ic: 'etage', sous: 'Étage 1', plus: 1, mots: 'cantine cuisine' },
+        { q: 'etage=0', label: 'Accueil', ic: 'etage', sous: 'Rez-de-chaussée', plus: 1, mots: 'étage 0 rdc hall' },
       ] },
     ],
   },
@@ -94,20 +94,20 @@ const LOGICIELS = {
       { titre: 'Flotte', compte: 7, items: [
         { q: 'veh=C01', label: 'Camion C01', ic: 'depot', sous: 'Entrepôt → Magasin Centre' },
         { q: 'veh=C02', label: 'Camion C02', ic: 'depot', sous: 'Usine Nord → Entrepôt' },
-        { q: 'veh=B07', label: 'Navette B07', ic: 'flotte', sous: 'Ligne gare' },
+        { q: 'veh=B07', label: 'Navette B07', ic: 'flotte', sous: 'Ligne gare', mots: 'bus' },
         { q: 'veh=V04', label: 'Utilitaire V04', ic: 'flotte', sous: 'Maintenance Résidence' },
         { q: 'veh=C03', label: 'Camion C03', ic: 'depot', plus: 1 },
         { q: 'veh=V05', label: 'Utilitaire V05', ic: 'flotte', plus: 1 },
-        { q: 'veh=B06', label: 'Navette B06', ic: 'flotte', plus: 1 },
+        { q: 'veh=B06', label: 'Navette B06', ic: 'flotte', plus: 1, mots: 'bus' },
       ] },
       { titre: 'Sites', compte: 7, items: [
-        { q: 'site=siege', label: 'Siège Horizon', ic: 'siege' },
+        { q: 'site=siege', label: 'Siège Horizon', ic: 'siege', mots: 'bureaux tour' },
         { q: 'site=usine', label: 'Usine Nord', ic: 'usine' },
         { q: 'site=entrepot', label: 'Entrepôt logistique', ic: 'entrepot' },
         { q: 'site=magasin', label: 'Magasin Centre', ic: 'magasin', plus: 1 },
         { q: 'site=depot', label: 'Dépôt transports', ic: 'depot', plus: 1 },
         { q: 'site=commerces', label: 'Commerces de la Place', ic: 'commerces', plus: 1 },
-        { q: 'site=residence', label: 'Résidence Les Tilleuls', ic: 'residence', plus: 1 },
+        { q: 'site=residence', label: 'Résidence Les Tilleuls', ic: 'residence', plus: 1, mots: 'immeuble logements' },
       ] },
     ],
   },
@@ -146,7 +146,7 @@ body.r-pret #rail{transition:width .28s cubic-bezier(.3,.7,.2,1),transform .28s 
 .r-b{font-size:11px;font-weight:700;color:#fff;background:#c5312a;border-radius:9px;padding:1px 7px;font-variant-numeric:tabular-nums}
 .r-i.more{color:#6b7383}.r-i.more svg{transition:transform .2s}.r-g.ouvert .r-i.more svg{transform:rotate(180deg)}
 .r-i.cache{display:none}.r-g.ouvert .r-i.cache{display:flex}
-.r-nav.filtre .r-i.cache{display:flex}.r-nav.filtre .r-i.more{display:none}.r-i.non{display:none!important}
+.r-rien{margin:14px 18px;color:#6b7383}.r-nav.filtre .r-i.cache{display:flex}.r-nav.filtre .r-i.more{display:none}.r-i.non{display:none!important}
 .r-foot{padding:10px 12px 12px;border-top:1px solid rgba(30,45,70,.08)}
 .r-me{display:flex;align-items:center;gap:10px;padding:6px;border-radius:12px;white-space:nowrap}
 .r-av{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#081226!important;background:#e8ebf2}
@@ -160,6 +160,7 @@ body.r-tiroir #retour{left:10px;top:10px}
 #rail-open{display:none;position:fixed;right:10px;top:10px;z-index:41;width:42px;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.85);
   background:rgba(255,255,255,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(30,45,70,.14);color:#18202e;place-items:center;cursor:pointer}
 #rail-open svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+body.r-garde #scene,body.r-garde #scene *{pointer-events:none!important}
 #rail-voile{position:fixed;inset:0;z-index:39;background:rgba(20,28,40,.28);opacity:0;pointer-events:none;transition:opacity .25s}
 /* replié : icônes seules */
 body.r-mini #rail .r-top b,body.r-mini #rail .r-ws,body.r-mini #rail .r-find,body.r-mini #rail .r-h,body.r-mini #rail .t,body.r-mini #rail .r-b,
@@ -199,7 +200,7 @@ const logo = document.querySelector('link[rel=icon]')?.getAttribute('href') || '
 const nav = L.nav.map(g => {
   const cache = g.items.some(i => i.plus);
   return `<div class="r-g" data-g="${g.titre}" data-mini="${g.mini || ''}"><div class="r-h"><span>${g.titre}</span>${g.compte ? `<span>${g.compte}</span>` : ''}</div>` +
-    g.items.map(it => `<a class="r-i${it.plus ? ' cache' : ''}${estActif(it) ? ' on' : ''}" href="${location.pathname}${it.q ? '?' + it.q : ''}" data-q="${it.q || ''}" title="${it.label}">${ic(it.ic)}<span class="t">${it.label}${it.sous ? `<small>${it.sous}</small>` : ''}</span>${it.badge ? `<span class="r-b" data-b="${it.cle}">${it.badge}</span>` : ''}</a>`).join('') +
+    g.items.map(it => `<a class="r-i${it.plus ? ' cache' : ''}${estActif(it) ? ' on' : ''}" href="${location.pathname}${it.q ? '?' + it.q : ''}" data-q="${it.q || ''}"${it.mots ? ` data-mots="${it.mots}"` : ''} title="${it.label}">${ic(it.ic)}<span class="t">${it.label}${it.sous ? `<small>${it.sous}</small>` : ''}</span>${it.badge ? `<span class="r-b" data-b="${it.cle}">${it.badge}</span>` : ''}</a>`).join('') +
     (cache ? `<button class="r-i more" type="button">${ic('plus')}<span class="t">Afficher plus</span></button>` : '') + '</div>';
 }).join('');
 
@@ -226,13 +227,20 @@ function mode() {
   document.documentElement.style.setProperty('--rw', tiroir ? '0px' : mini ? '64px' : '248px');
   rail.querySelector('#r-plier').title = mini ? 'Déplier le menu' : 'Replier le menu';
 }
-mode(); addEventListener('resize', mode);
-requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('r-pret')));
+mode();
+const anime = v => document.body.classList.toggle('r-pret', v); let ecran = innerWidth + 'x' + innerHeight;
+requestAnimationFrame(() => requestAnimationFrame(() => anime(true)));
+addEventListener('resize', () => {                         // téléphone tourné, fenêtre étirée : la page prend sa place d'un coup ; seul le menu qu'on plie glisse
+  const e = innerWidth + 'x' + innerHeight; if (e === ecran) return; ecran = e;
+  anime(false); mode(); void app.offsetWidth; requestAnimationFrame(() => anime(true));
+});
 rail.querySelector('#r-plier').onclick = () => {
   force = document.body.classList.contains('r-mini') ? 'plein' : 'mini'; sessionStorage.setItem('gk-rail', force); mode();
 };
+// le menu ou le bouton vient de disparaître sous le doigt : pendant une demi-seconde, le deuxième appui d'un double appui ne choisit rien dans la maquette
+let tg = 0; const garde = () => { document.body.classList.add('r-garde'); clearTimeout(tg); tg = setTimeout(() => document.body.classList.remove('r-garde'), 500); };
 open.onclick = () => document.body.classList.add('r-ouvert');
-voile.onclick = () => document.body.classList.remove('r-ouvert');
+voile.onclick = () => { document.body.classList.remove('r-ouvert'); garde(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('r-ouvert'); });
 
 // la page se redimensionne quand #app change de taille (menu replié, fenêtre…)
@@ -242,13 +250,18 @@ new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(
 // ---------- recherche ----------
 const q = rail.querySelector('#r-q'), navEl = rail.querySelector('.r-nav');
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+navEl.insertAdjacentHTML('beforeend', '<p class="r-rien" role="status" hidden>Aucun résultat</p>');
+// chaque mot tapé doit se trouver dans la ligne ; un nombre compte entier : « étage 1 » ne ramène pas l'étage 13
+const trouve = (a, mots) => { const t = norm(a.textContent + ' ' + (a.dataset.mots || '')); return mots.every(m => /^\d+$/.test(m) ? new RegExp(`(^|\\D)0*${+m}(\\D|$)`).test(t) : t.includes(m)); };
 q.oninput = () => {
-  const v = norm(q.value.trim()); navEl.classList.toggle('filtre', !!v);
-  navEl.querySelectorAll('a.r-i').forEach(a => a.classList.toggle('non', !!v && !norm(a.textContent).includes(v)));
+  const mots = norm(q.value).split(/[\s'’]+/).filter(Boolean), v = mots.length > 0; let n = 0; navEl.classList.toggle('filtre', v);
+  navEl.querySelectorAll('a.r-i').forEach(a => { const ok = !v || trouve(a, mots); a.classList.toggle('non', !ok); n += ok; });
+  navEl.querySelector('.r-rien').hidden = n > 0;
   navEl.querySelectorAll('.r-g').forEach(g => g.style.display = v && !g.querySelector('a.r-i:not(.non)') ? 'none' : '');
 };
-q.onkeydown = e => { if (e.key === 'Enter') navEl.querySelector('a.r-i:not(.non)')?.click(); };
-rail.querySelectorAll('.r-i.more').forEach(b => b.onclick = () => { const g = b.closest('.r-g'); g.classList.toggle('ouvert'); b.querySelector('.t').textContent = g.classList.contains('ouvert') ? 'Afficher moins' : 'Afficher plus'; });
+q.onkeydown = e => { if (e.key === 'Enter') navEl.querySelector('a.r-i:not(.non)')?.click(); else if (e.key === 'Escape' && q.value) { e.stopPropagation(); q.value = ''; q.oninput(); } };
+const deroule = (g, v) => { g.classList.toggle('ouvert', v); g.querySelector('.more .t').textContent = v ? 'Afficher moins' : 'Afficher plus'; };
+rail.querySelectorAll('.r-i.more').forEach(b => b.onclick = () => { const g = b.closest('.r-g'); deroule(g, !g.classList.contains('ouvert')); });
 
 // ---------- le bouton Retour : un seul, en haut à gauche ----------
 // Dans un lieu ou une vue en couleurs, il ramène à la vue d'ensemble ; sur la vue d'ensemble, à la page d'où l'on vient. Le retour du navigateur ou du téléphone
@@ -266,8 +279,9 @@ function dessineRetour() {
 }
 dessineRetour();
 retour.onclick = () => {
-  if (dedans) { sorti = performance.now(); return ((dedans === ENSEMBLE && on.sortir) || on.accueil)?.(); }
-  if (performance.now() - sorti < 600) return;            // deuxième appui d'un double-clic : il ramène à l'ensemble, il ne quitte pas la démo
+  const t = performance.now(), suite = t - sorti < 600;
+  if (dedans) { sorti = t; garde(); return ((dedans === ENSEMBLE && on.sortir) || on.accueil)?.(); }
+  if (suite) { sorti = t; return; }                       // double-clic, touche Entrée tenue : tant que les appuis s'enchaînent, on reste sur l'ensemble
   let connu = false; try { connu = new URL(document.referrer).origin === location.origin; } catch {}
   if (!connu || seule || window.navigation?.canGoBack === false) { location.href = '/realisations/'; return; }
   if (!window.navigation) { const t = setTimeout(() => { location.href = '/realisations/'; }, 8000); addEventListener('pagehide', () => clearTimeout(t), { once: true }); }
@@ -291,15 +305,21 @@ addEventListener('popstate', () => {
 
 // ---------- navigation dans la même page sans recharger ----------
 export const on = {};               // la page y range ses fonctions : on.site = id => …, on.veh, on.zone, on.etage
-function marque(a) { rail.querySelectorAll('a.r-i').forEach(x => x.classList.toggle('on', x === a)); }
+function marque(a) {                                        // la ligne du lieu choisi se voit toujours, même rangée sous « Afficher plus »
+  rail.querySelectorAll('a.r-i').forEach(x => x.classList.toggle('on', x === a));
+  if (a?.classList.contains('cache')) deroule(a.closest('.r-g'), true); if (a?.offsetParent) a.scrollIntoView({ block: 'nearest' });
+}
 function applique(qs) {
   const p = new URLSearchParams(qs); let fait = false;
-  for (const [k, v] of p) if (on[k]) { on[k](v); fait = true; }
+  for (const [k, v] of p) if (on[k] && on[k](v) !== false) fait = true;      // un lieu inconnu (adresse abîmée) ouvre la vue d'ensemble
   if (!fait && on.accueil) on.accueil();
 }
 rail.addEventListener('click', e => {
   const a = e.target.closest('a.r-i'); if (!a || e.metaKey || e.ctrlKey) return;
-  e.preventDefault(); marque(a); applique(a.dataset.q); adresse(a.dataset.q);
+  let qs = a.dataset.q; const n = q.value.match(/\d+/);
+  if (n && qs.startsWith('etage=')) qs = 'etage=' + +n[0];                      // « étage 8 » mène à l'étage 8, pas au premier étage du locataire
+  if (q.value) { q.value = ''; q.oninput(); }                                   // lieu trouvé : le menu entier revient
+  e.preventDefault(); garde(); marque(a); applique(qs); adresse(qs);
   document.body.classList.remove('r-ouvert');
 });
 /** à appeler une fois les fonctions rangées dans `on` : ouvre ce que l'adresse demande */
@@ -310,7 +330,8 @@ export function pret() {
 }
 /** la page signale ce qui est sélectionné, le menu suit */
 export function suit(cle, val) {
-  const qs = cle ? `${cle}=${val}` : '', lien = cle === 'alertes' ? 'alertes=1' : qs;        // chaque alerte a son adresse, le menu n'a qu'une ligne pour toutes
+  const qs = cle ? `${cle}=${val}` : '';
+  const lien = cle === 'alertes' ? 'alertes=1' : cle === 'etage' ? 'etage=' + Math.max(...[...rail.querySelectorAll('a.r-i[data-q^="etage="]')].map(x => +x.dataset.q.slice(6)).filter(e => e <= val)) : qs;   // une ligne pour toutes les alertes, une par locataire de la tour
   const liens = [...rail.querySelectorAll('a.r-i')].filter(x => x.dataset.q === lien);
   const a = liens[0];
   if (a) marque(a); else if (!cle) marque(rail.querySelector('a.r-i[data-q=""]'));

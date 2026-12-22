@@ -4,7 +4,9 @@
 const FL = (d, t) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${t || ''}`;
 const HAUT = FL('M4 10l4-4 4 4'), GAUCHE = FL('M10 4L6 8l4 4'), DROITE = FL('M6 4l4 4-4 4');
 const SOLEIL = FL('M8 5.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6zM8 1.4v1M8 13.6v1M1.4 8h1M13.6 8h1M3.3 3.3l.7.7M12 12l.7.7M12.7 3.3l-.7.7M4 12l-.7.7'), LUNE = FL('M13.4 9.6A5.8 5.8 0 016.4 2.6a5.8 5.8 0 107 7z');
-const marque = t => t.replace(/\*(.+?)\*/g, '<mark>$1</mark>');            // *valeur clé* : surlignée au feutre vert citron
+/** Espaces insécables : jamais de « : », de « € » ou de « h 30 » seul au début d'une ligne. */
+export const fine = t => t.replace(/ (?=[:;!?%€»])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:\d{3}|k?W|[kM]Wh|h|min|s|°C|km|kg|t|ppm|m²|W\/m²|u\/h)(?![\wÀ-ÿ]))/g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d)/g, '$1\u00a0').replace(/(ligne|quai|tage|allée) (?=\d)/gi, '$1\u00a0');
+const marque = t => fine(t).replace(/\*(.+?)\*/g, '<mark>$1</mark>');            // *valeur clé* : surlignée au feutre vert citron
 
 /**
  * o.THREE, o.camera   pour le trait
@@ -101,32 +103,52 @@ export function recit(o) {
     for (const [id, p] of P) if (!vus.has(id)) { p.e.remove(); P.delete(id); }
   }
   let range = 0;
+  const enVue = (p, t) => {                                                 // un véhicule passe derrière un immeuble : son repère ne s'efface et ne revient que si cela dure
+    if (!p.x.vu) return true; const q = p.x.vu() !== false;
+    if (q !== p.q) { p.q = q; p.tq = t; } if (p.v === undefined || t - p.tq > (q ? 1500 : 900)) p.v = q; return p.v;
+  };
   function pose() {
     if (!P.size) return; const W = app.clientWidth, H = app.clientHeight, t = performance.now(), neuf = t - range > 180, pris = [];
-    if (neuf) { range = t; const c0 = app.getBoundingClientRect(); for (const e of document.querySelectorAll('#recit,#rail-open,#retour,.tag.on,.tag.parle,.tag.vise,.tag.fixe,.bulle')) if (e.offsetWidth && !e.classList.contains('efface')) { const r = e.getBoundingClientRect(); pris.push([r.left - c0.left, r.top - c0.top, r.right - c0.left, r.bottom - c0.top]); } }
+    if (neuf) { range = t; const c0 = app.getBoundingClientRect(); for (const e of document.querySelectorAll('#recit,#rail-open,#retour,.tag.on,.tag.parle,.tag.vise,.tag.fixe,.bulle')) if (e.offsetWidth && !e.classList.contains('efface')) { const r = e.getBoundingClientRect(); pris.push([r.left - c0.left, r.top - c0.top, r.right - c0.left, r.bottom - c0.top]); } pris.push(...bandes); }
     let n = app.clientWidth < 640 ? 2 : 3;                                  // au plus trois à l'écran, deux sur téléphone
     for (const p of P.values()) {
-      const [x, y] = lieu(p.x.pos), ok = v.z < 1 && (!neuf || p.x.vu?.() !== false); p.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      const [x, y] = lieu(p.x.pos), ok = v.z < 1 && (!neuf || enVue(p, t)); p.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       if (!neuf) continue;
       const boite = h => [x - p.l / 2 - 5, y - h - p.ht - 4, x + p.l / 2 + 5, y - h + 4], libre = h => { const [a, b, c, d] = boite(h); return a > 2 && c < W - 2 && b > 2 && !pris.some(q => a < q[2] && c > q[0] && b < q[3] && d > q[1]) && !pris.some(q => x > q[0] - 5 && x < q[2] + 5 && y > q[1] - 5 && y - h < q[3] + 2); };   // ni l'étiquette ni sa tige ne croisent une voisine
-      const h = n > 0 && ok && y < H && [p.h, 30, 64, 98].find(z => z && libre(z)); p.e.classList.toggle('la', !!h); if (h) { n--; if (h !== p.h) p.e.style.setProperty('--h', h + 'px'); p.h = h; pris.push(boite(h), [x - 3, y - h, x + 3, y + 5]); }
+      const h = n > 0 && ok && y < H && [p.h, 30, 64, 98].find(z => z && libre(z)); p.e.classList.toggle('la', !!h); if (h) { n--; if (h !== p.h) p.e.style.setProperty('--h', h + 'px'); p.h = h; pris.push(boite(h), [x - 3, y - h, x + 3, y + 5]); } else if (p.x.vu) n--;      // masqué, il garde sa place : aucun autre repère ne vient clignoter à sa place
     }
   }
   const v = new o.THREE.Vector3();
   /** à appeler à chaque image, après le rendu */
   const lieu = p => { v.copy(typeof p === 'function' ? p() : p).project(o.camera); return [(v.x * 0.5 + 0.5) * app.clientWidth, (0.5 - v.y * 0.5) * app.clientHeight]; };
+  let bandes = [], luE = 0, boiteE = null;                                  // bandes : place prise par le trait, aucun repère ne se pose dessus
+  const etiquette = () => {                                                 // la place de l'étiquette du sujet, relue huit fois par seconde
+    const t = performance.now(); if (t - luE < 120) return boiteE; luE = t; boiteE = null;
+    const e = [...document.querySelectorAll('.tag.parle:not(.efface),.bulle')].find(x => x.offsetWidth); if (!e) return null;
+    const r = e.getBoundingClientRect(), c = app.getBoundingClientRect(); return boiteE = [r.left - c.left - 2, r.top - c.top - 2, r.right - c.left + 2, r.bottom - c.top + 2];
+  };
+  const coupe = (T, g) => {                                                 // le trait s'arrête au bord de l'étiquette, il ne barre pas son texte
+    for (let i = 1; g && i < T.length; i++) {
+      const [a, b] = T[i - 1], [x, y] = T[i], k = b === y ? 0 : 1, de = [a, b][k], a_ = [x, y][k], autre = k ? a : b;       // k : axe suivi par ce morceau
+      if (autre <= g[1 - k] || autre >= g[3 - k]) continue;
+      const bord = de >= g[2 + k] ? g[2 + k] : de <= g[k] ? g[k] : null;
+      if (bord !== null && (a_ - bord) * (bord - de) > 0) return [...T.slice(0, i), k ? [a, bord] : [bord, b]];
+    }
+    return T;
+  };
   function relie() {
-    pose();
-    const W = app.clientWidth, H = app.clientHeight; let d = '';
+    const W = app.clientWidth, H = app.clientHeight; let T = [];
     if (s?.pos && C && !el.classList.contains('choisi')) {          // déjà sur place : le trait n'apporte plus rien
       let e = (s.demi ?? 21) + 3, [x, y] = lieu(s.pos);
       if (s.bas) { const [a, b] = lieu(s.bas); if (b < (a < C.l - 12 ? C.t + 30 : C.t) - 14) { x = a; y = b; e = 2; } }
       if (v.z < 1 && x > 12 && x < W - 12 && y > 12 && y < H - 12) {
-        if (x < C.l - 12) { const y0 = C.t + 30; if (Math.abs(y - y0) > e + 8) d = `M${C.l} ${y0}H${x.toFixed(1)}V${(y + (y < y0 ? e : -e)).toFixed(1)}`; }
-        else if (y < C.t - e - 8) { const x0 = Math.max(C.l + 22, Math.min(C.r - 22, x)); d = Math.abs(x0 - x) < 2 ? `M${x.toFixed(1)} ${C.t}V${(y + e).toFixed(1)}` : `M${x0} ${C.t}V${((C.t + y + e) / 2).toFixed(1)}H${x.toFixed(1)}V${(y + e).toFixed(1)}`; }
+        if (x < C.l - 12) { const y0 = C.t + 30; if (Math.abs(y - y0) > e + 8) T = [[C.l, y0], [x, y0], [x, y + (y < y0 ? e : -e)]]; }
+        else if (y < C.t - e - 8) { const x0 = Math.max(C.l + 22, Math.min(C.r - 22, x)); const ym = (C.t + y + e) / 2; T = Math.abs(x0 - x) < 2 ? [[x, C.t], [x, y + e]] : [[x0, C.t], [x0, ym], [x, ym], [x, y + e]]; }
       }
     }
+    T = coupe(T, T.length && etiquette()); const d = T.map((p, i) => (i ? 'L' : 'M') + p.map(v => v.toFixed(1)).join(' ')).join('');
     chemins[0].setAttribute('d', d); chemins[1].setAttribute('d', d);
+    bandes = T.slice(1).map(([x, y], i) => [Math.min(T[i][0], x) - 5, Math.min(T[i][1], y) - 5, Math.max(T[i][0], x) + 5, Math.max(T[i][1], y) + 5]); pose();
   }
   ouvre(false);
   return { el, maj, va, ouvre, relie, heure: o.heure };
