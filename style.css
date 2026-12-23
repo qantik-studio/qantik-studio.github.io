@@ -1846,3 +1846,11 @@ h1,h2,main h1,main :is(.blk,.cat,.sv,.fd,.end,.g-promo,.g-options,.page)>h2,main
 #devis[hidden],.dm-fin[hidden]{display:none}
 .dm-fin{align-self:start;padding:clamp(24px,4vw,48px);border-radius:32px;background:#f6f6f3;border:1px solid #ececea;color:#0b0b0b;outline:0}
 .dm-fin h3{margin:0;font-size:clamp(28px,3vw,40px);letter-spacing:-.02em}.dm-fin p{margin:12px 0 6px;font-size:17px}.dm-fin small{display:block;font-size:14px;color:#5f5f5a}.dm-fin .btn{margin-top:22px}
+/* 23/12/2026 · page du mas : quatre vues prises dans la démo, deux par ligne (une sur téléphone), légende dessous */
+.vues{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(18px,2vw,30px)}
+.vues figure{margin:0}
+.vues img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:20px;background:#dfe6ea}
+.vues figcaption{padding:14px 4px 0}
+.vues b{display:block;font-size:18px;letter-spacing:-.02em}
+.vues span{color:var(--mute);font-size:15px}
+@media (max-width:700px){.vues{grid-template-columns:1fr;gap:26px}}

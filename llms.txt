@@ -38,7 +38,7 @@
 ## Réalisations (démos à essayer)
 - [Toutes les réalisations](https://gravitik.fr/realisations/)
 - [Les Deux Voiles](https://gravitik.fr/realisations/tour/) : une tour face au port de Marseille ; choix de l'étage, vraie vue à chaque heure du jour, appartement témoin.
-- [Mas provençal](https://gravitik.fr/realisations/mas/) : une maison en 3D avec sa lumière, son jardin et ses collines.
+- [Mas provençal](https://gravitik.fr/realisations/mas/) : un grand mas en 3D, à 360°, avec sa cour, sa piscine, ses lavandes et ses collines.
 - [Appartement témoin](https://gravitik.fr/realisations/salon/) : un salon de 28 m² face à la mer, à parcourir d'un point de vue à l'autre.
 - [Domaine des Oliviers](https://gravitik.fr/realisations/lotissement/) : plan de lotissement interactif.
 - [Villa Soléa](https://gravitik.fr/realisations/solea/) : ouvrir le toit d'une villa de location, du jour au soir.
