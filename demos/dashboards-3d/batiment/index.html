@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Gravitik · Pilotage d’un bâtiment par étage</title>
 <link rel="icon" href="../kit/gravitik-icon.svg">
-<link rel="stylesheet" href="../kit/interface.css?v=b31cc27c">
+<link rel="stylesheet" href="../kit/interface.css?v=de598217">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -43,7 +43,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=a094be5e';
+import { on as nav, pret, suit, badge, VW, VH, OX, OY } from '../kit/rail.js?v=f074e14b';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -268,7 +268,7 @@ for (let i = 0; i < N; i++) {
 }
 const crownBase = Y0 + N * FH; crown.position.y = crownBase;
 // l'étage désigné garde la couleur de sa mesure : deux liserés rose grenat, au-dessous et au-dessus, disent lequel c'est
-const lisere = new THREE.Mesh(fusion([0.06, FH + 0.06].map(y => [bloc(W + 0.54, 0.2, D + 0.54, 0, y, 0), 0xffffff])), M(0xff94a2, { roughness: 0.6, emissive: 0xff94a2, emissiveIntensity: 0.7 })); lisere.visible = false; tower.add(lisere);
+const lisere = new THREE.Mesh(fusion([0.06, FH + 0.06].map(y => [bloc(W + 0.54, 0.2, D + 0.54, 0, y, 0), 0xffffff])), M(0xcc3150, { roughness: 0.6, emissive: 0xcc3150, emissiveIntensity: 0.7 })); lisere.visible = false; tower.add(lisere);
 
 /* ---------- données de démonstration ---------- */
 const AREA = 230; // m² utiles par étage

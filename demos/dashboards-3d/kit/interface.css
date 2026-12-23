@@ -6,7 +6,7 @@
 @font-face{font-family:Geist;src:url(/fonts/geist-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F}
 @font-face{font-family:Archivo;src:url(/fonts/archivo-latin-wght-normal.woff2) format("woff2");font-weight:500 700;font-display:swap}
 @font-face{font-family:Archivo;src:url(/fonts/archivo-latin-ext-wght-normal.woff2) format("woff2");font-weight:500 700;font-display:swap;unicode-range:U+0100-024F}
-:root{--nuit:#060a14;--nuit2:#1f3a68;--nuit-10:rgba(6,10,20,.08);--nuit-05:rgba(6,10,20,.045);--fluo:#ff94a2;--ink:#0f1729;--txt:#0f1729;--mute:#5d677a;--line:rgba(6,10,20,.1);
+:root{--nuit:#060a14;--nuit2:#1f3a68;--nuit-10:rgba(6,10,20,.08);--nuit-05:rgba(6,10,20,.045);--fluo:#cc3150;--ink:#0f1729;--txt:#0f1729;--mute:#5d677a;--line:rgba(6,10,20,.1);
   --ok:#147a50;--amber:#a85f00;--bad:#c5312a;--red:#c5312a;--blue:#060a14;--pw:328px;--fw:452px;--m:14px}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#e9eef4;color:var(--ink);font:13px/1.45 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -121,7 +121,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .tag.fixe{pointer-events:none}
 .tag.efface{opacity:0;pointer-events:none}
 .tag.warn small{color:var(--amber)}.tag.alert small{color:var(--bad)}
-.tag:hover,.tag.vise,.tag.on{background:var(--nuit);color:#fff}.tag:is(:hover,.vise,.on) small{color:#e1e6ef}.tag.warn:is(:hover,.vise,.on) small{color:#ffcf80}.tag.alert:is(:hover,.vise,.on) small{color:#ff94a2}
+.tag:hover,.tag.vise,.tag.on{background:var(--nuit);color:#fff}.tag:is(:hover,.vise,.on) small{color:#e1e6ef}.tag.warn:is(:hover,.vise,.on) small{color:#ffcf80}.tag.alert:is(:hover,.vise,.on) small{color:#fff;background:#cc3150;box-shadow:0 0 0 3px #cc3150;border-radius:2px}
 .tag.on{box-shadow:0 0 0 2px var(--fluo),0 6px 16px -4px rgba(6,10,20,.4)}
 .bulle{pointer-events:none;background:var(--nuit);color:rgba(255,255,255,.75);border-radius:10px;padding:8px 12px;font:400 12px/1.4 Geist,system-ui;white-space:nowrap}
 .bulle.efface,.piece.efface{visibility:hidden}.bulle b{display:block;color:#fff;font:600 13px Archivo,system-ui}
@@ -183,7 +183,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .rc-p{padding:6px 0 12px}.rc-t,.rc-p{touch-action:none}
 .rc-p p{font:600 21px/1.22 Archivo,system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}
 .rc-p small{display:block;margin-top:7px;font-size:13.5px;line-height:1.42;color:var(--mute);text-wrap:pretty}
-.rc-p mark{color:inherit;background:linear-gradient(transparent 58%,var(--fluo) 58%,var(--fluo) 94%,transparent 94%)}
+.rc-p mark{color:inherit;background:linear-gradient(transparent 88%,var(--fluo) 88%,var(--fluo) 97%,transparent 97%)}
 .rc-p small mark{background:none;color:var(--ink);font-weight:600}
 .rc-p.neuf p,.rc-p.neuf small{animation:rc-in .4s cubic-bezier(.22,1,.36,1) backwards}.rc-p.neuf small{animation-delay:.07s}
 @keyframes rc-in{from{opacity:0;transform:translateY(7px)}}
@@ -219,7 +219,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .pin.warn small{color:var(--amber)}.pin.alert small{color:var(--bad)}
 .pin::before{content:"";position:absolute;left:-.75px;bottom:0;width:1.5px;height:var(--h);background:#fff;box-shadow:0 0 3px rgba(10,20,50,.35)}
 .pin::after{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--nuit);border:2.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 5px rgba(10,20,50,.45)}
-.pin:hover span,.pin:focus-visible span{background:var(--nuit);color:#fff}.pin:hover small,.pin:focus-visible small{color:rgba(255,255,255,.78)}.pin.warn:is(:hover,:focus-visible) small{color:#ffcf80}.pin.alert:is(:hover,:focus-visible) small{color:#ff94a2}.pin:focus-visible{outline:none}.pin:focus-visible span{box-shadow:0 0 0 2px var(--fluo)}
+.pin:hover span,.pin:focus-visible span{background:var(--nuit);color:#fff}.pin:hover small,.pin:focus-visible small{color:rgba(255,255,255,.78)}.pin.warn:is(:hover,:focus-visible) small{color:#ffcf80}.pin.alert:is(:hover,:focus-visible) small{color:#fff;background:#cc3150;box-shadow:0 0 0 3px #cc3150;border-radius:2px}.pin:focus-visible{outline:none}.pin:focus-visible span{box-shadow:0 0 0 2px var(--fluo)}
 .rc-s{margin-right:-6px;color:var(--ink)}
 #rc-trait{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #rc-trait path{fill:none;stroke:#fff;stroke-width:4.5;stroke-opacity:.75;stroke-linejoin:round}#rc-trait path+path{stroke:var(--nuit);stroke-width:1.6;stroke-opacity:1}

@@ -2,8 +2,8 @@
 @font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(../../fonts/geist-latin-wght-normal.woff2) format("woff2")}
 @font-face{font-family:Archivo;font-weight:500 700;font-display:swap;src:url(../../fonts/archivo-latin-wght-normal.woff2) format("woff2")}
 :root{
-  --fond:#060a14; --fond-2:#ffffff0f; --trait:#ffffff2e; --texte:#fff; --doux:#c3cde0; --fluo:#ff94a2;
-  --accent:#ff94a2; --rayon:24px;
+  --fond:#060a14; --fond-2:#ffffff0f; --trait:#ffffff2e; --texte:#fff; --doux:#c3cde0; --fluo:#cc3150;
+  --accent:#cc3150; --rayon:24px;
   font:15px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--texte); background:var(--fond);
 }
 *{box-sizing:border-box}
@@ -34,7 +34,7 @@ video.vue{z-index:1}
   min-width:36px;height:36px;padding:0 13px;border-radius:12px;border:0;background:#fff;color:#060a14;
   font-weight:700;font-size:13px;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:7px;
   box-shadow:0 6px 18px #0009,0 0 0 1px #060a1426;transition:background .2s,color .2s,transform .2s}
-.repere::after{content:"";position:absolute;inset:-6px;border-radius:17px;border:2px solid #ff94a2b0;animation:pulse 2.4s ease-out infinite}
+.repere::after{content:"";position:absolute;inset:-6px;border-radius:17px;border:2px solid #cc3150;animation:pulse 2.4s ease-out infinite}
 .repere:hover,.repere:focus-visible{background:var(--action,linear-gradient(105deg,#841d40,#cc3150));color:#fff;outline:none;transform:translate(-50%,-50%) scale(1.06)}
 .repere:focus-visible{box-shadow:0 0 0 3px var(--accent),0 6px 18px #0009}
 @keyframes pulse{from{opacity:1;transform:scale(.85)}to{opacity:0;transform:scale(1.35)}}
@@ -71,7 +71,7 @@ video.vue{z-index:1}
 
 .cote h1{font-size:clamp(30px,3.2vw,44px);line-height:1.05;margin:4px 0 18px}
 .cote h1 em{font-style:normal;color:var(--accent-2)}
-.sur-titre{margin:0;color:var(--fluo);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.sur-titre{margin:0;color:#fff8f3;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
 .etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
 .etapes button{border:1px solid var(--trait);background:var(--fond-2);border-radius:999px;padding:9px 4px;cursor:pointer;font-size:13px;transition:border-color .2s,background .2s}
 .etapes button:hover{border-color:#fff}
@@ -111,7 +111,7 @@ body.plein .cadre .vue{object-fit:contain}
 
 /* même habillage que gravitik.fr : Archivo pour les titres, Geist pour le reste, rose grenat en touches */
 .cote h1,.cote h2,.piece-nom strong{font-family:Archivo,Geist,sans-serif;font-weight:600;letter-spacing:-.02em}
-.cote h1 em{background:linear-gradient(100deg,#fff 0,#c5d7ff 50%,var(--fluo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cote h1 em{color:var(--fluo)}
 .cote h2{font-size:20px;color:#fff;text-transform:none}
 .sur-titre,.barre-titre{font-size:14px;letter-spacing:0;text-transform:none}
 .etapes button,#plein{border-radius:12px;font-weight:600}

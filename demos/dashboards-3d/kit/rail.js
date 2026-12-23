@@ -140,7 +140,7 @@ body.r-pret #rail{transition:width .28s cubic-bezier(.3,.7,.2,1),transform .28s 
 .r-i{display:flex;align-items:center;gap:11px;width:100%;padding:7px 10px;border-radius:10px;color:#3b4454;text-decoration:none;white-space:nowrap;border:0;background:none;font:inherit;cursor:pointer;text-align:left}
 .r-i:hover{background:rgba(30,45,70,.06);color:#18202e}
 .r-i.on{background:#060a14;color:#fff;font-weight:550}
-.r-i.on svg{color:#ff94a2}.r-i.on small{color:rgba(255,255,255,.7)}
+.r-i.on svg{color:#cc3150}.r-i.on small{color:rgba(255,255,255,.7)}
 .r-i .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .r-i small{display:block;font-size:11px;font-weight:400;color:#586275}
 .r-b{font-size:11px;font-weight:700;color:#fff;background:#c5312a;border-radius:9px;padding:1px 7px;font-variant-numeric:tabular-nums}

@@ -1,7 +1,7 @@
 /* Visite 3D Ultra : habillage Gravitik de la page du moteur (copié par preparer_pages.py, chargé après le style du moteur).
-   Nuit, bleu doux #7d9fdc, police Inter du site ; le rose grenat seulement sur les boutons d'action. */
+   Nuit, bleu doux #7d9fdc, police Inter du site ; le rouge seulement sur les boutons d'action. */
 :root{--bg:#05070d;--panel:#0c1222;--text:#e8edf8;--muted:#9aa6c2;--accent:#7d9fdc;--paint:#7d9fdc;--done:#7d9fdc;--line:#22304a;
-  --cover-top:#060a14;--cover-bottom:#03050a;--title:#fff;--pill:rgba(10,14,28,.66);--gk-fluo:#ff94a2;--gk-bleu:#7d9fdc;--gk-doux:#95b6ff;
+  --cover-top:#060a14;--cover-bottom:#03050a;--title:#fff;--pill:rgba(10,14,28,.66);--gk-fluo:#cc3150;--gk-bleu:#7d9fdc;--gk-doux:#95b6ff;
   --gk-font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 html,body{background:#03050a}
 body,button{font-family:var(--gk-font)}
@@ -66,7 +66,7 @@ button.primary,a.button.primary{background:var(--action,linear-gradient(105deg,#
   box-shadow:0 6px 24px rgba(0,0,0,.24);z-index:29}
 .gk-invite[hidden]{display:none}
 .gk-invite b{display:flex;gap:4px}
-.gk-invite kbd{min-width:24px;height:24px;display:inline-grid;place-items:center;border-radius:6px;border:1px solid rgba(204,49,80,.6);color:var(--gk-fluo);font:700 12px/1 var(--gk-font)}
+.gk-invite kbd{min-width:24px;height:24px;display:inline-grid;place-items:center;border-radius:6px;border:1px solid #cc3150;color:#fff8f3;font:700 12px/1 var(--gk-font)}
 .gk-invite span{position:relative;width:22px;height:11px;border:2px solid var(--gk-fluo);border-radius:50%}
 .gk-invite span::after{content:'';position:absolute;inset:0;margin:auto;width:5px;height:5px;border-radius:50%;background:var(--gk-fluo)}
 @media(prefers-reduced-motion:no-preference){
