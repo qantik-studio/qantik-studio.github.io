@@ -17,7 +17,6 @@
   }
   function maj() {
     const f = [...b.querySelectorAll('input[name=cp-f]:checked')].map(i => i.value);
-    b.querySelectorAll('[data-si]').forEach(l => { const ok = f.includes(l.dataset.si); l.hidden = !ok; if (!ok) l.querySelector('input').checked = false; });
     const choix = [...b.querySelectorAll('input:checked')].filter(i => i.value);
     let s = 0, m = 0; liste.innerHTML = '';
     choix.forEach((i, k) => {
@@ -38,15 +37,29 @@
   }
   // retour depuis « Votre projet » : la sélection est encore cochée
   try { const g = JSON.parse(sessionStorage.getItem('gk-projet')); if (g) b.querySelectorAll('input').forEach(i => { if (g.valeurs.includes(i.value)) i.checked = true; }); } catch (e) {}
-  b.addEventListener('change', maj); maj(); pret = true;
+  // Standard ou Ultra : cocher l'une décoche l'autre ; un second clic enlève tout
+  const seul = i => { if (i.dataset.seul && i.checked) b.querySelectorAll('input[data-seul="' + i.dataset.seul + '"]').forEach(a => { if (a !== i) a.checked = false; }); };
+  b.querySelectorAll('input[data-seul]').forEach(seul);
+  b.addEventListener('change', e => { seul(e.target); maj(); }); maj(); pret = true;
   addEventListener('pageshow', e => { if (e.persisted) maj(); }); // retour après un envoi : la sélection affichée redevient la sélection envoyée
   // la fenêtre « maquette d'essai » ne s'ouvre pas toute seule sur quelqu'un qui compose
   b.addEventListener('change', () => { try { sessionStorage.setItem('rl-vue', '1'); } catch (e) {} }, { once: true });
-  // « En savoir plus » : l'explication s'ouvre dans la case, la sélection ne bouge pas
-  b.addEventListener('click', e => {
-    const t = e.target.closest('.cp-sv'); if (!t) return;
-    const d = document.getElementById(t.getAttribute('aria-controls')); d.hidden = !d.hidden;
-    t.setAttribute('aria-expanded', String(!d.hidden)); t.textContent = d.hidden ? 'En savoir plus' : 'Réduire';
-    t.setAttribute('aria-label', t.textContent + ' : ' + t.closest('.cp-o').querySelector('input').dataset.n);
+  // « En savoir plus » ouvre la page complète dans le même onglet ; retour.js y affiche « Retour à mon projet ».
+  // On retient la page, le lien touché et sa hauteur à l'écran : au retour, la sélection et l'endroit sont les mêmes.
+  const lire = () => { try { return JSON.parse(sessionStorage.getItem('gk-retour')); } catch (e) { return null; } };
+  document.addEventListener('click', e => {
+    const l = e.target.closest('#compose .cp-sv,#promoteurs .g-voir'); if (!l) return;
+    try { sessionStorage.setItem('rl-vue', '1'); sessionStorage.setItem('gk-retour', JSON.stringify({ page: location.pathname, lien: l.getAttribute('href'),
+      zone: l.closest('#compose') ? 'compose' : 'promoteurs', y: Math.round(l.getBoundingClientRect().top), cle: window.navigation && navigation.currentEntry ? navigation.currentEntry.key : '' })); } catch (e) {}
   });
+  const revenir = () => {
+    const g = lire(); try { sessionStorage.removeItem('gk-retour'); } catch (e) {}
+    if (!g || !g.va || g.page !== location.pathname) return;
+    const l = document.querySelector('#' + (g.zone === 'compose' ? 'compose .cp-sv' : 'promoteurs .g-voir') + '[href="' + CSS.escape(g.lien) + '"]'); if (!l) return;
+    let bouge = false; const stop = () => { bouge = true; };
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(n => addEventListener(n, stop, { once: true, passive: true }));
+    const place = () => { if (!bouge) { const d = l.getBoundingClientRect().top - g.y; if (Math.abs(d) > 1) scrollTo({ top: scrollY + d, behavior: 'instant' }); } };
+    place(); requestAnimationFrame(place); addEventListener('load', place); [120, 400, 900].forEach(n => setTimeout(place, n));
+  };
+  revenir(); addEventListener('pageshow', e => { if (e.persisted) revenir(); });
 })();

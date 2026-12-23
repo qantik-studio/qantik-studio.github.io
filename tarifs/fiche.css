@@ -123,3 +123,78 @@ a.fi-cl{text-decoration:underline;text-underline-offset:3px}
 .fi-media:hover img{transform:scale(1.03)}
 .fi-comp.fi-comp2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1100px}
 @media (max-width:640px){.fi-comp.fi-comp2{grid-template-columns:1fr}}
+
+/* « Retour à mon projet » : barre posée par retour.js quand on vient du composeur (23/12/2026) */
+.rt{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:22px;max-width:calc(100vw - 24px);padding:10px 10px 10px 22px;border-radius:22px;background:#060a14;border:1px solid rgba(255,255,255,.16);color:#fff;box-shadow:0 18px 44px -14px rgba(0,0,0,.6)}
+.rt p{margin:0;min-width:0;line-height:1.3}
+.rt p b{display:block;font-size:15px;font-weight:650}
+.rt p span{display:block;font-size:14px;color:rgba(255,255,255,.75);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rt .btn{flex:none;min-height:48px;padding:0 20px;gap:10px;white-space:nowrap;background:linear-gradient(105deg,#841d40,#cc3150);color:#fff;border-color:#cc3150}
+.rt .btn i{font-style:normal}
+.rt .btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.a-rt .haut{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 84px)}
+.a-rt .ft{padding-bottom:110px}
+@media (max-width:640px){.rt{left:12px;right:12px;transform:none;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px}.rt .btn{padding:0 16px;font-size:15px}.rt p span{white-space:normal}}
+@media (max-width:380px){.rt{padding-left:12px;gap:8px}.rt .btn{padding:0 12px;font-size:14px}.rt p span{font-size:13px}}
+@media print{.rt{display:none}}
+
+/* page du suivi : l'hébergement en trois dessins (23/12/2026) */
+.fi-heb{display:grid;place-items:center;background:radial-gradient(110% 130% at 50% 0,#11244a,#060a14 70%)}
+.fi-heb ol{position:relative;list-style:none;margin:0;padding:0 4%;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;color:#fff}
+.fi-heb ol::before{content:"";position:absolute;left:21%;right:21%;top:clamp(28px,3.4vw,44px);border-top:2px dashed rgba(255,255,255,.35)}
+.fi-heb i{position:relative;display:grid;place-items:center;width:clamp(56px,6.8vw,88px);aspect-ratio:1;margin:0 auto 14px;border-radius:24px;background:#16264a;border:1px solid rgba(255,255,255,.2)}
+.fi-heb .on i{background:linear-gradient(105deg,#841d40,#cc3150);border-color:#cc3150}
+.fi-heb svg{width:46%;height:46%}
+.fi-heb b{display:block;font-size:clamp(14px,1.3vw,18px);font-weight:650}
+.fi-heb small{display:block;margin-top:3px;font-size:clamp(12.5px,1.05vw,15px);line-height:1.3;color:rgba(255,255,255,.75)}
+.fi-d>p{margin:10px 0 0;color:var(--mute);line-height:1.55}
+@media (max-width:700px){.fi-heb{aspect-ratio:16/10}}
+
+/* pages des grands projets : comparatif, exemples de projets, « jamais figé » (23/12/2026) */
+.fi-comp.fi-comp3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fi-tab{width:100%;max-width:1100px;margin-top:28px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;font-size:15.5px}
+.fi-tab th,.fi-tab td{padding:14px 18px;text-align:left;border-top:1px solid var(--line);font-weight:400;vertical-align:top}
+.fi-tab thead th{border-top:0;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.fi-tab thead span{display:block;margin-top:2px;font-size:14px;font-weight:600;letter-spacing:0;color:var(--bleu)}
+.fi-tab tbody th{width:27%;font-weight:600}
+.fi-tab .ici{background:#f1f4fb}
+.fi-tab .non{color:#6b7280}
+.fi-tab thead .sig{color:#a5264a}
+.fi-cas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.fi-cas li{display:flex;flex-direction:column;padding:20px 22px;border-radius:22px;background:#fff;border:1px solid var(--line)}
+.fi-cas{list-style:none;padding:0}
+.fi-cas h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.fi-cas p{margin:8px 0 14px;color:var(--mute);line-height:1.5;flex:1}
+.fi-cas b{font-size:14.5px;font-weight:600;color:var(--bleu)}
+.fi-fige{margin-top:28px;padding:clamp(22px,3vw,40px);border-radius:28px;background:#060a14;color:#fff;max-width:1100px}
+.fi-fige p{margin:0;font-size:18px;line-height:1.55;color:rgba(255,255,255,.88)}
+.fi-fige p+p{margin-top:14px}
+.fi-fige ol{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fi-fige li{padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);line-height:1.5;color:rgba(255,255,255,.84);font-size:15.5px}
+.fi-fige li b{display:block;margin-bottom:4px;color:#fff;font-size:17px}
+.fi-sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px;padding:0;list-style:none}
+.fi-sg .m{position:relative;display:block;aspect-ratio:16/10;border-radius:22px;overflow:hidden;background:#0b0d12}
+.fi-sg video,.fi-sg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fi-sg h3{margin:14px 0 4px;font-size:20px;letter-spacing:-.02em}
+.fi-sg p{margin:0;color:var(--mute);line-height:1.5}
+.fi-parcours.fi-p2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
+.fi-parcours.fi-p3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:960px}
+@media (max-width:900px){.fi-cas,.fi-fige ol,.fi-sg{grid-template-columns:1fr}.fi-comp.fi-comp3{grid-template-columns:1fr}}
+@media (max-width:700px){
+ .fi-tab,.fi-tab thead,.fi-tab tbody{display:block}
+ .fi-tab tr{display:grid;grid-template-columns:.85fr 1.25fr .9fr}
+ .fi-tab thead th:first-child{display:none}
+ .fi-tab thead th{font-size:13px;padding:12px 8px 12px 10px}.fi-tab thead span{font-size:12.5px}
+ .fi-tab tbody th{grid-column:1/-1;width:auto;padding:12px 10px 0;font-size:14px}
+ .fi-tab td{border-top:0;padding:4px 8px 12px 10px;font-size:13.5px;line-height:1.35}
+ .fi-parcours.fi-p3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* questions et choses non comprises : pas de coche */
+.fi-qr li,.fi-non li{padding-left:20px}
+.fi-qr li::before{display:none}
+.fi-non li{padding-left:46px}
+.fi-non li::before{width:12px;height:0;left:19px;top:26px;border-left:0;border-bottom:2px solid #6b7280;transform:none}
+.fi-l span a,.fi-suite a{text-decoration:underline;text-underline-offset:3px;font-weight:600;color:inherit}
+@media (max-width:700px){.fi-tab td.ici{background:none;font-weight:650}}
+.fi-d .fi-non li{padding-left:40px}.fi-d .fi-non li::before{left:15px;top:22px}

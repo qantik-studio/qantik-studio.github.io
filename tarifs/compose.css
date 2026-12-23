@@ -56,29 +56,18 @@
  .cp-i .t{grid-column:1;grid-row:1}
  .cp-i .p{grid-column:1;grid-row:2}
  .cp-i .c{grid-column:2;grid-row:1/3;align-self:center}
- .cp-l:has(.cp-o[hidden]) .cp-o:last-child{grid-column:1/-1}
 }
-/* « En savoir plus » dans chaque ajout (22/12/2026) */
-.cp-o{display:grid;align-content:start;border:1.5px solid #e7e7e7;border-radius:18px;background:#fff;transition:border-color .2s,background .2s}
-.cp-o[hidden],.cp-d[hidden]{display:none}
+/* chaque carte : la case à cocher, puis « En savoir plus » vers sa page */
+.cp-o{display:grid;grid-template-rows:1fr auto;border:1.5px solid #e7e7e7;border-radius:18px;background:#fff;transition:border-color .2s,background .2s}
 .cp-o:hover{border-color:#c9ccd3}
 .cp-o:has(input:checked){border-color:#0f1e3f;background:#f4f6fb}
 .cp-o .cp-i,.cp-o .cp-i:has(input:checked){border:0;background:none}
-.cp-sv{justify-self:start;min-height:44px;padding:0 18px;border:0;background:none;font:500 14px/1 Geist,system-ui,sans-serif;letter-spacing:-.007em;color:#0f1e3f;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a9b0c2;cursor:pointer}
+.cp-sv{justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px 4px;font:500 14px/1 Geist,system-ui,sans-serif;letter-spacing:-.007em;color:#0f1e3f;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a9b0c2}
 .cp-sv:hover{text-decoration-color:currentColor}
-.cp-sv:focus-visible,.cp-d a:focus-visible{outline:2px solid #0f1e3f;outline-offset:-4px;border-radius:12px}
-.cp-d{margin:0;padding:2px 18px 16px;font-size:14px;line-height:1.5;color:#3c4354}
-.cp-d a{display:table;margin-top:4px;padding:4px 0;font-weight:600;color:#0f1e3f;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
-@media (min-width:861px){
- .cp-o .cp-i{align-content:start}
- .cp-l:has([aria-expanded=true]){align-items:start}
- .cp-o .cp-i .c{align-self:start;grid-row:1}
- .cp-sv{justify-self:end;margin-top:-48px;position:relative;top:-4px}
-}
-@media (max-width:860px){
- .cp-o .cp-i{padding-bottom:4px}
- .cp-d a{padding:12px 0}
-}
+.cp-sv:focus-visible{outline:2px solid #0f1e3f;outline-offset:-4px;border-radius:12px}
+.cp-o .cp-i{padding-bottom:4px}
+.cp-note{margin:12px 0 0;font-size:14px;line-height:1.5;color:#3c4354}
+.cp-note a{display:inline-block;padding:6px 0;font-weight:600;color:#0f1e3f;text-decoration:underline;text-underline-offset:4px}
 /* sur l'accueil, juste après le salon (22/12/2026) */
 .cp-acc .cp{margin:0;scroll-margin-top:calc(var(--hh,80px) + 24px)}
 .cp-acc .cp-h h2{margin:0}
@@ -109,7 +98,7 @@
 .cp-v{display:block;position:relative;overflow:hidden;border-radius:12px;background:#dfe5f2}
 .cp-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cp-x{font-size:14px;line-height:1.4;color:#3c4354}
-@media (min-width:861px){.cp-v{grid-column:1/-1;grid-row:3;aspect-ratio:16/8;margin-top:6px}.cp-x{grid-column:1/-1;grid-row:4}.cp-f .cp-i:has(.cp-v){align-content:start}}
+@media (min-width:861px){.cp-v{grid-column:1/-1;grid-row:3;aspect-ratio:16/9;margin-top:6px}.cp-x{grid-column:1/-1;grid-row:4}.cp-f .cp-i:has(.cp-v){align-content:start}}
 @media (max-width:860px){
  .cp-f .cp-i:has(.cp-v){display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 14px;padding:12px;align-items:center}
  .cp-i .cp-v{grid-column:1;grid-row:1/4;align-self:stretch;min-height:104px}
@@ -172,7 +161,6 @@
  .cp-i:has(.cp-v) .cp-x{grid-column:2/-1;grid-row:3}
  .cp-i:has(.cp-v) .cp-a{grid-column:3;grid-row:1/3}
 }
-/* « En savoir plus » passe sous le prix */@media (min-width:861px) and (max-width:959.98px){.cp-sv{justify-self:stretch;text-align:left;margin-top:-10px;top:0}}
 /* nom seul en haut, prix et pastille dessous ; texte agrandi : la pastille passe à la ligne au lieu de couvrir le prix */
 @media (min-width:1100px) and (max-width:1399.98px){
  .cp-f .cp-i{display:flex;flex-wrap:wrap;gap:6px 4px}
@@ -181,3 +169,27 @@
  .cp-f .cp-a{align-self:center}
 }
 @media (min-width:861px) and (max-width:959.98px),(min-width:1100px) and (max-width:1299.98px){.cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Ajouter"}}
+/* options en trois cartes, comme les formules (23/12/2026) : visite Standard ou Ultra, suivi */
+.cp-op .cp-i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.cp-op .cp-i .t{grid-column:1/-1;grid-row:1;align-self:start}
+.cp-op .cp-i .t small{line-height:1.4;margin-top:4px;color:#3c4354}
+.cp-op .cp-i .p{grid-column:1;grid-row:2}
+.cp-op .cp-i .c{grid-column:2;grid-row:2;align-self:center}
+@media (min-width:1100px){.cp-op .cp-l{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:861px) and (max-width:1099.98px){.cp-op .cp-l{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1099.98px){
+ /* prix à gauche, « En savoir plus » à droite sur la même ligne, la case en haut */
+ .cp-op .cp-i{padding-bottom:12px}
+ .cp-op .cp-i .t{grid-column:1}.cp-op .cp-i .c{grid-row:1;align-self:start}
+ .cp-op .cp-i .p{min-height:32px;display:flex;align-items:center}
+ .cp-op .cp-sv{justify-self:end;margin-top:-50px;padding-bottom:0;position:relative}
+}
+/* téléphone : la vidéo sur toute la largeur, pour bien voir le chemin (23/12/2026) */
+@media (max-width:860px){
+ .cp-f .cp-i:has(.cp-v){grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 8px 0}
+ .cp-i:has(.cp-v) .cp-v{grid-column:1/-1;grid-row:1;aspect-ratio:16/9;min-height:0;margin-bottom:8px}
+ .cp-i:has(.cp-v) .t{grid-column:1;grid-row:2;padding-left:8px}.cp-i:has(.cp-v) .t b{font-size:18px}
+ .cp-i:has(.cp-v) .p{grid-column:1;grid-row:3;padding-left:8px}
+ .cp-i:has(.cp-v) .cp-a{grid-column:2;grid-row:2/4;margin-right:8px;min-height:44px}
+ .cp-i:has(.cp-v) .cp-x{grid-column:1/-1;grid-row:4;padding:4px 8px 0}
+}

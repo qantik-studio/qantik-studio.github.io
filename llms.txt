@@ -5,7 +5,7 @@
 ## Faits clés
 - Entreprise : Gravitik, studio de Teddy Pouypoudat, entrepreneur individuel (micro-entreprise) à Marseille, France. SIREN 981 800 279. Contact : contact@gravitik.fr.
 - Clients visés : promoteurs immobiliers, agences, architectes, hôtels et locations de vacances, industriels, garages, campings.
-- Prix de départ : Présenter (maquette 3D simple et trois images, d'après vos plans) dès 590 €, Faire le tour (extérieur en 3D à 360°, même pour un bien pas encore construit) dès 790 €, Faire visiter (visite 3D pièce par pièce, cinq vues à 360°) dès 1 290 €. Grands projets pour promoteurs (choix de l'étage et du lot, fiches, de 15 à 50 lots) dès 3 490 €. Options à la carte dès 290 €. Visite Ultra : sur étude. Hébergement et suivi en option, sur devis. Prix nets, TVA non applicable (article 293 B du CGI).
+- Prix de départ : Présenter (maquette 3D simple et trois images, d'après vos plans) dès 590 €, Faire le tour (extérieur en 3D à 360°, même pour un bien pas encore construit) dès 790 €, Faire visiter (visite 3D pièce par pièce, cinq vues à 360°) dès 1 290 €. Grands projets pour promoteurs (choix de l'étage et du lot, fiches, de 15 à 50 lots) dès 3 490 €. Options à la carte dès 290 €. Visite Ultra dès 1 290 €. Suivi professionnel en option, 59 € par mois ou 590 € par an, hébergement compris ; hébergement seul sur devis. Prix nets, TVA non applicable (article 293 B du CGI).
 - Déroulé : appel gratuit de 20 minutes, devis à prix fixe sous 48 heures, première version à essayer, deux séries de retouches si besoin. Délai : 5 à 7 jours ouvrés pour Présenter et pour Faire le tour, 1 à 3 semaines pour Faire visiter, 3 à 8 semaines pour les grands projets ; date écrite dans le devis.
 - Maquette d'essai gratuite : un premier aperçu simple du projet en 3D en moins de 48 heures, une par client, sans engagement.
 - Documents à fournir : des plans, des photos, un croquis, une adresse ou une simple description suffisent pour commencer.
@@ -27,8 +27,12 @@
   - [Faire le tour](https://gravitik.fr/tarifs/faire-le-tour/) : votre bien en 3D vu de dehors, avec ses abords ; ce qu’il faut envoyer et les étapes.
   - [Faire visiter](https://gravitik.fr/tarifs/faire-visiter/) : une visite 3D pièce par pièce, avec vues à 360° ; ce qu’il faut envoyer et les étapes.
     - [Visite Standard](https://gravitik.fr/tarifs/visite-standard/) : vos pièces en 3D à visiter librement, légères, même sur téléphone ; dès 590 €, puis 190 € la pièce en plus, en 1 à 2 semaines.
-    - [Visite Ultra](https://gravitik.fr/tarifs/visite-ultra/) : les pièces au rendu très réaliste, reflets exacts en temps réel, pour un grand écran ; sur étude, en 2 à 3 semaines.
+    - [Visite Ultra](https://gravitik.fr/tarifs/visite-ultra/) : les pièces au rendu très réaliste, reflets exacts en temps réel, pour un grand écran ; dès 1 290 €, en 2 à 3 semaines.
   - [Grands projets](https://gravitik.fr/tarifs/grands-projets/) : résidences et programmes neufs en 3D photoréaliste, de 15 à 50 lots ; ce qu’il faut envoyer et les étapes.
+    - [Essentiel](https://gravitik.fr/tarifs/grands-projets/essentiel/) : jusqu’à 15 lots, choix de l’étage et du lot, une fiche par lot, trois images ; dès 3 490 €.
+    - [Commercialisation](https://gravitik.fr/tarifs/grands-projets/commercialisation/) : jusqu’à 30 lots, page dédiée, filtres, disponibilités gérées par le client, cinq images ; dès 4 990 €.
+    - [Signature](https://gravitik.fr/tarifs/grands-projets/signature/) : jusqu’à 50 lots, appartement témoin à 360°, film 3D, jour et crépuscule, six images, un an de suivi ; dès 7 990 €. Le niveau adapté est confirmé après échange et devis.
+  - [Suivi professionnel](https://gravitik.fr/tarifs/suivi/) : l’hébergement expliqué simplement, les sauvegardes, l’aide prioritaire et deux petites modifications par mois ; 59 € par mois ou 590 € par an, sans engagement.
   - [Options](https://gravitik.fr/tarifs/options/) : chaque option expliquée, quand la choisir et son prix de départ.
 - [Questions fréquentes](https://gravitik.fr/faq/) : prix, délais, documents à fournir.
 - [L'agence](https://gravitik.fr/a-propos/) : la méthode en cinq étapes, les délais et le fondateur.
