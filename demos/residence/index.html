@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Résidence, visite libre</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<link rel="icon" href="data:,">
+<link rel="preload" as="fetch" crossorigin href="d1/tour_000.jour.base.webp" media="(min-aspect-ratio:1/1)">
+<link rel="preload" as="fetch" crossorigin href="d1/htour_000.jour.base.webp" media="(max-aspect-ratio:1/1)">
+<style>
+@font-face{font-family:Archivo;font-weight:500 700;font-display:swap;src:url(/fonts/archivo-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(/fonts/geist-latin-wght-normal.woff2) format("woff2")}
+:root{--encre:#060a14;--encre2:#11244a;--accent:#cc3150;--bordeaux:#841d40;--blanc:#fff8f3}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--encre);color:var(--blanc);font-family:Geist,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(120% 90% at 50% 38%,var(--encre2),var(--encre) 70%)}
+#scene{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#toile{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity .7s;outline:none}
+#toile.la{opacity:1}#toile:active{cursor:grabbing}#toile.but{cursor:pointer}
+#anneaux{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#anneaux path{fill:rgba(6,10,20,.22);stroke:var(--blanc);stroke-width:2;opacity:.72;transition:stroke .2s,opacity .2s}
+#anneaux path.propose{stroke:var(--accent);stroke-width:3;opacity:1;animation:appel 1.9s ease-in-out infinite}
+#anneaux path.vise{stroke:var(--accent);stroke-width:3;fill:rgba(204,49,80,.34);opacity:1;animation:none}
+#anneaux path.sol{fill:rgba(255,248,243,.2);stroke-width:1.5;opacity:.9;transition:none}
+#anneaux text{font:600 17px/1 Archivo,system-ui,sans-serif;fill:var(--blanc);text-anchor:middle;paint-order:stroke;stroke:rgba(6,10,20,.72);stroke-width:4px;stroke-linejoin:round;letter-spacing:-.01em}
+@keyframes appel{0%,100%{fill:rgba(204,49,80,.12)}50%{fill:rgba(204,49,80,.5)}}
+#voile{position:absolute;left:0;right:0;bottom:0;height:min(230px,44%);pointer-events:none;background:linear-gradient(to top,rgba(6,10,20,.82),rgba(6,10,20,.4) 48%,rgba(6,10,20,0))}
+#bas{position:absolute;left:max(28px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));pointer-events:none;text-shadow:0 1px 16px rgba(6,10,20,.6);max-width:calc(50% - 190px)}
+h1{font:600 34px/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.02em}
+#aide{margin-top:8px;font-size:17px;line-height:1.3;transition:opacity .6s}
+#mention{margin-top:6px;font-size:13px;color:#d9e0ef}
+#course{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:320px;height:86px;margin-left:-160px;overflow:visible;pointer-events:none;outline:none}
+#course path{fill:none;stroke-linecap:round;stroke:var(--blanc);stroke-opacity:.5;stroke-width:1.5}
+#course path.fait{stroke:var(--accent);stroke-opacity:1;stroke-width:3}
+#course .prise{fill:transparent;pointer-events:auto;cursor:grab;touch-action:none}
+#course .bord{fill:none;stroke:none}#course:focus-visible .bord{stroke:var(--accent);stroke-width:2}
+#course text{font:600 17px/1 Archivo,system-ui,sans-serif;fill:var(--blanc);letter-spacing:-.01em;text-anchor:middle}
+button{position:absolute;border:0;border-radius:999px;color:#fff;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .25s,opacity .35s,visibility 0s}
+button:active{transform:scale(.96)}button[hidden]{display:block;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+@media (hover:hover){button:hover{filter:brightness(1.14)}}
+#entrer,#avancer,#jardin{right:max(28px,env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom));font:600 17px/1 Geist,system-ui,sans-serif;padding:16px 26px;min-width:132px;white-space:nowrap;background:linear-gradient(100deg,var(--bordeaux),var(--accent))}
+#jardin{right:calc(max(28px,env(safe-area-inset-right)) + 144px);background:rgba(6,10,20,.78);color:var(--blanc)}
+#dehors{right:max(28px,env(safe-area-inset-right));top:max(24px,env(safe-area-inset-top));font:500 16px/1 Geist,system-ui,sans-serif;padding:14px 19px;color:var(--blanc);background:rgba(6,10,20,.78)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (max-width:900px) and (min-aspect-ratio:1/1){#course{width:220px;margin-left:-110px}#bas{max-width:calc(50% - 124px)}#aide{font-size:14px;margin-top:5px}h1{font-size:24px}#mention{font-size:12px;margin-top:4px}#entrer,#avancer,#jardin{padding:15px 22px;font-size:15px}#bas,#entrer,#avancer,#jardin{bottom:max(18px,env(safe-area-inset-bottom))}#course{bottom:max(8px,env(safe-area-inset-bottom))}}
+@media (max-aspect-ratio:1/1){#bas{left:22px;right:22px;max-width:none;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 68px)}#entrer,#avancer{left:22px;right:22px;bottom:max(24px,env(safe-area-inset-bottom));width:calc(100% - 44px)}body.deux #entrer{left:calc(50% + 5px);width:calc(50% - 27px)}#jardin{left:22px;right:auto;bottom:max(24px,env(safe-area-inset-bottom));width:calc(50% - 27px)}#course{left:22px;margin:0;width:calc(100% - 44px);bottom:calc(max(24px,env(safe-area-inset-bottom)) + 170px)}#voile{height:min(400px,52%)}#aide{font-size:18px}#dehors{right:22px;top:max(20px,env(safe-area-inset-top))}}
+body.seul #jardin{right:max(28px,env(safe-area-inset-right));background:linear-gradient(100deg,var(--bordeaux),var(--accent));color:#fff}
+@media (max-aspect-ratio:1/1){body.seul #jardin{right:22px;width:calc(100% - 44px)}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:40px 24px;font-size:18px">Cette page s’ouvre dans un navigateur.</p></noscript>
+<div id="scene">
+  <canvas id="toile" tabindex="0" role="application" aria-label="Visite de la résidence. Flèches pour tourner, plus et moins pour s’approcher."></canvas>
+  <svg id="anneaux" aria-hidden="true"></svg>
+  <div id="voile"></div>
+  <div id="bas"><h1>Résidence</h1><p id="aide">Glissez pour tourner.</p><p id="mention"></p></div>
+  <svg id="course" tabindex="0" role="slider" aria-label="Heure du jour"><defs><radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="#ffe7a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs><path class="fond"/><path class="fait"/><circle class="halo" r="26" fill="url(#halo)"/><circle class="astre" r="9" fill="#fff"/><circle class="bord" r="17"/><text></text><circle class="prise" r="30"/></svg>
+  <button id="jardin" type="button" hidden>Jardin</button>
+  <button id="entrer" type="button" hidden>Entrer</button>
+  <button id="avancer" type="button" hidden>Avancer</button>
+  <button id="dehors" type="button" hidden>Revenir dehors</button>
+</div>
+<script src="moteur.js?v=8bb0c417"></script>
+<script>
+/* un seul jeu d'images ; le téléphone en charge moins. ?telephone=1 pour l'essayer sur ordinateur */
+(() => { const q = new URLSearchParams(location.search), t = q.has('telephone') ? q.get('telephone') === '1' : matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820, s = document.createElement('script'); window.JEU = { telephone: t, dossier: 'd1' }; s.src = JEU.dossier + '/visite.js?v=de4495a9'; s.onload = () => demarrer(); document.head.appendChild(s) })()
+function demarrer() {
+'use strict'
+const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), toile = $('#toile'), M = Visite.lireManifeste()
+/* options de contrôle dans l'adresse : ?repli=1 ?telephone=1 ?ouverture=0 ?echelle=1 ?memoire=60 (Mo) ?depart=orbite_020 */
+const o = { dossier: JEU.dossier, telephone: JEU.telephone }, tactile = JEU.telephone || matchMedia('(pointer:coarse)').matches
+if (q.has('repli')) o.repli = true; if (q.get('ouverture') === '0') o.ouverture = false
+if (q.has('echelle')) o.echelle = +q.get('echelle'); if (q.has('memoire')) o.memoire = +q.get('memoire') * 1e6; if (q.has('plafond')) o.plafond = +q.get('plafond') * 1e6; if (q.has('depart')) o.point = q.get('depart')
+const V = window.visite = Visite.ouvrir(toile, o)
+$('#mention').textContent = M.mention || ''
+
+/* textes et boutons selon le lieu */
+let touche = false, minuteur = 0
+const aide = t => { const a = $('#aide'); if (a.textContent !== t) a.textContent = t; a.style.opacity = 1; clearTimeout(minuteur) }
+const effacer = () => { clearTimeout(minuteur); minuteur = setTimeout(() => { $('#aide').style.opacity = 0 }, 2600) }
+const PIECES = { sejour: 'Séjour', terrasse: 'Terrasse', chambre: 'Chambre', bains: 'Salle de bains' }
+let ou = ''; const VERS = { sejour: 'Vers le séjour', terrasse: 'Vers la terrasse', chambre: 'Vers la chambre', bains: 'Vers la salle de bains' }, AIDES = { tour: () => 'Glissez pour tourner.' + (V.heuresIci() > 1 ? ' Tirez le soleil.' : ''), dedans: () => tactile ? 'Touchez un rond pour y aller.' : 'Cliquez au sol pour avancer.', balade: () => tactile ? 'Glissez vers le haut pour avancer.' : 'Avancez avec la molette.' }
+let propose = null, allure = false
+const lieu = e => {
+  const o = e.dedans ? 'dedans' : e.parcours; document.body.classList.toggle('dedans', e.dedans); document.body.classList.toggle('deux', o === 'tour' && !!M.balade && !!M.entree); document.body.classList.toggle('seul', !M.entree); $('#jardin').textContent = M.entree ? 'Jardin' : 'Entrer dans le jardin'; $('h1').textContent = e.dedans ? PIECES[e.piece] || 'Appartement' : o === 'balade' ? 'Jardin' : 'Résidence'
+  $('#entrer').hidden = o !== 'tour' || !M.entree; $('#jardin').hidden = o !== 'tour' || !M.balade; $('#dehors').hidden = o === 'tour'; S.style.display = V.heuresIci() > 1 ? '' : 'none'; suggerer()
+  if (o !== ou) { ou = o; touche = false; aide(AIDES[o]()) }
+}
+/* le bouton du bas dit où l'on peut aller : toujours sur téléphone, et dans le jardin */
+function suggerer() {
+  const e = V.etat(), b = $('#avancer'); propose = e.dedans && tactile ? V.proposer() : null; const t = propose ? (propose.autre ? VERS[propose.piece] || 'Avancer' : 'Avancer') : !e.dedans && e.parcours === 'balade' ? (allure ? 'Pause' : 'Avancer') : ''
+  b.hidden = !t; if (t && b.textContent !== t) b.textContent = t
+}
+$('#entrer').addEventListener('click', e => { V.entrer(); if (!e.detail) V.toile.focus() })
+$('#jardin').addEventListener('click', e => { V.changer('balade'); if (!e.detail) V.toile.focus() })
+$('#avancer').addEventListener('click', () => { if (V.etat().dedans) { if (propose) V.aller(propose.nom, true) } else V.marcher(!allure); touche = true; effacer() })
+const revenir = () => { if (V.etat().dedans) V.sortir(); else V.changer('tour') }
+$('#dehors').addEventListener('click', e => { revenir(); if (!e.detail) V.toile.focus() })
+addEventListener('keydown', e => { if (e.key === 'Escape') revenir() })
+
+/* ronds au sol : les endroits voisins, avec le nom de la pièce si on en change. Sur ordinateur, un rond suit le curseur */
+const NS = 'http://www.w3.org/2000/svg', svg = $('#anneaux'); let vise = null, souris = null
+const forme = (i, sorte) => { let x = svg.children[i]; if (!x || x.tagName !== sorte) { const n = document.createElementNS(NS, sorte); if (x) x.replaceWith(n); else svg.appendChild(n); x = n } return x }, tracer = c => 'M' + c.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'
+function anneaux() {
+  const L = V.E.marche || V.E.attente || ou !== 'dedans' ? [] : V.voisins(), W = V.toile.clientWidth, H = V.toile.clientHeight; let i = 0
+  for (const v of L) { const p = forme(i++, 'path'); p.setAttribute('d', tracer(v.contour)); p.setAttribute('class', v.nom === vise ? 'vise' : propose && v.nom === propose.nom ? 'propose' : '') }
+  for (const v of L) if (v.autre && v.centre && v.centre[0] > 50 && v.centre[0] < W - 50 && v.centre[1] < H - 20) { const p = forme(i++, 'text'), haut = Math.min(...v.contour.map(c => c[1])); p.setAttribute('x', v.centre[0].toFixed(1)); p.setAttribute('y', (haut - 14).toFixed(1)); const n = PIECES[v.piece] || ''; if (p.textContent !== n) p.textContent = n }
+  if (souris && L.length && !vise) { const c = V.curseur(...souris); if (c) { const p = forme(i++, 'path'); p.setAttribute('d', tracer(c)); p.setAttribute('class', 'sol') } }
+  while (svg.children.length > i) svg.lastChild.remove()
+}
+V.toile.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return; souris = e.buttons ? null : [e.clientX, e.clientY]; if (!souris || ou !== 'dedans') { if (vise) { vise = null; anneaux() } return V.toile.classList.toggle('but', false) }
+  const b = V.viser(...souris), n = b && V.voisins().some(v => v.nom === b.nom) ? b.nom : null; vise = n; V.toile.classList.toggle('but', !!b); anneaux()
+})
+V.toile.addEventListener('pointerleave', () => { souris = vise = null; anneaux() })
+
+/* la course du soleil : on le tire, l'image fond vers l'heure suivante */
+const S = $('#course'), c = s => S.querySelector(s), H = M.heures, C = M.course, h0 = H[0].h, h1 = H[H.length - 1].h, borne = (v, a, b) => Math.max(a, Math.min(b, v)); let tire = false, vers = 0, cle = ''
+const haut = h => { if (!C) return 0; let i = 0; while (i < C.length - 2 && C[i + 1][0] <= h) i++; const m = borne((h - C[i][0]) / (C[i + 1][0] - C[i][0]), 0, 1); return C[i][1] + (C[i + 1][1] - C[i][1]) * m }
+const versHeure = x => { const k = borne(Math.floor(x), 0, H.length - 2); return H[k].h + (H[k + 1].h - H[k].h) * (x - k) }, versRang = h => { let k = 0; while (k < H.length - 2 && H[k + 1].h <= h) k++; return k + borne((h - H[k].h) / (H[k + 1].h - H[k].h), 0, 1) }
+const X = h => 26 + (h - h0) / (h1 - h0) * (S.clientWidth - 52), Y = h => { const m = Math.max(...H.map(x => haut(x.h)), 1); return 50 - Math.max(-3, haut(h)) / m * 34 }
+const trace = (a, b) => { let s = ''; for (let i = 0; i <= 40; i++) { const h = a + (b - a) * i / 40; s += (i ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(h).toFixed(1) } return s }
+const lire = h => { const m = Math.round(h * 4) * 15; return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 : '') }
+function soleil() {
+  if (H.length < 2) return; const h = versHeure(tire ? vers : V.E.h), k = h.toFixed(3) + S.clientWidth; if (k === cle) return; cle = k
+  const x = X(h), y = Y(h), e = haut(h); c('.fond').setAttribute('d', trace(h0, h1)); c('.fait').setAttribute('d', trace(h0, h)); for (const n of ['.halo', '.astre', '.bord', '.prise']) { c(n).setAttribute('cx', x); c(n).setAttribute('cy', y) }
+  c('.halo').setAttribute('opacity', borne((e + 1) / 9, 0, 1)); c('.astre').setAttribute('fill', e < 0 ? '#cfdcf5' : e < 10 ? '#ffe2ad' : '#fff'); c('text').textContent = lire(h); c('text').setAttribute('x', borne(x, 24, S.clientWidth - 24)); c('text').setAttribute('y', y + 32)
+  S.setAttribute('aria-valuemin', 0); S.setAttribute('aria-valuemax', H.length - 1); S.setAttribute('aria-valuenow', Math.round(V.E.hb)); S.setAttribute('aria-valuetext', lire(h))
+}
+const suivre = e => { const r = S.getBoundingClientRect(); vers = versRang(h0 + borne((e.clientX - r.left - 26) / (r.width - 52), 0, 1) * (h1 - h0)); V.tirerHeure(vers); soleil() }
+c('.prise').addEventListener('pointerdown', e => { tire = true; c('.prise').setPointerCapture(e.pointerId); suivre(e) })
+c('.prise').addEventListener('pointermove', e => { if (tire) suivre(e) })
+for (const n of ['pointerup', 'pointercancel']) c('.prise').addEventListener(n, () => { if (!tire) return; tire = false; V.E.hb = vers; V.lacherHeure(); soleil() })
+S.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); V.heure(Math.round(V.E.hb) + d) } })
+V.sur('lieu', lieu).sur('allure', x => { allure = x; suggerer() }).sur('touche', () => { if (!touche) { touche = true; effacer() } }).sur('premiere', () => V.toile.classList.add('la')).sur('heure', soleil).sur('dessin', () => { soleil(); if (ou === 'dedans') { if (!V.E.marche && !V.E.attente && !V.E.fondu) suggerer(); anneaux() } else if (svg.children.length) anneaux() })
+addEventListener('resize', () => { cle = ''; soleil(); anneaux() }); lieu(V.etat()); soleil()
+}
+</script>
+</body>
+</html>

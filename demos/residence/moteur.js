@@ -1,0 +1,659 @@
+/* Moteur de visite Gravitik, 23/12/2026. Aucune bibliothèque extérieure.
+   À l'arrêt : la vraie image, posée telle quelle. En mouvement : les deux images voisines, déformées selon leur profondeur, puis fondues.
+   Repère : celui de l'atelier (mètres, z en haut, lacet autour de z, tangage positif vers le haut).
+   Mode d'emploi et format des données : LISEZMOI.md */
+(function (monde) {
+'use strict'
+const RAD = Math.PI / 180, VUES_MAX = 24
+const borne = (v, a, b) => Math.max(a, Math.min(b, v)), mele = (a, b, t) => a + (b - a) * t, lisse = (a, b, x) => { const t = borne((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+const tour360 = d => ((d + 180) % 360 + 360) % 360 - 180
+
+/* ------------------------------------------------------------------ données : des fichiers .js, lisibles sans serveur */
+let manifeste = null
+const arrivees = new Map()                                   // clé -> fonction qui attend le texte
+const enOctets = t => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t); const s = atob(t), o = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) o[i] = s.charCodeAt(i); return o }
+const recevoir = (cle, texte) => { const f = arrivees.get(cle); if (f) { arrivees.delete(cle); f(texte) } }
+function chercher(dossier, cle) {
+  if (manifeste && manifeste.direct) return fetch(dossier + '/' + cle + (cle.endsWith('.prof') ? '.bin' : '.webp')).then(r => { if (!r.ok) throw new Error('fichier absent : ' + cle); return r.arrayBuffer() }).then(b => new Uint8Array(b))      // sur le site : fichiers directs, un quart plus légers (outils/en_direct.py)
+  return new Promise((ok, ko) => {
+    const s = document.createElement('script'), fin = () => { s.remove(); arrivees.delete(cle) }
+    arrivees.set(cle, t => ok(enOctets(t))); s.async = true; s.src = dossier + '/' + cle + '.js'
+    s.onload = () => { if (arrivees.has(cle)) { fin(); ko(new Error('fichier sans contenu : ' + cle)) } else s.remove() }
+    s.onerror = () => { fin(); ko(new Error('fichier absent : ' + cle)) }
+    document.head.appendChild(s)
+  })
+}
+async function imageDe(octets, type) {
+  const b = new Blob([octets], { type })
+  try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) } catch (e) { return createImageBitmap(b) }
+}
+/* profondeur : octets bas puis hauts, chaque point est l'écart à la prévision gauche + haut - coin */
+async function profondeurDe(octets, l, h) {
+  if (typeof DecompressionStream === 'undefined') return null           // vieux navigateur : fondu sans relief
+  const o = new Uint8Array(await new Response(new Blob([octets]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), n = l * h, q = new Uint16Array(n)
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < l; x++, i++) { const r = o[i] | o[i + n] << 8; q[i] = (r >>> 1 ^ -(r & 1)) + (x ? q[i - 1] : 0) + (y ? q[i - l] : 0) - (x && y ? q[i - l - 1] : 0) }
+  return q
+}
+
+/* ------------------------------------------------------------------ caméra */
+const axes = (l, t) => { const cl = Math.cos(l * RAD), sl = Math.sin(l * RAD), ct = Math.cos(t * RAD), st = Math.sin(t * RAD); return [ct * cl, ct * sl, st, -sl, cl, 0, -st * cl, -st * sl, ct] }   // avant, droite, haut
+const vers = (T, d) => [T[0] * d[0] + T[1] * d[1] + T[2] * d[2], T[3] * d[0] + T[4] * d[1] + T[5] * d[2], T[6] * d[0] + T[7] * d[1] + T[8] * d[2]]
+const depuis = (T, v) => [T[0] * v[0] + T[3] * v[1] + T[6] * v[2], T[1] * v[0] + T[4] * v[1] + T[7] * v[2], T[2] * v[0] + T[5] * v[1] + T[8] * v[2]]
+const PLEIN = [1, 1, 0, 0]                                   // cadre : échelle et décalage de l'image dans l'écran
+
+/* ------------------------------------------------------------------ peintre WebGL2 */
+const TETE = `#version 300 es
+precision highp float; precision highp int; precision highp usampler2D;
+`
+const POIDS = `uniform int uNb, uRang; uniform mat3 uVT[${VUES_MAX}]; uniform vec2 uVD[${VUES_MAX}];
+float marge(int j, vec3 d) { vec3 v = d * uVT[j]; if (v.x <= 1e-4) return -1.; vec2 a = uVD[j] - abs(v.yz / v.x); return min(a.x, a.y); }
+`
+const ECHANTILLON = `uniform sampler2D uI0, uI1; uniform float uM; uniform vec2 uTaille;
+vec3 couleur(vec2 uv, float n) { vec3 c = textureLod(uI0, uv, n).rgb; return uM > 0. ? mix(c, textureLod(uI1, uv, n).rgb, uM) : c; }
+`
+const S_DIRECT = [TETE + `uniform mat3 uT, uTc; uniform vec2 uDemi, uDemiC; uniform vec4 uCadre; out vec2 vUv; out vec3 vD;
+void main() { vec2 uv = vec2(gl_VertexID & 1, gl_VertexID >> 1); vec3 v = vec3(1., (uv.x * 2. - 1.) * uDemi.x, (1. - uv.y * 2.) * uDemi.y); vD = uT * v; vec3 q = vD * uTc; vUv = uv; gl_Position = vec4(q.yz / uDemiC * uCadre.xy + uCadre.zw * q.x, 0., q.x); }`,
+TETE + ECHANTILLON + POIDS + `uniform vec2 uBord; uniform vec3 uFond; in vec2 vUv; in vec3 vD; out vec4 o;
+void main() {
+  vec2 dx = dFdx(vUv) * uTaille, dy = dFdy(vUv) * uTaille; float n = max(0., log2(max(length(dx), length(dy))) - .5), a = 1.;
+  if (uNb > 1) {                                             // vues d'une même place : chacune garde le cœur de son image, fondu étroit sur la couture
+    float m[${VUES_MAX}]; float haut = -1.; for (int j = 0; j < uNb; j++) { m[j] = marge(j, vD); haut = max(haut, m[j]); }
+    float s = 0., w = 0.; for (int j = 0; j <= uRang; j++) { w = max(0., m[j] - haut + .05); s += w; } a = s > 0. ? w / s : 0.; if (a <= 0.) discard;
+  }
+  vec3 c = couleur(vUv, n); vec2 b = smoothstep(vec2(0.), vec2(.16), min(vUv, 1. - vUv)); o = vec4(mix(uFond, c, mix(1., b.x, uBord.x) * mix(1., b.y, uBord.y)), a);
+}`]
+const S_RELIEF = [TETE + `uniform usampler2D uProf; uniform ivec2 uGrille; uniform float uEch, uPres; uniform mat3 uT, uTc; uniform vec3 uDC; uniform vec2 uDemi, uDemiC; uniform vec4 uCadre; out vec2 vUv; out vec3 vD; out float vW;
+void main() {
+  ivec2 g = ivec2(gl_VertexID % uGrille.x, gl_VertexID / uGrille.x); float w = float(texelFetch(uProf, g, 0).r) * uEch; vec2 uv = vec2(g) / vec2(uGrille - 1);
+  vec2 e = uGrille.x > 2 ? 1. + .14 * (step(uv, vec2(0.)) + step(vec2(1.), uv)) : vec2(1.);      // le bord de l'image déborde un peu : pas de coin vide en tournant. Sans profondeur (2 x 2 points), l'image garde sa taille
+  vec3 v = vec3(1., (uv.x * 2. - 1.) * uDemi.x * e.x, (1. - uv.y * 2.) * uDemi.y * e.y); vD = uT * v; vec3 q = (vD + w * uDC) * uTc; vUv = uv; vW = w;
+  gl_Position = vec4(q.yz / uDemiC * uCadre.xy + uCadre.zw * q.x, q.x - 2. * uPres * w, q.x);
+}`,
+TETE + ECHANTILLON + POIDS + `uniform usampler2D uProf; uniform ivec2 uGrille; uniform float uEch, uPres, uProche; uniform vec2 uRepos, uDemi; uniform mat3 uT, uTc; uniform vec3 uDC; in vec2 vUv; in vec3 vD; in float vW; layout(location = 0) out vec4 oC; layout(location = 1) out vec4 oP;
+float lire(ivec2 p) { return float(texelFetch(uProf, clamp(p, ivec2(0), uGrille - 1), 0).r) * uEch; }
+/* étirement de la maille p, d'après sa pente moyenne : le même pour ses deux triangles, sinon une surface vue par la tranche se couvre de rayures */
+vec2 tenue(ivec2 p) {
+  float a = lire(p), b = lire(p + ivec2(1, 0)), c = lire(p + ivec2(0, 1)), e = lire(p + ivec2(1, 1)); vec2 g = .5 * vec2(b + e - a - c, c + e - a - b) * vec2(uGrille - 1) / (2. * uDemi);
+  vec2 m = ((vec2(p) + .5) / vec2(uGrille - 1) * 2. - 1.) * uDemi; vec3 q = (uT * vec3(1., m.x, -m.y) + .25 * (a + b + c + e) * uDC) * uTc, x = (uT[1] + g.x * uDC) * uTc, y = (g.y * uDC - uT[2]) * uTc; vec2 s = q.yz / q.x, i = (x.yz - s * x.x) / q.x, j = (y.yz - s * y.x) / q.x; float f = dot(i, i) + dot(j, j), t = i.x * j.y - i.y * j.x; return vec2(1. / sqrt(max(1e-9, .5 * (f + sqrt(max(0., f * f - 4. * t * t))))), 1. / max(1e-6, abs(t)));
+}
+/* vrai si la pente entre deux points voisins ne ressemble ni à celle d'avant ni à celle d'après : bord d'un objet */
+float saut(ivec2 p, ivec2 u) { float b = lire(p), c = lire(p + u), s = c - b, g = sign(s); return step(2.5 * max(0., max((b - lire(p - u)) * g, (lire(p + u + u) - c) * g)) + .04 * max(b, c) + 1e-7, abs(s)); }      // 1e-7 : un ciel uni n'est pas un bord
+void main() {
+  vec2 dx = dFdx(vUv) * uTaille, dy = dFdy(vUv) * uTaille;
+  if (uNb > 1) { float moi = marge(uRang, vD); for (int j = 0; j < uNb; j++) if (j != uRang && marge(j, vD) > moi + (j < uRang ? 0. : 1e-5)) discard; }
+  vec2 jx = dFdx(vUv) * uTaille / uRepos, jy = dFdy(vUv) * uTaille / uRepos; float d2 = abs(jx.x * jy.y - jx.y * jy.x), f = dot(jx, jx) + dot(jy, jy), etire = d2 / sqrt(max(1e-9, .5 * (f + sqrt(max(0., f * f - 4. * d2 * d2)))));
+  float sur = smoothstep(.28, .72, etire), vide = 0., inv = (1. - gl_FragCoord.z) / uPres, n = max(0., log2(max(length(dx), length(dy))) - .5); vec2 uv = vUv;
+  if (sur < 1.) {                                            // très étiré : surface vue de biais, ou vide entre deux objets ?
+    ivec2 c = ivec2(clamp(floor(vUv * vec2(uGrille - 1)), vec2(0.), vec2(uGrille - 2))), k = c, h = c; float bas = 1e9, haut = -1.; for (int i = 0; i < 4; i++) { ivec2 e = c + ivec2(i & 1, i >> 1); float w = lire(e); if (w < bas) { bas = w; k = e; } if (w > haut) { haut = w; h = e; } }
+    vec2 tn = tenue(c); float pire = min(min(tenue(c + ivec2(0, 1)).x, tenue(c - ivec2(0, 1)).x), min(tenue(c + ivec2(0, 2)).x, tenue(c - ivec2(0, 2)).x)); pire = min(pire, min(tenue(c + ivec2(1, 0)).x, tenue(c - ivec2(1, 0)).x));
+    if (max(max(saut(c, ivec2(1, 0)), saut(c + ivec2(0, 1), ivec2(1, 0))), max(saut(c, ivec2(0, 1)), saut(c + ivec2(1, 0), ivec2(0, 1)))) < .5) sur = max(smoothstep(.28, .72, min(tn.x, pire)), .12);
+    else { float glisse = smoothstep(.3, .6, tn.y), q = max(glisse, smoothstep(.05, .22, tn.x)); sur = max(smoothstep(.28, .72, min(tn.x, pire)), .5 * glisse); uv = mix(clamp((vec2(k) + .7 * vec2(k - h)) / vec2(uGrille - 1), 0., 1.), vUv, q); n = 0.; inv *= mix(bas, vW, q) / max(vW, 1e-7); vide = 1. - q; if (vide <= .5) sur = max(sur, .12); }      // vide : on prolonge l'objet du fond. « glisse » : les deux objets coulissent sans s'écarter, il n'y a pas de vide
+  }
+  vec2 maille = 1. / vec2(uGrille - 1), hors = max(step(vUv, maille), step(1. - maille, vUv)); if (uGrille.x > 2 && max(hors.x, hors.y) > .5 && etire < .5) { sur = min(sur, .015); vide = max(vide, .6); }      // bord débordant : image tirée hors de la photo, utile seulement si l'autre photo ne montre rien là
+  float fond = clamp(1. - uPres * inv, 0., 1.); gl_FragDepth = vide > .5 ? .9995 + .0005 * fond : .999 * fond;      // une surface tendue dans le vide ne cache jamais une vraie surface de la même photo
+  float p = clamp(inv * uProche, 0., 1.) * 255.; oC = vec4(couleur(uv, n), 1.); oP = vec4(floor(p) / 255., fract(p), sur, vide > .5 ? .5 : 1.);      // dernier nombre : 1 vraie surface, 0,5 vide comblé, 0 rien
+}`]
+const S_POSER = [TETE + `out vec2 vE; void main() { vE = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(vE * 2. - 1., 0., 1.); }`,
+TETE + `uniform sampler2D uA, uB, uPA, uPB; uniform float uMode, uPas, uTrous; uniform vec4 uCadre; uniform vec2 uBord; uniform vec3 uFond; in vec2 vE; out vec4 o;
+void main() {
+  vec4 a = texture(uA, vE), b = texture(uB, vE); vec3 c;
+  if (uMode > 1.5) { float fa = (1. - uPas) * a.a, fb = uPas * b.a; c = fa + fb > 0. ? (a.rgb * fa + b.rgb * fb) / (fa + fb) : uFond; }
+  else if (uMode > .5) c = mix(mix(uFond, a.rgb, a.a), mix(uFond, b.rgb, b.a), uPas);
+  else {
+    vec4 p = texture(uPA, vE), q = texture(uPB, vE); float ra = step(.75, p.w), rb = step(.75, q.w); p.w = step(.25, p.w); q.w = step(.25, q.w);
+    float za = p.x + p.y / 255., zb = q.x + q.y / 255., t = smoothstep(.2, .8, uPas), A = (1. - t) * p.z * p.w, B = t * q.z * q.w, e = (za - zb) / max(max(za, zb), 1e-5), k = smoothstep(.05, .14, abs(e)) * p.w * q.w, net = smoothstep(.2, .5, abs(e));      // net : nettement devant. Un poteau vu presque par la tranche cache alors le fond ; à profondeur voisine, seule compte la qualité
+    if (e > 0.) B *= mix(1., .02, k * max(p.z, ra * net) * (1. - smoothstep(.7, 1., uPas))); else A *= mix(1., .02, k * max(q.z, rb * net) * smoothstep(0., .3, uPas));      // le plus proche cache l'autre, sauf tout près d'une vraie image
+    float fa = (1. - uPas) * p.w * (e > .05 ? .05 : 1.) + 1e-4 * p.w, fb = uPas * q.w * (e < -.05 ? .05 : 1.) + 1e-4 * q.w, s = A + B, m = A * p.z + B * q.z; if (m > 0.) { A = s * A * p.z / m; B = s - A; } vec3 repli = fa + fb > 0. ? (a.rgb * fa + b.rgb * fb) / (fa + fb) : uFond;
+    c = (a.rgb * A + b.rgb * B + repli * .02) / (s + .02); if (uTrous > .5) c = s < .03 ? vec3(1., 0., 1.) : c;
+  }
+  vec2 u = (vE * 2. - 1. - uCadre.zw) / uCadre.xy * .5 + .5, f = smoothstep(vec2(0.), vec2(.16), min(u, 1. - u)); o = vec4(mix(uFond, c, mix(1., f.x, uBord.x) * mix(1., f.y, uBord.y)), 1.);
+}`]
+/* bateaux : une image par angle, dressée face au regard sur la vraie mer. Le relief de la vue dit ce qui passe devant (arbres, garde-corps, île) */
+const S_BATEAU = [TETE + `uniform vec3 uP, uC; uniform vec4 uBoite; uniform mat3 uTc; uniform vec2 uDemiC; uniform vec4 uCadre; out vec2 vM; out vec3 vR; out float vX;
+void main() {
+  vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1), m = mix(uBoite.xy, uBoite.zw, k), d = normalize(uP.xy - uC.xy); vR = uP + vec3(-d.y * m.x, d.x * m.x, m.y) - uC; vec3 q = vR * uTc; vM = m; vX = q.x;
+  gl_Position = vec4(q.yz / uDemiC * uCadre.xy + uCadre.zw * q.x, 0., q.x);
+}`,
+TETE + `uniform sampler2D uJ, uS, uPA, uPB; uniform float uNuit, uPas, uProche, uSol, uOp, uTemps, uMeler; uniform vec2 uEcran, uM2, uBord; uniform vec4 uCaseA, uCaseB, uCadre; in vec2 vM; in vec3 vR; in float vX; out vec4 o;
+vec4 lire(vec2 m, float n) {
+  vec2 k = vec2(m.x / uM2.x + .5, m.y); if (k.x <= 0. || k.x >= 1. || k.y <= 0. || k.y >= 1.) return vec4(0.); vec2 a = uCaseA.xy + k * uCaseA.zw, b = uCaseB.xy + k * uCaseB.zw;
+  vec4 c = textureLod(uJ, a, n); if (uNuit > 0.) c = mix(c, textureLod(uS, a, n), uNuit); if (uMeler > 0.) { vec4 e = textureLod(uJ, b, n); if (uNuit > 0.) e = mix(e, textureLod(uS, b, n), uNuit); float w = mix(c.a, e.a, uMeler); c = vec4(w > 0. ? mix(c.rgb * c.a, e.rgb * e.a, uMeler) / w : c.rgb, w); } return c;
+}
+vec2 cache(sampler2D t, vec2 e, float attendu) { vec4 p = texture(t, e); float w = (p.x + p.y / 255.) / uProche, r = max(.08 * attendu, .00004 / uProche); return vec2(smoothstep(r, 2. * r, w - attendu), step(.25, p.w)); }
+void main() {
+  vec2 e = gl_FragCoord.xy / uEcran; float mer = vR.z < 0. ? uSol / (vR.z * vX) * 1. : 0., attendu = max(1. / vX, mer > 0. ? vR.z / (uSol * vX) : 0.);      // profondeur de l'eau ou du bateau dans cette direction : tout ce qui est plus proche le cache
+  vec2 a = cache(uPA, e, attendu), b = uPas > 0. ? cache(uPB, e, attendu) : vec2(0.); a.y *= 1. - uPas; b.y *= uPas; float s = a.y + b.y; if (s <= 0.) discard; float vu = 1. - (a.x * a.y + b.x * b.y) / s; if (vu <= 0.) discard;
+  vec2 px = fwidth(vM); float haut = uM2.y, eau = uEau, n = max(0., log2(px.x / uM2.x * uCaseA.z * uTaille.x) - .35); vec4 c = lire(vec2(vM.x, 1. - eau - vM.y / haut), n);
+  if (vM.y < 0.) { float z = -vM.y, f = z / haut; vec4 q = lire(vec2(vM.x + sin(z * 5. / haut * 9. + uTemps * 1.7) * .012 * uM2.x * f * 3., 1. - eau - z / haut * .85), n + 1.); q.a *= .34 * exp(-f * 4.); c = vec4(mix(q.rgb * .86, c.rgb, c.a), c.a + q.a * (1. - c.a)); }
+  vec2 u = (e * 2. - 1. - uCadre.zw) / uCadre.xy * .5 + .5, g = smoothstep(vec2(0.), vec2(.16), min(u, 1. - u)); o = vec4(c.rgb, c.a * vu * uOp * mix(1., g.x, uBord.x) * mix(1., g.y, uBord.y));
+}`.replace('uniform float uNuit,', 'uniform vec2 uTaille; uniform float uEau, uNuit,').replace('float mer = vR.z < 0. ? uSol / (vR.z * vX) * 1. : 0., attendu = max(1. / vX, mer > 0. ? vR.z / (uSol * vX) : 0.);', 'float attendu = max(1. / vX, vR.z / (uSol * vX));')]
+class PeintreGL {
+  constructor(toile) {
+    const gl = this.gl = toile.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false }); if (!gl) throw new Error('WebGL2 absent')
+    this.relief = true; this.fixe = 0; this.grilles = new Map(); this.cibles = null; this.v = gl.createVertexArray(); gl.bindVertexArray(this.v)
+    const faire = ([v, f]) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o) } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p)); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[a] = gl.getUniformLocation(p, a) } return { p, u } }
+    this.faire = faire; this.direct = faire(S_DIRECT); this.reliefs = faire(S_RELIEF); this.poser = faire(S_POSER)
+    this.plat = this.profondeur(new Uint16Array(4).fill(1), 2, 2); this.fond = [6 / 255, 10 / 255, 20 / 255]
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.disable(gl.DITHER)
+  }
+  reglerTexture(min, mag) { const gl = this.gl; for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, mag], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v) }
+  image(im, reduite) {
+    const gl = this.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im)
+    if (reduite) gl.generateMipmap(gl.TEXTURE_2D); this.reglerTexture(reduite ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR); const r = { t, l: im.width, h: im.height, octets: im.width * im.height * 4 * (reduite ? 4 / 3 : 1) }; if (im.close) im.close(); return r
+  }
+  profondeur(q, l, h) { const gl = this.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16UI, l, h, 0, gl.RED_INTEGER, gl.UNSIGNED_SHORT, q); this.reglerTexture(gl.NEAREST, gl.NEAREST); return { t, l, h, octets: l * h * 2 } }
+  liberer(x) { this.gl.deleteTexture(x.t) }
+  grille(l, h, s = 1) {
+    const k = l + 'x' + h + '/' + s; if (this.grilles.has(k)) return this.grilles.get(k)
+    const gl = this.gl, I = new Uint32Array(Math.ceil((l - 1) / s) * Math.ceil((h - 1) / s) * 6); let i = 0; for (let y = 0; y < h - 1; y += s) for (let x = 0; x < l - 1; x += s) { const x1 = Math.min(l - 1, x + s), y1 = Math.min(h - 1, y + s) * l, a = y * l + x, b = y * l + x1, c = y1 + x, e = y1 + x1; I[i++] = a; I[i++] = b; I[i++] = c; I[i++] = b; I[i++] = e; I[i++] = c }
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); const g = { b, n: I.length }; this.grilles.set(k, g); this.fixe += I.byteLength; return g
+  }
+  preparerCibles(l, h) {
+    const gl = this.gl; if (this.cibles && this.cibles.l === l && this.cibles.h === h) return
+    if (this.cibles) for (const c of this.cibles.c) { gl.deleteTexture(c.c); gl.deleteTexture(c.p); gl.deleteRenderbuffer(c.z); gl.deleteFramebuffer(c.f) }
+    const une = () => { const f = gl.createFramebuffer(), tex = m => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, l, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); this.reglerTexture(m, m); return t }, c = tex(gl.LINEAR), p = tex(gl.NEAREST), z = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, z); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, l, h); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, p, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, z); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); return { f, c, p, z } }
+    this.cibles = { l, h, c: [une(), une()], octets: 2 * l * h * 12 }      // deux images : couleur, profondeur rangée, tampon
+  }
+  lier(u, k, t) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, k) }
+  /* une vue : sa caméra, ses images, son rang parmi les vues de la place */
+  vue(P, v, im, cam, V, rang) {
+    const gl = this.gl, u = P.u; gl.uniformMatrix3fv(u.uT, false, v.T); gl.uniform2f(u.uDemi, v.tx, v.ty); gl.uniform1i(u.uRang, rang)
+    this.lier(u.uI0, 0, im.a.t); this.lier(u.uI1, 1, (im.b || im.a).t); gl.uniform1f(u.uM, im.b ? im.m : 0); gl.uniform2f(u.uTaille, im.a.l, im.a.h)
+  }
+  commun(P, cam, V) {
+    const gl = this.gl, u = P.u; gl.useProgram(P.p); gl.uniformMatrix3fv(u.uTc, false, cam.T); gl.uniform2f(u.uDemiC, cam.tx, cam.ty); gl.uniform4fv(u.uCadre, cam.cadre); gl.uniform1i(u.uNb, V.length)
+    if (V.length > 1) { const T = new Float32Array(V.length * 9), D = new Float32Array(V.length * 2); V.forEach((v, i) => { T.set(v.v.T, i * 9); D.set([v.v.tx, v.v.ty], i * 2) }); gl.uniformMatrix3fv(u.uVT, false, T); gl.uniform2fv(u.uVD, D) }
+  }
+  poserDirect(V, cam, cible, l, h) {
+    const gl = this.gl, P = this.direct; gl.bindFramebuffer(gl.FRAMEBUFFER, cible); gl.viewport(0, 0, l, h); gl.disable(gl.DEPTH_TEST); if (cible) gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]); gl.clearColor(...this.fond, 1); gl.clear(gl.COLOR_BUFFER_BIT)
+    this.commun(P, cam, V); gl.uniform2fv(P.u.uBord, cam.bord || [0, 0]); gl.uniform3fv(P.u.uFond, this.fond)
+    if (V.length > 1) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE) }
+    V.forEach((x, i) => { this.vue(P, x.v, x.im, cam, V, i); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }); gl.disable(gl.BLEND); if (cible) gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1])
+  }
+  poserRelief(V, cam, cible, l, h, proche) {
+    const gl = this.gl, P = this.reliefs, u = P.u; gl.bindFramebuffer(gl.FRAMEBUFFER, cible); gl.viewport(0, 0, l, h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (!V.length) return
+    this.commun(P, cam, V); gl.uniform1f(u.uPres, proche * .4); gl.uniform1f(u.uProche, proche)
+    V.forEach((x, i) => {
+      const v = x.v, p = x.prof || this.plat; this.vue(P, v, x.im, cam, V, i); this.lier(u.uProf, 2, p.t); gl.uniform2i(u.uGrille, p.l, p.h); gl.uniform1f(u.uEch, x.prof ? v.ech : 1 / (x.loin || 25)); gl.uniform3f(u.uDC, v.p[0] - cam.p[0], v.p[1] - cam.p[1], v.p[2] - cam.p[2])
+      gl.uniform2f(u.uRepos, x.im.a.l * cam.tx / (v.tx * cam.cadre[0] * l), x.im.a.h * cam.ty / (v.ty * cam.cadre[1] * h)); const g = this.grille(p.l, p.h, p.l > 2 && V.length > 1 ? this.finesse || 1 : 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.b); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0)
+    }); gl.disable(gl.DEPTH_TEST)
+  }
+  composer(mode, t, cam, l, h, trous) {
+    const gl = this.gl, P = this.poser, [a, b] = this.cibles.c; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, l, h); gl.useProgram(P.p); this.lier(P.u.uA, 0, a.c); this.lier(P.u.uB, 1, b.c); this.lier(P.u.uPA, 2, a.p); this.lier(P.u.uPB, 3, b.p)
+    gl.uniform1f(P.u.uMode, mode); gl.uniform1f(P.u.uPas, t); gl.uniform1f(P.u.uTrous, trous ? 1 : 0); gl.uniform4fv(P.u.uCadre, cam ? cam.cadre : PLEIN); gl.uniform2fv(P.u.uBord, cam && cam.bord || [0, 0]); gl.uniform3fv(P.u.uFond, this.fond); gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
+  dessiner(s, l, h, echelle) {
+    const el = Math.max(16, Math.round(l * echelle)), eh = Math.max(16, Math.round(h * echelle))
+    if (s.genre === 'un') return this.poserDirect(s.a, s.cam, null, l, h)
+    this.preparerCibles(el, eh); const [a, b] = this.cibles.c
+    if (s.genre === 'fondu') { this.poserDirect(s.a, s.camA, a.f, el, eh); this.poserDirect(s.b, s.camB, b.f, el, eh); this.composer(1, s.t, null, l, h) }
+    else { this.vuProf = ''; this.poserRelief(s.a, s.cam, a.f, el, eh, s.proche); this.poserRelief(s.b, s.cam, b.f, el, eh, s.proche); this.composer(s.genre === 'plan' ? 2 : 0, s.t, s.cam, l, h, s.trous) }
+  }
+  /* relief de la vue à l'arrêt, calculé une seule fois : il sert à cacher les bateaux derrière ce qui est devant */
+  reliefFixe(V, cam, l, h, proche, cle) { if (this.vuProf === cle) return; this.preparerCibles(l, h); this.poserRelief(V, cam, this.cibles.c[0].f, l, h, proche); this.vuProf = cle }
+  bateaux(B, cam, l, h, t, proche, planches, nuit, temps) {
+    const gl = this.gl, P = this.bateau || (this.bateau = this.faire(S_BATEAU)), u = P.u, [a, b] = this.cibles.c; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, l, h); gl.useProgram(P.p); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE)
+    this.lier(u.uJ, 0, planches[0].t); this.lier(u.uS, 1, (planches[1] || planches[0]).t); this.lier(u.uPA, 2, a.p); this.lier(u.uPB, 3, b.p); gl.uniform1f(u.uNuit, planches[1] ? nuit : 0); gl.uniform1f(u.uPas, t); gl.uniform1f(u.uProche, proche); gl.uniform1f(u.uTemps, temps); gl.uniform2f(u.uEcran, l, h); gl.uniform2f(u.uTaille, planches[0].l, planches[0].h)
+    gl.uniform3fv(u.uC, cam.p); gl.uniformMatrix3fv(u.uTc, false, cam.T); gl.uniform2f(u.uDemiC, cam.tx, cam.ty); gl.uniform4fv(u.uCadre, cam.cadre); gl.uniform2fv(u.uBord, cam.bord || [0, 0])
+    for (const x of B) { gl.uniform3fv(u.uP, x.p); gl.uniform1f(u.uSol, x.p[2] - cam.p[2]); gl.uniform2fv(u.uM2, x.m); gl.uniform1f(u.uEau, x.eau); gl.uniform4f(u.uBoite, -x.m[0] / 2, -x.m[1] * .62, x.m[0] / 2, x.m[1] * (1 - x.eau)); gl.uniform4fv(u.uCaseA, x.A); gl.uniform4fv(u.uCaseB, x.B); gl.uniform1f(u.uMeler, x.meler); gl.uniform1f(u.uOp, x.o); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
+    gl.disable(gl.BLEND)
+  }
+  lire(l, h) { const gl = this.gl, o = new Uint8Array(l * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, l, h, gl.RGBA, gl.UNSIGNED_BYTE, o); return o }
+}
+/* repli sans WebGL2 : les mêmes images, simplement fondues */
+class Peintre2D {
+  constructor(toile) { this.x = toile.getContext('2d', { alpha: false }); this.relief = false }
+  image(im) { return { t: im, l: im.width, h: im.height, octets: im.width * im.height * 4 } }
+  profondeur() { return { octets: 0 } }
+  liberer(x) { if (x.t && x.t.close) x.t.close() }
+  une(V, cam, l, h, op) {
+    if (!V.length || op <= 0) return
+    const f = cam.T, x = this.x; let m = V[0], c0 = -2; for (const k of V) { const c = k.v.T[0] * f[0] + k.v.T[1] * f[1] + k.v.T[2] * f[2]; if (c > c0) { c0 = c; m = k } }      // l'image la plus en face
+    const d = vers(cam.T, [m.v.T[0], m.v.T[1], m.v.T[2]]), k = l * cam.cadre[0] / (2 * cam.tx), kv = h * cam.cadre[1] / (2 * cam.ty), g = m.v.point.rond ? Math.max(1, l / (2 * m.v.tx * k), h / (2 * m.v.ty * kv)) : 1, L = 2 * m.v.tx * k * g, H = 2 * m.v.ty * kv * g; let cx = l / 2 * (1 + cam.cadre[2]) + d[1] / Math.max(.2, d[0]) * k, cy = h / 2 * (1 - cam.cadre[3]) - d[2] / Math.max(.2, d[0]) * kv
+    if (m.v.point.rond) { cx = borne(cx, l - L / 2, L / 2); cy = borne(cy, h - H / 2, H / 2) }      // dans une place, une seule image couvre l'écran : cadrage approché
+    const pose = (im, o) => { x.globalAlpha = o; x.drawImage(im.t, cx - L / 2, cy - H / 2, L, H) }; pose(m.im.a, op); if (m.im.b && m.im.m > 0) pose(m.im.b, op * m.im.m); x.globalAlpha = 1
+  }
+  dessiner(s, l, h) {
+    const x = this.x; x.fillStyle = '#060a14'; x.fillRect(0, 0, l, h)
+    if (s.genre === 'un') return this.une(s.a, s.cam, l, h, 1)
+    const t = lisse(.2, .8, s.t), A = s.a.length ? 1 : 0
+    const propre = V => s.genre === 'fondu' ? null : V.length === 1 ? { ...s.cam, T: V[0].v.T } : s.cam
+    this.une(s.a, propre(s.a) || s.camA, l, h, 1); this.une(s.b, propre(s.b) || s.camB, l, h, A ? t : 1)
+  }
+}
+
+/* ------------------------------------------------------------------ la visite */
+class Visite {
+  constructor(toile, options = {}) {
+    const M = manifeste; if (!M) throw new Error('Charger visite.js avant de démarrer')
+    const o = this.o = { dossier: '.', gestes: toile, telephone: matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820, echelle: 0, avantPremiere: 2.4e6, repli: false, ouverture: true, ...options }
+    Object.assign(o, { memoire: o.memoire || (o.telephone ? 130e6 : 380e6), reserve: o.reserve || (o.telephone ? 40e6 : 160e6), plafond: o.plafond || (o.telephone ? 25e6 : Infinity), travail: o.travail || (o.telephone ? 1.25e6 : 2.8e6) })      // travail : pixels des images intermédiaires, comptées dans la mémoire
+    this.M = M; this.toile = toile; this.ecoute = {}; this.calme = matchMedia('(prefers-reduced-motion:reduce)').matches; this.fini = new AbortController()
+    this.vues = {}; this.points = {}
+    for (const [n, p] of Object.entries(M.points)) { const P = this.points[n] = { nom: n, zone: p.z, piece: p.piece, p: p.p, vues: [], liens: [] }; for (const k of p.v.slice(0, VUES_MAX)) { const v = M.vues[k], t = v.n || v.b, tx = Math.tan(v.c / 2 * RAD); P.vues.push(this.vues[k] = { nom: k, zone: p.z, p: p.p, l: v.l, t: v.t, T: axes(v.l, v.t), tx, ty: tx * t[1] / t[0], o: v.o, ech: v.p ? v.p[2] : 0, gl: v.p ? v.p[0] : 0, gh: v.p ? v.p[1] : 0, point: P, tailles: v.s || {}, grande: t, base: v.b }) } P.rond = P.vues.length > 1 }
+    for (const [a, b, fondu, trous] of M.chemins) { const A = this.points[a], B = this.points[b]; A.liens.push({ vers: B, porte: !!fondu, trous }); B.liens.push({ vers: A, porte: !!fondu, trous }) }      // trous : en % de l'image, tous les 45 degrés de regard
+    if (M.entree && !this.points[M.entree.point]) M.entree = null
+    /* parcours : « tour » (fermé) et, s'il existe, « balade » (un chemin, avec un début et une fin). coupes : passages i -> i + 1 à faire en fondu */
+    /* deux cadres possibles : images couchées, et, si elles existent (M.haut), images debout pour un téléphone tenu droit */
+    const faire = D => { const R = {}; for (const [nom, c] of Object.entries(D)) { if (!c) continue; const C = R[nom] = { nom, points: c.points.map(n => this.points[n]), n: c.points.length, ferme: !!c.ferme, coupes: new Set(c.fondus || []), boite: c.boite || [0, 0, 1, 1], marge: c.marge, large: c.large, proche: c.proche || 4, a: 0 }, m = c.milieu || [10, -3.5, 4.5]; C.points.forEach((P, i) => { P.C = C; P.vues[0].uc = (c.centres || [])[i] ?? .5; P.loin = Math.hypot(P.p[0] - m[0], P.p[1] - m[1], P.p[2] - m[2]) }) } return R }
+    const large = faire({ tour: M.tour, balade: M.balade }); this.cadres = { large, haut: M.haut ? { ...large, ...faire(M.haut) } : large }; this.debout = toile.clientHeight > toile.clientWidth * 1.02; this.circuits = this.cadres[this.debout ? 'haut' : 'large']; this.tousCircuits = [...new Set([...Object.values(this.cadres.large), ...Object.values(this.cadres.haut)])]
+    this.prendre(this.circuits.tour); this.vus = new Set()
+    this.pieces = new Map(); this.garde = new Set(); this.rang = new Map(); this.memoire = 0; this.reserve = 0; this.recu = {}; this.comptes = new Set(); this.enCours = 0; this.decodes = 0; this.aPoser = []; this.erreurs = []; this.premiere = null; this.debut = performance.now(); this.octetsAvant = 0
+    const h0 = Math.max(0, M.heures.findIndex(h => h.cle === (o.heure || M.heures[0].cle)))
+    this.E = { a: 0, but: 0, _a: 0, ressort: 7, place: null, l: 0, t: 0, vl: 0, vt: 0, z: 1, zb: 1, ancre: null, px: 0, py: 0, h: h0, hb: h0, hTire: null, marche: null, fondu: null, attente: null, repos: 0 }
+    const d = this.points[o.point || M.depart], i = d && d.C && this.tour !== d.C.points ? 0 : this.tour.indexOf(d); if (i >= 0) this.E.a = this.E.but = i; else this.E.place = d
+    this.ech = o.echelle || 1; this.lents = 0; this.aise = 0; this.patience = 2.5; this.images = 0
+    try { if (o.repli) throw new Error('repli demandé'); this.G = new PeintreGL(toile) } catch (e) { this.sansRelief = e.message; if (e.message !== 'repli demandé' && toile.getContext('webgl2')) { const t = toile.cloneNode(false); toile.replaceWith(t); if (o.gestes === toile) o.gestes = t; this.toile = toile = t } this.G = new Peintre2D(toile) }
+    if (o.ouverture && !this.calme && i >= 0 && this.n > 12) { this.E.elan = Math.min(8, this.n / 12); this.E.a = this.E.but = this.index(i - this.E.elan) }
+    this.G.finesse = o.finesse || (o.telephone ? 2 : 1); this.budgeter(); this.gestes(); this.mesurer(); const s = { signal: this.fini.signal }; addEventListener('resize', () => this.mesurer(), s)
+    toile.addEventListener('webglcontextlost', e => { e.preventDefault(); this.perdu = true }, s); toile.addEventListener('webglcontextrestored', () => { this.perdu = false; { const f = this.G.finesse; this.G = new PeintreGL(this.toile); this.G.finesse = f } for (const p of this.pieces.values()) { p.tex = null; if (p.etat === 'decode' || p.etat === 'pret') p.etat = p.octets ? 'octets' : 'vide' } this.memoire = 0; this.aPoser = []; this.planifier(); this.animer() }, s)
+    this.planifier(); this.animer()
+  }
+  fermer() { this.fini.abort(); this.clos = true }
+  prendre(C) { this.C = C; this.tour = C.points; this.n = C.n; this.ferme = C.ferme; this.coupes = C.coupes }
+  sur(nom, f) { (this.ecoute[nom] = this.ecoute[nom] || []).push(f); return this }
+  dire(nom, x) { for (const f of this.ecoute[nom] || []) f(x) }
+  index(a) { return this.ferme ? ((a % this.n) + this.n) % this.n : borne(a, 0, this.n - 1) }
+  mesurer() { const c = this.toile, q = this.d = Math.min(devicePixelRatio || 1, 2), l = Math.round(c.clientWidth * q), h = Math.round(c.clientHeight * q); if (!l || !h) return; if (c.width !== l || c.height !== h) { c.width = l; c.height = h } this.L = l; this.H = h; this.basculer(); this.animer() }
+  /* téléphone tourné : on passe aux images de l'autre cadre, au même endroit du parcours */
+  basculer() {
+    const E = this.E, debout = this.H > this.L * 1.02, V = this.C; if (debout === this.debout) return; this.debout = debout; this.circuits = this.cadres[debout ? 'haut' : 'large']; const C = this.circuits[V.nom]; if (!C || C === V) return
+    C.a = V.ferme ? this.index(E.a) / V.n * C.n : E.a / Math.max(1, V.n - 1) * (C.n - 1); if (E.place || E.fondu) { this.prendre(C); E.a = E.but = Math.round(C.a) % C.n; E._a = 0 } else { this.E.allure = 0; this.dire('allure', false); this.changer(V.nom) }
+  }
+
+  /* ---------------- chargement : le plus proche d'abord, la mémoire et le poids bornés */
+  /* poids : UN plafond par zone, toutes heures confondues. Le plan est fait au départ, avec les poids écrits dans le manifeste :
+     tour : les vues sont prises à toutes les heures ou pas du tout, dans un ordre qui les garde également espacées ;
+     places : de proche en proche depuis l'entrée, entières et à toutes les heures ou pas du tout. Le reste du plafond va aux images très nettes */
+  budgeter() {
+    const H = this.M.heures.map((h, k) => k), reste = {}, total = {}, nets = {}; this.permis = new Set(); this.plan = {}
+    for (const P of Object.values(this.points)) { reste[P.zone] ??= this.o.plafond; nets[P.zone] ||= P.vues.some(v => Object.keys(v.o).some(c => c.endsWith('.net'))); for (const k of H) for (const [c, o] of this.lot(P, k)) (total[P.zone] ||= new Map()).set(c, o) }
+    for (const z in reste) { const t = [...total[z].values()].reduce((a, b) => a + b, 0); if (nets[z] && t > .85 * reste[z]) reste[z] *= .85; this.plan[z] = { total: t, prises: 0, sur: 0 } }
+    const prendre = P => { const F = new Map(); for (const k of H) for (const [c, o] of this.lot(P, k)) if (!this.permis.has(c)) F.set(c, o); let s = 0; for (const o of F.values()) s += o; this.plan[P.zone].sur++; if (s > reste[P.zone]) return false; reste[P.zone] -= s; for (const c of F.keys()) this.permis.add(c); this.plan[P.zone].prises++; return true }
+    for (const { points: tour, n } of this.tousCircuits) {
+    const d = Math.max(0, tour.findIndex(P => P.nom === this.M.depart)), inverse = i => { let r = 0, b = 1; for (let m = 1; m < n; m *= 2) { r = r * 2 + (i & b ? 1 : 0); b *= 2 } return r }, heures = P => H.filter(k => P.vues.some(v => this.nomHeure(k) in v.o)).length
+    let ouvert = true; for (const i of [...tour.keys()].sort((a, b) => heures(tour[b]) - heures(tour[a]) || inverse((a - d + n) % n) - inverse((b - d + n) % n))) if (ouvert) ouvert = prendre(tour[i]); else this.plan[tour[i].zone].sur++
+    }
+    const dehors = new Set(this.tousCircuits.flatMap(c => c.points)), D = new Map(), faits = new Set(), F = [], e = this.M.entree && this.points[this.M.entree.point], P0 = this.points[this.o.point || this.M.depart]
+    for (const P of [e, P0, ...Object.values(this.points)]) {
+      if (!P || dehors.has(P) || faits.has(P)) continue; D.set(P, 0); F.push(P)
+      while (F.length) { F.sort((a, b) => D.get(b) - D.get(a)); const P = F.pop(); if (faits.has(P)) continue; faits.add(P); if (!prendre(P)) continue; for (const l of P.liens) if (!faits.has(l.vers)) { const m = D.get(P) + Math.hypot(l.vers.p[0] - P.p[0], l.vers.p[1] - P.p[1]); if (m < (D.get(l.vers) ?? 1e9)) { D.set(l.vers, m); F.push(l.vers) } } }
+    }
+    this.libre = {}; for (const z in reste) { let t = 0; for (const [c, o] of total[z]) if (this.permis.has(c)) t += o; this.plan[z].permis = t; this.libre[z] = this.o.plafond - t }
+  }
+  nomHeure(k) { return this.M.heures[borne(k, 0, this.M.heures.length - 1)].cle + '.base' }
+  /* l'heure voulue si l'endroit l'a, sinon la première qu'il a */
+  heureDe(P) { const k = Math.round(this.E.hb); if (this.aHeure(P, k)) return k; for (let q = 0; q < this.M.heures.length; q++) if (this.aHeure(P, q)) return q; return k }
+  heuresIci() { const P = this.E.place || this.tour[this.index(Math.round(this.E.a))]; return this.M.heures.filter((h, k) => this.aHeure(P, k)).length }
+  /* la photo existe à cette heure, et le plan de poids la prend */
+  aHeure(P, k) { const c = this.nomHeure(k); return P.vues.some(v => c in v.o && this.permis.has(v.nom + '.' + c)) }
+  lot(P, k) { const c = this.nomHeure(k), L = []; for (const v of P.vues) { if (c in v.o) L.push([v.nom + '.' + c, v.o[c]]); if (this.G.relief && 'prof' in v.o) L.push([v.nom + '.prof', v.o.prof]) } return L }
+  /* dernier garde-fou avant chaque demande : le poids est compté avant, et ne dépasse jamais le plafond de la zone */
+  admettre(b) {
+    if (this.comptes.has(b.cle)) return true; const r = this.recu[b.zone] || 0; if (b.net ? b.poids > this.libre[b.zone] : !this.permis.has(b.cle)) return false; if (r + b.poids > this.o.plafond) return false
+    if (b.net) this.libre[b.zone] -= b.poids; this.comptes.add(b.cle); this.recu[b.zone] = r + b.poids; return true
+  }
+  /* largeur en pixels de la photo la plus nette à cette heure */
+  largeur(v) { const k = Math.round(this.E.h), h = this.M.heures[k].cle, n = h + '.net', permise = n in v.o && (this.comptes.has(v.nom + '.' + n) || v.o[n] <= this.libre[v.zone]); return ((permise && v.tailles[n]) || v.tailles[h + '.base'] || v.base || v.grande)[0] }
+  cle(v, k, net) { return v.nom + '.' + this.M.heures[borne(k, 0, this.M.heures.length - 1)].cle + (net ? '.net' : '.base') }
+  tex(v, k, net) { const p = this.pieces.get(this.cle(v, k, net)); return p && p.tex ? p : null }
+  prof(v) { const p = this.pieces.get(v.nom + '.prof'); return p && p.tex && p.tex.t ? p.tex : null }
+  /* images à poser pour une vue : heure par heure, ou base vers très nette */
+  imagesDe(v, h = this.E.h) {
+    const k0 = borne(Math.floor(h + 1e-6), 0, this.M.heures.length - 1), m = h - k0, un = k => { const n = this.tex(v, k, true), b = this.tex(v, k, false); return n && (!b || n.fonte >= 1) ? n : b }
+    let a = un(k0), b = m > .001 ? un(k0 + 1) : null
+    if (b && !a) { a = b; b = null } if (b) return { a: a.tex, b: b.tex, m }
+    if (!a) { for (let e = 1; e < this.M.heures.length && !a; e++) a = (k0 - e >= 0 && un(k0 - e)) || (k0 + e < this.M.heures.length && un(k0 + e)); if (!a) return null }
+    const n = this.tex(v, k0, true); return n && n !== a && m <= .001 ? { a: a.tex, b: n.tex, m: lisse(0, 1, n.fonte) } : { a: a.tex, b: null, m: 0 }
+  }
+  peintes(P, cam, h) {
+    const V = []; for (const v of P.vues) { if (P.rond && cam && !this.visible(v, cam)) continue; const im = this.imagesDe(v, h); if (im) V.push({ v, im, prof: this.prof(v), loin: P.rond ? 4 : 28 }) }
+    return V
+  }
+  visible(v, cam) { const c = v.T[0] * cam.T[0] + v.T[1] * cam.T[1] + v.T[2] * cam.T[2], r = Math.atan(Math.hypot(cam.tx, cam.ty)) + Math.atan(Math.hypot(v.tx, v.ty)); return Math.acos(borne(c, -1, 1)) < r }
+  /* une place est prête quand tout ce que l'on verra en y arrivant est chargé. Une photo qui ne tient pas dans la mémoire n'est pas attendue : sinon la visite resterait bloquée */
+  pret(P, k = Math.round(this.E.h), cam) { const V = P.rond ? P.vues.filter(v => !cam || this.visible(v, cam)) : P.vues; const la = v => this.tex(v, k, false) || this.tex(v, k, true), trop = c => this.plein && this.rang.has(c) && !this.garde.has(c); return V.length > 0 && V.every(v => la(v) || !(this.nomHeure(k) in v.o) || this.echec(v, k) || trop(this.cle(v, k))) && (V.some(la) || !V.some(v => trop(this.cle(v, k)))) }
+  echec(v, k) { const p = this.pieces.get(this.cle(v, k)); return p && (p.etat === 'absent' || p.essais > 1 && !p.octets && !p.tex) }
+  besoins() {
+    const E = this.E, k = Math.round(E.hb), L = [], vouloir = (cle, v, sorte, cout, k_ = k) => { if (sorte in v.o) L.push({ cle, v, sorte, cout, k: k_, poids: v.o[sorte], net: sorte.endsWith('.net'), zone: v.zone }) }, h = k => this.M.heures[k].cle
+    const vue = (v, cout, k_ = k) => { vouloir(this.cle(v, k_), v, h(k_) + '.base', cout, k_); if (this.G.relief) vouloir(v.nom + '.prof', v, 'prof', cout + .3) }
+    const autres = (v, cout) => { for (const q of [k - 1, k + 1]) if (q >= 0 && q < this.M.heures.length) vouloir(this.cle(v, q), v, h(q) + '.base', cout, q) }
+    const P = E.place
+    const place = (P, cam, cout, k_ = this.heureDe(P)) => { for (const v of P.vues) { const c = v.T[0] * cam.T[0] + v.T[1] * cam.T[1] + v.T[2] * cam.T[2], a = Math.acos(borne(c, -1, 1)) / RAD, vu = this.visible(v, cam); vue(v, cout + (vu ? a / 90 : 2 + a / 45), k_) } }
+    if (!P) {
+      const i0 = Math.round(E.a), sens = Math.sign(E._a) || 0
+      this.tour.forEach((T, i) => { let d = i - i0; if (this.ferme) d = ((d + this.n / 2) % this.n + this.n) % this.n - this.n / 2; let s = 1; while (s < 8 && i % (s * 2) === 0) s *= 2; const c = Math.abs(d) / s * (d * sens < 0 ? 1.5 : 1); if (this.aHeure(T, k)) vue(T.vues[0], c); if (!d) autres(T.vues[0], 6) })
+      const e = this.M.entree; if (e) place(this.points[e.point], this.camRond(this.points[e.point], e.lacet, 0), this.promesse ? .1 : 10)      // on a demandé à entrer : cette place passe devant
+      for (const C of Object.values(this.circuits)) if (C !== this.C) { const T = C.points[Math.round(borne(C.a, 0, C.n - 1))], q = this.heureDe(T); if (T) vue(T.vues[0], this.promesse ? .1 : 8, q) }
+      const T = this.tour[this.index(i0)]; if (T && E.repos > .12) vouloir(this.cle(T.vues[0], k, true), T.vues[0], h(k) + '.net', .5)
+    } else {
+      const cam = E.lb === undefined ? this.camera() : this.camRond(P, E.lb, E.t, E.z), suite = E.marche ? E.marche.route : E.attente || []; place(P, cam, 0); suite.forEach((s, i) => place(s.vers, cam, .2 + i * .4)); for (const l of P.liens) if (!suite.some(s => s.vers === l.vers)) { const d = [l.vers.p[0] - P.p[0], l.vers.p[1] - P.p[1], 0], n = Math.hypot(d[0], d[1]) || 1, devant = (d[0] * cam.T[0] + d[1] * cam.T[1]) / n; place(l.vers, cam, 3 - devant) }
+      for (const v of P.vues) if (this.visible(v, cam)) autres(v, 7)
+      if (E.repos > .12 && !E.marche && !E.attente) for (const v of P.vues) if (this.visible(v, cam)) vouloir(this.cle(v, k, true), v, h(k) + '.net', .6 + (1 - (v.T[0] * cam.T[0] + v.T[1] * cam.T[1] + v.T[2] * cam.T[2])))
+      const T = this.tour[Math.round(this.index(E.a))]; if (T) vue(T.vues[0], 9)
+    }
+    const vus = new Set(); return L.sort((a, b) => a.cout - b.cout).filter(x => !vus.has(x.cle) && vus.add(x.cle))
+  }
+  taille(b) { const v = b.v; if (b.sorte === 'prof') return v.gl * v.gh * 2; const [l, h] = v.tailles[b.sorte] || (b.net ? v.grande : v.base); return l * h * 4 * (b.net ? 4 / 3 : 1) }
+  planifier() {
+    if (this.clos || this.perdu) return
+    const E = this.E; if (!E.place && !E.fondu && !this.doigts.size && !E.elan && !this.aHeure(this.tour[this.index(Math.round(E.but))], Math.round(E.hb))) this.caler()      // plus de poids permis pour cette vue : on s'arrête sur une voisine
+    const B = this.besoins(), lim = this.limite() * .92; let cumul = 0; this.demande = B.length; this.garde = new Set(); this.rang = new Map(B.map((b, i) => [b.cle, i])); this.plein = false
+    for (const b of B) { cumul += this.taille(b); if (cumul > lim && this.garde.size) { this.plein = true; break } this.garde.add(b.cle) }
+    this.degager(0, lim); const garder = this.garde
+    if (this.reserve > this.o.reserve) { const voulu = new Set(B.slice(0, 60).map(b => b.cle)); for (const p of this.pieces.values()) { if (this.reserve <= this.o.reserve * .9) break; if (p.octets && !voulu.has(p.cle)) { this.reserve -= p.octets.length; p.octets = null; p.etat = p.tex ? 'pret' : 'vide' } } }
+    let nets = 0
+    for (const b of B) {
+      let p = this.pieces.get(b.cle); if (!p) this.pieces.set(b.cle, p = { cle: b.cle, etat: 'vide', octets: null, tex: null, fonte: 0, sorte: b.sorte, v: b.v }); if (p.tex || p.etat === 'absent' || p.etat === 'attend' || p.etat === 'charge' || p.etat === 'decode') continue
+      if (p.octets) { if (garder.has(b.cle) && this.decodes < 3) this.decoder(p); continue }
+      if (this.enCours >= (this.o.telephone ? 4 : 6)) continue
+      if (b.net && nets++ > 6) continue
+      if (this.reserve > this.o.reserve && !garder.has(b.cle)) continue
+      if (!this.admettre(b)) continue
+      if (!this.premiere && this.octetsAvant + b.poids > this.o.avantPremiere && (this.enCours || this.decodes || this.aPoser.length)) break      // rien d'inutile avant la première image ; jamais bloqué : si plus rien n'est en route, on demande la suite
+      p.etat = 'charge'; this.enCours++; if (!this.premiere) this.octetsAvant += b.poids
+      chercher(this.o.dossier, b.cle).then(o => { p.octets = o; this.reserve += o.length; p.etat = 'octets' }, e => {
+        p.essais = (p.essais || 0) + 1; if (p.essais < 4 && !this.clos) { p.etat = 'attend'; setTimeout(() => { if (p.etat === 'attend') { p.etat = 'vide'; this.replanifier() } }, [900, 3000, 8000][p.essais - 1]) }      // petite coupure de réseau : on redemande, de plus en plus tard
+        else { p.etat = 'absent'; this.erreurs.push(e.message); this.dire('erreur', e.message) }
+      }).then(() => { this.enCours--; this.replanifier() })
+    }
+  }
+  replanifier() { if (!this.prevu && !this.clos) { this.prevu = true; queueMicrotask(() => { this.prevu = false; this.planifier() }) } }
+  decoder(p) {
+    p.etat = 'decode'; this.decodes++
+    const f = p.sorte === 'prof' ? profondeurDe(p.octets, p.v.gl, p.v.gh) : imageDe(p.octets, this.M.type)
+    f.then(x => { this.aPoser.push([p, x]); this.animer() }, e => { p.etat = 'absent'; this.erreurs.push(p.cle + ' : ' + e.message) }).then(() => { this.decodes--; this.replanifier() })
+  }
+  /* mémoire de la carte laissée aux photos : la limite, moins les images de travail du mouvement et les grilles */
+  limite() { return Math.max(.25 * this.o.memoire, this.o.memoire - this.toileOctets() - (this.G.relief ? this.G.fixe + this.tailleTravail().octets : 0)) }
+  toileOctets() { return (this.L || 0) * (this.H || 0) * 8 }      // la toile elle-même : une image montrée, une en préparation
+  tailleTravail(ech = 1) { const l = this.L || 1, h = this.H || 1, k = Math.min(1, Math.sqrt(this.o.travail / (l * h))) * ech; return { k, octets: 24 * Math.max(16, Math.round(l * k)) * Math.max(16, Math.round(h * k)) } }
+  /* retire de la carte les photos les moins utiles, jusqu'à pouvoir ajouter « plus » octets sous la limite */
+  degager(plus, lim) {
+    if (this.memoire + plus <= lim) return true
+    for (const p of [...this.pieces.values()].filter(p => p.tex && !this.garde.has(p.cle)).sort((a, b) => (this.rang.get(b.cle) ?? 1e9) - (this.rang.get(a.cle) ?? 1e9))) { this.memoire -= p.tex.octets; this.G.liberer(p.tex); p.tex = null; p.fonte = 0; p.etat = p.octets ? 'octets' : 'vide'; if (this.memoire + plus <= lim) return true }
+    return false
+  }
+  /* une image envoyée à la carte par image affichée : pas d'à-coup pendant le mouvement */
+  televerser(nombre) {
+    while (nombre-- > 0 && this.aPoser.length) {
+      const [p, x] = this.aPoser.shift(); if (p.tex) { if (x && x.close) x.close(); continue }
+      if (!this.degager(p.sorte === 'prof' ? p.v.gl * p.v.gh * 2 : x.width * x.height * 4 * (p.sorte.endsWith('.net') ? 4 / 3 : 1), this.limite())) { if (x && x.close) x.close(); p.etat = p.octets ? 'octets' : 'vide'; continue }      // plus de place : elle attendra son tour
+      p.tex = p.sorte === 'prof' ? (x ? this.G.profondeur(x, p.v.gl, p.v.gh) : { octets: 0 }) : this.G.image(x, p.sorte.endsWith('.net')); p.etat = 'pret'; p.fonte = 0; this.memoire += p.tex.octets; this.noter()
+    }
+  }
+  noter() { this.pic = Math.max(this.pic || 0, this.memoire + this.toileOctets() + (this.G.relief ? this.G.fixe + (this.G.cibles ? this.G.cibles.octets : 0) : 0)) }
+
+  /* ---------------- cadrages */
+  /* image à plat (tour) : elle couvre l'écran, et la maison reste entière. Écran debout : l'image suit le milieu de la maison */
+  milieu(v) { const E = this.E; if (E.place || E.fondu) return v.uc ?? .5; const i = Math.floor(E.a + 1e-9), c = j => this.tour[this.index(this.ferme ? j : borne(j, 0, this.n - 1))].vues[0].uc; return mele(c(i), c(i + 1), E.a - i) }
+  cadrePlat(v, z = this.E.z, px = this.E.px, py = this.E.py) {
+    const L = this.L, H = this.H, r = v.tx / v.ty, C = v.point.C || this.C, b = C.boite, u = [Math.max(0, b[0]), Math.max(0, b[1]), Math.min(1, b[2]), Math.min(1, b[3])], debout = H > L * 1.02
+    let s0 = Math.max(L, H * r); s0 = debout ? L / (Math.min(1, C.large || u[2] - u[0]) * 1.06) : Math.min(s0, Math.max(L, H / ((u[3] - u[1]) * 1.02) * r)); if (debout) s0 = Math.max(s0, Math.min(H * r, s0 * 1.1)); s0 *= C.marge || 1; const vc = (u[1] + u[3]) / 2, uc = debout ? this.milieu(v) : (u[0] + u[2]) / 2
+    const s = s0 * z, h0 = s0 / r, h = s / r, k = borne((z - 1) / .25, 0, 1), borner = (x, long, ecran, centre) => long >= ecran ? borne(x, ecran - long, 0) : borne(centre, 0, ecran - long)
+    const x0 = borner(L / 2 - uc * s0, s0, L, (L - s0) / 2), haut = debout ? .43 : .5, y0 = borner(H * haut - vc * h0, h0, H, H * haut - vc * h0)
+    const xm = s > L ? [mele(x0, L - s, k), mele(x0, 0, k)] : [(L - s) / 2, (L - s) / 2], yc = borne(H * haut - vc * h, 0, Math.max(0, H - h)), ym = h > H ? [mele(Math.min(y0, 0), H - h, k), mele(Math.min(y0, 0), 0, k)] : [yc, yc]
+    const x = borne(px, Math.min(...xm), Math.max(...xm)), y = borne(py, Math.min(...ym), Math.max(...ym))
+    return { s, h, s0, x, y, x0, y0, xm, ym, max: Math.max(1, this.largeur(v) / s0) }
+  }
+  camPlat(v, z, px, py, T = v.T, p = v.p) {
+    const L = this.L, H = this.H, c = this.cadrePlat(v, z, px, py); let { x, y, s, h } = c; if (this.E.repos > 0) { x = Math.round(x); y = Math.round(y) }
+    return { p, T, tx: v.tx, ty: v.ty, cadre: [s / L, h / H, (2 * x + s) / L - 1, 1 - (2 * y + h) / H], bord: [s < L - 1 ? 1 : 0, lisse(0, .06, (H - h) / H)], plat: c }
+  }
+  demiBase(P) {                                              // ouverture du regard dans une place
+    const r = this.L / this.H, c = this.couverture(P), ty = Math.min(Math.tan((r < 1 ? 35 : 29.5) * RAD), Math.tan(43 * RAD) / r, Math.tan((c[1] - c[0]) / 2 * RAD * .985)); return [ty * r, ty]
+  }
+  zoomMaxRond(P) { const v = P.vues[0]; return Math.max(1, this.demiBase(P)[0] / (this.L / this.largeur(v) * v.tx)) }
+  camRond(P, l, t, z = 1, p = P.p) { const [tx, ty] = this.demiBase(P); return { p, T: axes(l, t), tx: tx / z, ty: ty / z, cadre: PLEIN } }
+  /* bas et haut réellement photographiés tout autour de la place, en degrés */
+  couverture(P) {
+    if (P.couv) return P.couv; if (!P.rond) return P.couv = [-90, 90]
+    const vu = (l, t) => { const d = axes(l, t); return P.vues.some(v => { const q = vers(v.T, d); return q[0] > 0 && Math.abs(q[1] / q[0]) <= v.tx && Math.abs(q[2] / q[0]) <= v.ty }) }; let bas = -90, haut = 90
+    for (let l = 0; l < 360; l += 4.5) { let t = 0; while (t < haut && vu(l, t)) t += .5; if (t < haut) haut = t - .5; t = 0; while (t > bas && vu(l, t)) t -= .5; if (t > bas) bas = t + .5 }
+    return P.couv = haut - bas > 10 ? [bas, haut] : [-24, 24]
+  }
+  borneRegard() { const E = this.E, P = E.place; if (!P || !P.rond) return; const [b, h] = this.couverture(P), d = Math.atan(this.demiBase(P)[1] / E.z) / RAD, lo = b + d, hi = h - d; const t = lo > hi ? (lo + hi) / 2 : borne(E.t, lo, hi); if (t !== E.t) { E.t = t; E.vt = 0 } }
+  /* place à une seule image : cadrage fixe, même traitement que le tour */
+  camera() {
+    const E = this.E, P = E.place
+    if (P) { const m = E.marche, s = m && m.route[0], p = s ? P.p.map((x, i) => mele(x, s.vers.p[i], m.u)) : P.p; return P.rond ? this.camRond(P, E.l, E.t, E.z, p) : this.camPlat(P.vues[0], E.z, E.px, E.py, P.vues[0].T, p) }
+    return this.camTour(E.a)
+  }
+  /* chemin lissé qui passe exactement par chaque caméra réelle */
+  camTour(a) {
+    const i = Math.floor(a + 1e-9), f = a - i, V = j => this.tour[this.ferme ? ((j % this.n) + this.n) % this.n : borne(j, 0, this.n - 1)].vues[0]; if (Math.abs(f) < 1e-4) return this.camPlat(V(i), this.E.z, this.E.px, this.E.py)
+    const q = [-1, 0, 1, 2].map(j => V(i + j)), l0 = q[1].l, L = q.map(v => l0 + tour360(v.l - l0)); L[3] = L[2] + tour360(q[3].l - q[2].l)
+    const D = [0, 1, 2].map(j => Math.hypot(...q[j + 1].p.map((x, k) => x - q[j].p[k])))      // pas inégaux admis
+    const cr = (a, b, c, d) => { const m = D[0] > 1e-6 ? ((b - a) / D[0] * D[1] + (c - b) / D[1] * D[0]) / (D[0] + D[1]) * D[1] : c - b, n = D[2] > 1e-6 ? ((c - b) / D[1] * D[2] + (d - c) / D[2] * D[1]) / (D[1] + D[2]) * D[1] : c - b, g = f * f, h = g * f; return (2 * h - 3 * g + 1) * b + (h - 2 * g + f) * m + (3 * g - 2 * h) * c + (h - g) * n }
+    return this.camPlat(q[1], this.E.z, this.E.px, this.E.py, axes(cr(...L), cr(...q.map(v => v.t))), [0, 1, 2].map(k => cr(...q.map(v => v.p[k]))))
+  }
+  /* image chargée la plus proche, d'un côté ou de l'autre */
+  autour(a) {
+    const bon = i => { if (!this.ferme && (i < 0 || i >= this.n)) return false; const v = this.tour[((i % this.n) + this.n) % this.n].vues[0], k = Math.round(this.E.h); return !!(this.tex(v, k) || this.tex(v, k, true)) }, g0 = Math.floor(a + 1e-6), pas = Math.floor(this.n / 2); let g = null, d = null
+    for (let e = 0; e <= pas && g === null; e++) if (bon(g0 - e)) g = g0 - e; if (g !== null && Math.abs(a - g) < 1e-3) return [g, null]
+    for (let e = 1; e <= pas && d === null; e++) if (bon(g0 + e)) d = g0 + e; return [g, d]
+  }
+  /* vrai si un passage marqué « fondu » se trouve entre ces deux vues du tour */
+  coupe(g, d) { if (this.coupes.size) for (let i = g; i < d; i++) if (this.coupes.has(this.index(i))) return true; return false }
+  scene() {
+    const E = this.E, vueTour = i => this.tour[this.index(i)]
+    if (E.fondu) { const f = E.fondu; const etat = x => { const P = x.point; if (P.rond) { const c = this.camRond(P, x === f.vers ? E.l : x.l, x === f.vers ? E.t : x.t, x.z); return { cam: c, V: this.peintes(P, c, x.h) } } const c = this.camPlat(P.vues[0], x.z, x.px, x.py); return { cam: c, V: this.peintes(P, null, x.h) } }; const a = etat(f.de), b = etat(f.vers); return { genre: 'fondu', a: a.V, camA: a.cam, b: b.V, camB: b.cam, t: lisse(0, 1, f.t) } }
+    if (E.place) {
+      const P = E.place, cam = this.camera(), m = E.marche
+      if (!m || m.u <= 0) { const V = this.peintes(P, cam); return V.length ? { genre: 'un', a: V, cam } : null }
+      const s = m.route[0], B = s.vers
+      if (m.fondu ??= !this.G.relief || this.enFondu(s, E.lb ?? E.l)) {      // porte, ou trop de trous de ce côté : on avance dans l'image, puis fondu
+        const d = [B.p[0] - P.p[0], B.p[1] - P.p[1]], n = Math.hypot(...d) || 1, f = P.rond ? (d[0] * cam.T[0] + d[1] * cam.T[1]) / n : 1, u = m.u, za = 1 + .26 * f * u, zb = 1 - .2 * f * (1 - u), A = P.rond ? this.camRond(P, E.l, E.t, E.z * za) : this.camPlat(P.vues[0], za), C = B.rond ? this.camRond(B, E.l, E.t, E.z * zb) : this.camPlat(B.vues[0], 1)
+        return { genre: 'fondu', a: this.peintes(P, A), camA: A, b: this.peintes(B, C), camB: C, t: lisse(.22, .78, u) }
+      }
+      return { genre: 'relief', a: this.peintes(P, cam), b: this.peintes(B, cam), cam, t: m.u, proche: .25, trous: this.trous }
+    }
+    const [g, d] = this.autour(E.a); if (g === null && d === null) return null
+    const cam = this.camera(), V = i => i === null ? [] : this.peintes(vueTour(i)), exact = x => x !== null && Math.abs(E.a - x) < 1e-3
+    if (exact(g)) return { genre: 'un', a: V(g), cam }
+    if (g === null || d === null) { const s = g === null ? d : g; return { genre: 'relief', a: V(s), b: [], cam, t: 0, proche: this.C.proche } }
+    const t = (E.a - g) / (d - g), angle = Math.abs(tour360(vueTour(g).vues[0].l - vueTour(d).vues[0].l))
+    if (this.coupe(g, d)) { const plan = i => V(i).map(x => ({ ...x, prof: null, loin: vueTour(i).loin })); return { genre: 'plan', a: plan(g), b: plan(d), cam, t: lisse(.25, .75, t), proche: this.C.proche } }
+    if (angle > 26) { const c = i => this.camPlat(vueTour(i).vues[0]); return { genre: 'fondu', a: V(g), camA: c(g), b: V(d), camB: c(d), t: lisse(.3, .7, t) } }      // trop loin l'une de l'autre : simple fondu
+    return { genre: 'relief', a: V(g), b: V(d), cam, t, proche: this.C.proche, trous: this.trous }
+  }
+
+  /* ---------------- animation : une seule boucle, arrêtée quand plus rien ne bouge */
+  animer() { if (!this.boucle && !this.clos) this.boucle = requestAnimationFrame(t => this.tenir(t)) }
+  /* une erreur ne doit jamais figer la visite : on la note, on revient à un état sûr, et la boucle continue */
+  tenir(t) {
+    this.boucle = 0; try { this.pas(t); this.chutes = 0 } catch (e) {
+      this.chutes = (this.chutes || 0) + 1; const m = 'boucle : ' + (e && e.message || e); if (!this.erreurs.includes(m)) { this.erreurs.push(m); this.dire('erreur', m) }
+      try { this.rassurer() } catch (x) {} if (this.chutes < 4) this.animer(); else { clearTimeout(this.relance); this.relance = setTimeout(() => this.animer(), 400) }
+    }
+  }
+  rassurer() {
+    const E = this.E, n = this.M.heures.length - 1, nombre = (x, d) => Number.isFinite(x) ? x : d; E.hb = borne(Math.round(nombre(E.hb, 0)), 0, n); E.h = borne(Math.round(nombre(E.h, E.hb)), 0, n); E.tireHeure = false
+    E.a = nombre(E.a, 0); E.but = Math.round(nombre(E.but, E.a)); E._a = E._z = E._l = 0; E.l = nombre(E.l, 0); E.t = nombre(E.t, 0); E.z = E.zb = borne(nombre(E.z, 1), 1, 8); E.vl = E.vt = 0; E.marche = E.attente = E.fondu = E.ancre = null; E.elan = 0; E.px = nombre(E.px, 0); E.py = nombre(E.py, 0)
+  }
+  rebond(k, but, w, dt, eps) { const E = this.E, n = '_' + k, x = E[k] - but, v = E[n] || 0; if (Math.abs(x) < eps && Math.abs(v) < eps * 5) { E[k] = but; E[n] = 0; return false } const b = v + w * x, e = Math.exp(-w * dt); E[k] = but + (x + b * dt) * e; E[n] = (v - w * b * dt) * e; return true }
+  pas(maintenant) {
+    if (this.clos || this.perdu) return
+    const E = this.E, vrai = this.avant ? maintenant - this.avant : 16, dt = Math.min(.1, vrai / 1000); this.avant = maintenant; let vit = false, bouge = false
+    if (E.elan && this.premiere && !this.doigts.size) { const but = this.index(E.a + E.elan); if (this.pret(this.tour[Math.round(but)]) && maintenant - this.premiere > 350) { E.but = E.a + E.elan; E.ressort = 1.5; E.elan = 0 } else vit = true }
+    // tour
+    if (E.allure && !E.fondu && !this.doigts.size) { const g = Math.min(this.n - 1, Math.floor(E.a + 1e-6) + 1), T = this.tour[g]; if (E.a >= this.n - 1 - 1e-3) { E.a = E.but = this.n - 1; E.allure = 0; this.dire('allure', false) } else if (this.pret(T) || !this.aHeure(T, Math.round(E.h))) { const max = this.n / 26, fin = Math.min(1, .12 + (this.n - 1 - E.a) / (this.n * .06)); E.v = Math.min(max * fin, (E.v || 0) + max * dt / .7); E.a = Math.min(this.n - 1, E.a + E.v * dt); E.but = E.a; E._a = 0; bouge = true } else { E.v = 0; vit = true } }
+    else if (!E.place && !this.doigts.size) { E.v = 0; if (this.rebond('a', E.but, this.calme ? 40 : E.ressort, dt, .004)) bouge = true; else if (this.ferme && (E.a < 0 || E.a >= this.n)) E.a = E.but = Math.round(this.index(E.a)) % this.n } else if (E.tire) bouge = true
+    if (E.tb !== undefined) { if (this.rebond('t', E.tb, 4, dt, .02)) bouge = true; else E.tb = undefined }
+    // regard dans une place
+    if (E.place && !this.doigts.size && (E.vl || E.vt)) { E.l += E.vl * dt; E.t += E.vt * dt; const f = Math.exp(-dt * (this.calme ? 40 : 3.6)); E.vl *= f; E.vt *= f; if (Math.hypot(E.vl, E.vt) < .35) E.vl = E.vt = 0; bouge = true }
+    if (E.lb !== undefined) { if (this.rebond('l', E.lb, E.guide ? 3.2 : 6, dt, .02)) bouge = true; else E.lb = undefined }
+    if (this.rebond('z', E.zb, 11, dt, .0006)) bouge = true
+    if (E.place) this.borneRegard()
+    if (!E.place || !E.place.rond) { const v = E.place ? E.place.vues[0] : this.tour[this.index(Math.round(E.a))].vues[0], c = this.cadrePlat(v); if (E.ancre) { E.px = E.ancre.x - E.ancre.u * c.s; E.py = E.ancre.y - E.ancre.v * c.h } const n = this.cadrePlat(v); E.px = n.x; E.py = n.y }
+    // marche de place en place
+    if (E.attente && this.pret(E.attente[0].vers, undefined, this.camRond(E.attente[0].vers, E.lb ?? E.l, E.t, E.z)) && (E.lb === undefined || this.pret(E.place, undefined, this.camRond(E.place, E.lb, E.t, E.z)))) { E.marche = { route: E.attente, u: 0, v: 0 }; E.attente = null } else if (E.attente) vit = true
+    if (E.marche) bouge = this.avancer(dt) || bouge
+    if (E.fondu) { E.fondu.t += dt / (this.calme ? .2 : E.fondu.duree); const f = E.fondu, u = lisse(0, 1, f.t); f.de.z = mele(f.de.z0, f.de.z1, u); f.vers.z = mele(f.vers.z0, f.vers.z1, u); if (f.de.ancre) { const c = this.cadrePlat(f.de.point.vues[0], f.de.z), a = f.de.ancre; f.de.px = a.x - a.u * c.s; f.de.py = a.y - a.v * c.h } if (f.vers.ancre) { const c = this.cadrePlat(f.vers.point.vues[0], f.vers.z), a = f.vers.ancre; f.vers.px = a.x - a.u * c.s; f.vers.py = a.y - a.v * c.h } if (f.t >= 1) { E.fondu = null; this.dire('lieu', this.etat()) } bouge = true }
+    // heure : l'image n'avance que si la suivante est prête
+    if (E.h !== E.hb) {
+      const n = this.M.heures.length - 1, entier = Math.round(E.h); if (Math.abs(E.h - entier) < 1e-4) E.h = borne(entier, 0, n)      // 0,9999999 vaut 1 : sinon on cherchait une heure de trop
+      const sens = Math.sign(E.hb - E.h), k = borne(sens > 0 ? Math.floor(E.h) + 1 : Math.ceil(E.h) - 1, 0, n), P = E.place || this.tour[this.index(Math.round(E.a))]
+      if (sens && !E.marche && !E.fondu && this.aHeure(P, k) && this.pret(P, k, E.place && E.place.rond ? this.camera() : null) && (E.place || Math.abs(E.a - Math.round(E.a)) < .01)) {
+        const but = sens > 0 ? Math.min(E.hb, k) : Math.max(E.hb, k), ecart = Math.abs(but - E.h), pas = E.tireHeure ? ecart * (1 - Math.exp(-dt * 16)) : dt / (this.calme ? .2 : .9); E.h = ecart <= Math.max(pas, .002) ? but : E.h + sens * pas; vit = true
+      } else if (!this.aHeure(P, k) && E.place) { E.hb = borne(Math.round(E.h), 0, n); E.h = E.hb }
+    }
+    this.televerser(bouge ? 1 : 3); if (this.aPoser.length) vit = true
+    for (const p of this.pieces.values()) if (p.tex && p.sorte.endsWith('.net') && p.fonte < 1) { p.fonte = Math.min(1, p.fonte + dt / .28); vit = true }
+    const avant = E.repos; E.repos = bouge || this.doigts.size ? 0 : E.repos + dt; if (E.repos > 0 && E.repos < .3) vit = true
+    if (bouge || (avant <= .12 && E.repos > .12) || E.h !== E.hb) { if (!this.prochain || maintenant > this.prochain) { this.prochain = maintenant + 90; this.planifier() } else vit = true }
+    this.peindre(); if (!this.premiere && this.derniere) { this.premiere = maintenant; this.dire('premiere', { ms: Math.round(performance.now() - this.debut), octets: this.octetsAvant }); this.replanifier() }
+    this.doser(vrai)
+    if (this.premiere && this.M.bateaux && !this.armee && E.repos > .3) this.armer()
+    if (bouge || vit || (this.planches && this.voile < 1 && this.mer)) this.animer(); else { this.avant = 0; if (this.mer && !this.calme && !document.hidden && (this.vie || 0) < 150) { clearTimeout(this.houle); this.houle = setTimeout(() => this.animer(), 42) } }      // à l'arrêt, la mer vit doucement (24 images par seconde), et s'arrête d'elle-même
+  }
+  /* carte trop lente : on allège l'image de mouvement, jamais l'image à l'arrêt. Elle remonte après « patience » secondes de mouvement fluide.
+     Si la remontée fait de nouveau ralentir, on attend deux fois plus longtemps avant de réessayer : pas de va-et-vient */
+  doser(vrai) {
+    if (!this.derniere || this.derniere.genre !== 'relief' || vrai >= 200) return
+    this.duree = this.duree ? this.duree * .95 + vrai * .05 : vrai; if (this.o.echelle) return
+    const lent = vrai > 24; this.lents = this.lents * .9 + (lent ? .1 : 0); this.aise = lent ? Math.max(0, this.aise - .1) : this.aise + vrai / 1000
+    if (this.lents > .6 && this.ech > .55) { if (this.montee) this.patience = Math.min(60, this.patience * 2); this.montee = false; this.ech = Math.max(.55, +(this.ech - .15).toFixed(2)); this.lents = this.aise = 0 }
+    else if (this.aise > this.patience && this.ech < 1) { this.ech = Math.min(1, +(this.ech + .15).toFixed(2)); this.montee = true; this.lents = this.aise = 0 }
+    else if (this.montee && this.aise > 8) { this.montee = false; this.patience = 2.5 }
+  }
+  /* bateaux : leur place suit l'heure (le soleil tiré vers le soir les fait avancer, vers le matin reculer), plus une lente avancée tant qu'on regarde la mer */
+  async armer() {
+    const B = this.M.bateaux; if (!B || !this.G.relief || this.armee) return; this.armee = true
+    for (const h of this.M.heures) if (B.planches[h.cle] && !this.clos) try { let o = null; for (let k = 0; !o; k++) try { o = await chercher(this.o.dossier, 'bateaux.' + h.cle) } catch (e) { if (k > 2 || this.clos) throw e; await new Promise(f => setTimeout(f, [900, 3000, 8000][k])) }
+      const im = await imageDe(o, 'image/webp'); (this.planches ||= {})[h.cle] = this.G.image(im, true); this.G.fixe += B.taille[0] * B.taille[1] * 16 / 3; this.animer() } catch (e) { this.erreurs.push(e.message) }
+  }
+  bateaux(s, dt) {
+    const B = this.M.bateaux, G = this.G, Q = this.planches; this.mer = false; if (!B || !G.relief || !Q) return
+    const E = this.E, montre = s.genre === 'un' || s.genre === 'relief'; this.voile = borne((this.voile || 0) + (montre ? dt / .35 : -dt / .16), 0, 1); if (!montre && (this.voile <= 0 || !this.dernierRelief)) return
+    const P = E.place || this.tour[this.index(Math.round(E.a))], H = this.M.heures, h = this.aHeure(P, Math.round(E.h)) ? E.h : this.heureDe(P), k = borne(Math.floor(h + 1e-6), 0, H.length - 1), jour = Q[H[k].cle] || Object.values(Q)[0], soir = Q[(H[k + 1] || H[k]).cle], cam = montre ? s.cam : s.camA
+    const rang = H.length > 1 ? h / (H.length - 1) : 0, L = []
+    for (const x of B.flotte) {
+      const S = B.sortes[x.s], dx = x.a[0] - x.de[0], dy = x.a[1] - x.de[1], n = Math.hypot(dx, dy), u = mele(x.u[0], x.u[1], rang) + .25 * (1 - Math.exp(-(this.vie || 0) * x.v / n / .25)), p = [x.de[0] + dx * u, x.de[1] + dy * u, B.mer], v = vers(cam.T, [p[0] - cam.p[0], p[1] - cam.p[1], p[2] - cam.p[2]]); if (v[0] < 40) continue
+      const cx = v[1] / v[0] / cam.tx * cam.cadre[0] + cam.cadre[2], cy = v[2] / v[0] / cam.ty * cam.cadre[1] + cam.cadre[3], r = S.m[0] / 2 / v[0] / cam.tx * cam.cadre[0]; if (Math.abs(cx) > 1 + r || Math.abs(cy) > 1 + r * 2) continue
+      const N = S.cases.length, a = borne(tour360(Math.atan2(cam.p[1] - p[1], p[0] - cam.p[0]) / RAD - x.cap - (S.de + S.a) / 2) / (S.a - S.de) + .5, 0, 1) * (N - 1), i = Math.min(N - 2, Math.floor(a)), c = j => { const q = S.cases[j], [l, g] = B.taille; return [q[0] / l, q[1] / g, q[2] / l, q[3] / g] }
+      L.push({ p, m: S.m, eau: S.eau, A: c(i), B: c(i + 1), meler: lisse(.35, .65, a - i), o: x.o * this.voile * (P.C && P.C.nom === 'tour' ? .72 : 1), d: v[0] })
+    }
+    if (!L.length) return; L.sort((a, b) => b.d - a.d); let proche, t = 0
+    if (s.genre === 'relief') { proche = s.proche; t = s.b.length ? (s.a.length ? s.t : 1) : 0; this.dernierRelief = proche }
+    else if (s.genre === 'un') { proche = s.a[0].v.point.rond ? .25 : (s.a[0].v.point.C || this.C).proche; const R = s.a.filter(x => x.prof); if (!R.length) return; const q = this.tailleTravail(this.o.telephone ? .7 : 1).k; G.reliefFixe(R, cam, Math.max(16, Math.round(this.L * q)), Math.max(16, Math.round(this.H * q)), proche, [this.L, this.H, ...cam.p, ...cam.T, cam.tx, cam.ty, ...cam.cadre, ...R.map(x => x.v.nom)].join()); this.dernierRelief = proche }
+    else proche = this.dernierRelief
+    G.bateaux(L, cam, this.L, this.H, t, proche, soir && soir !== jour ? [jour, soir] : [jour], h - k, this.vie || 0); this.mer = montre
+  }
+  peindre() { const s = this.scene(); if (!s || !this.L) return; this.G.dessiner(s, this.L, this.H, this.tailleTravail(this.ech).k); const m = performance.now(), dt = Math.min(.1, (m - (this.tic || m)) / 1000); this.tic = m; if (this.mer && !this.calme) this.vie = (this.vie || 0) + dt; this.bateaux(s, dt); this.noter(); this.derniere = s; this.images++; this.dire('dessin', this) }
+  avancer(dt) {
+    const E = this.E, m = E.marche, s = m.route[0], L = Math.max(.2, Math.hypot(s.vers.p[0] - E.place.p[0], s.vers.p[1] - E.place.p[1])), suite = m.route[1], libre = suite && this.pret(suite.vers, undefined, this.camRond(suite.vers, E.l, E.t, E.z))
+    let reste = (1 - m.u) * L; if (libre) for (const x of m.route.slice(1)) reste += Math.max(.4, x.metres)
+    const max = this.calme ? 20 : 1.75, but = Math.min(max, Math.sqrt(2 * 2.6 * reste) + .06); m.v = m.v < but ? Math.min(but, m.v + 3.6 * dt) : but; m.u += m.v * dt / L
+    if (m.u >= 1 - 1e-3) { const v = m.v; E.place = s.vers; this.vus.add(s.vers.nom); m.route.shift(); if (E.guide && m.route.length) this.viserPas(m.route[0]); m.u = 0; m.fondu = null; m.v = libre ? v : 0; this.dire('lieu', this.etat()); if (!m.route.length) E.marche = null; else if (!libre) { E.attente = m.route; E.marche = null } }
+    return true
+  }
+
+  /* ---------------- commandes */
+  etat() { const E = this.E; return { dedans: !!E.place, parcours: this.C.nom, place: E.place && E.place.nom, piece: E.place && E.place.piece, vue: E.place ? null : this.tour[this.index(Math.round(E.a))].nom, heure: this.M.heures[Math.round(E.hb)], zoom: E.z } }
+  arreter() { const E = this.E; E.elan = 0; E.tb = undefined; E.guide = false; if (E.allure) { E.allure = 0; this.dire('allure', false) } E.vl = E.vt = 0; E.lb = undefined; if (!E.place) { E._a = 0 } }
+  caler(vitesse = 0) {                                       // l'élan s'arrête toujours sur une vraie image de l'heure voulue
+    const E = this.E, k = Math.round(E.hb), w = Math.abs(vitesse) > 1.2 ? 3 : 7.5; let but = Math.round(E.a + (this.calme ? 0 : vitesse / w)); if (Math.abs(vitesse) > 1.2 && but === Math.round(E.a) && Math.abs(E.a - but) < .3) but += Math.sign(vitesse)
+    if (!this.ferme) but = borne(but, 0, this.n - 1); const bon = i => (this.ferme || (i >= 0 && i < this.n)) && this.aHeure(this.tour[this.index(i)], k); for (let e = 0; e < this.n; e++) { if (bon(but + e)) { but += e; break } if (bon(but - e)) { but -= e; break } }
+    E.but = but; E._a = vitesse; E.ressort = w; this.animer()
+  }
+  tourner(n) { const E = this.E; if (E.place) { this.arreter(); E.lb = (E.lb === undefined ? E.l : E.lb) + n * 15 } else { E.elan = 0; E.a = E.a; E.but = Math.round(E.but + n); E.ressort = 7; const k = Math.round(E.hb); for (let e = 0; e < this.n && !this.aHeure(this.tour[this.index(E.but)], k); e++) E.but += Math.sign(n) || 1; if (!this.ferme) E.but = borne(E.but, 0, this.n - 1) } this.animer() }
+  zoomMax() { const P = this.E.place; if (P && P.rond) return this.zoomMaxRond(P); return this.cadrePlat(P ? P.vues[0] : this.tour[this.index(Math.round(this.E.a))].vues[0]).max }
+  zoomer(z, x = this.L / 2, y = this.H / 2) { const E = this.E; E.zb = borne(z, 1, this.zoomMax()); if (!E.place || !E.place.rond) { const c = this.cadrePlat(E.place ? E.place.vues[0] : this.tour[this.index(Math.round(E.a))].vues[0]); E.ancre = { x, y, u: (x - c.x) / c.s, v: (y - c.y) / c.h } } this.animer() }
+  heure(k) { const E = this.E; E.tireHeure = false; E.hb = borne(Math.round(k), 0, this.M.heures.length - 1); E.elan = 0; if (!E.place) this.caler(); this.replanifier(); this.dire('heure', this.etat()); this.animer() }
+  tirerHeure(x) { const E = this.E; E.tireHeure = true; E.elan = 0; const k = borne(x, 0, this.M.heures.length - 1); E.hb = k; if (!E.place && !this.aHeure(this.tour[this.index(Math.round(E.but))], Math.round(k))) this.caler(); this.animer() }
+  lacherHeure() { this.heure(this.E.hb) }
+  /* du dehors au dedans, et retour : on s'approche, puis fondu */
+  entrer(nom, lacet) {
+    const E = this.E, e = this.M.entree || {}, P = this.points[nom || e.point]; if (!P || E.fondu || E.place === P) return false
+    const k = this.heureDe(P); if (!this.aHeure(P, k)) return false
+    const l = lacet ?? e.lacet ?? 0, cam = P.rond ? this.camRond(P, l, 0) : null; if (!this.pret(P, k, cam)) { this.promesse = () => this.entrer(nom, lacet); this.points[P.nom] === P && (this.M.entree = { point: P.nom, lacet: l }); this.replanifier(); clearTimeout(this.essai); this.essai = setTimeout(() => { if (this.promesse) this.promesse() }, 120); return true }
+    this.promesse = null; this.arreter(); const T = this.tour[this.index(Math.round(E.a))], v = T.vues[0]; E.a = E.but = Math.round(this.index(E.a)); const q = this.projeter(P.p, this.camPlat(v)), c = this.cadrePlat(v), x = q ? q[0] * this.d : this.L / 2, y = q ? q[1] * this.d : this.H / 2
+    E.retour = { z: 1, px: c.x0, py: c.y0 }; E.fondu = { t: 0, duree: 1.15, de: { point: T, h: E.h, z: E.z, z0: E.z, z1: E.z * 1.9, px: E.px, py: E.py, ancre: { x, y, u: (x - c.x) / c.s, v: (y - c.y) / c.h } }, vers: { point: P, z0: .86, z1: 1, z: .86, px: 0, py: 0 } }
+    E.h = E.hb = k; E.place = P; this.vus.add(P.nom); E.l = l; E.t = e.tangage ?? -8; E.z = E.zb = 1; E._z = 0; E.ancre = null; this.borneRegard(); this.planifier(); this.dire('lieu', this.etat()); this.animer(); return true
+  }
+  sortir() {
+    const E = this.E; if (!E.place || !this.n || E.fondu) return; const P = E.place, k = Math.round(E.hb); let i = Math.round(this.index(E.a)) % this.n; for (let e = 0; e < this.n; e++) { const j = [i + e, i - e].find(j => this.aHeure(this.tour[this.index(j)], k)); if (j !== undefined) { i = this.index(j); break } }
+    const T = this.tour[i], v = T.vues[0]; this.arreter(); E.marche = E.attente = null; E.place = null; E.a = E.but = i; E._a = 0; const de = { point: P, h: E.h, l: E.l, t: E.t, z: E.z, z0: E.z, z1: E.z * .86, px: 0, py: 0 }; E.z = E.zb = 1; E._z = 0; const c = this.cadrePlat(v, 1, 0, 0), q = this.projeter(P.p, this.camPlat(v, 1, c.x0, c.y0)) || [this.L / 2 / this.d, this.H / 2 / this.d]; E.px = c.x0; E.py = c.y0; E.ancre = null
+    E.fondu = { t: 0, duree: 1.05, de, vers: { point: T, z0: 1.5, z1: 1, z: 1.5, px: c.x0, py: c.y0, ancre: { x: q[0] * this.d, y: q[1] * this.d, u: (q[0] * this.d - c.x0) / c.s0, v: (q[1] * this.d - c.y0) / (c.s0 * v.ty / v.tx) } } }; this.planifier(); this.dire('lieu', this.etat()); this.animer()
+  }
+  /* du tour à la balade, et retour */
+  changer(nom) {
+    const E = this.E, C = this.circuits[nom]; if (!C || C === this.C || E.fondu || E.place) return false; const T = C.points[Math.round(C.ferme ? ((C.a % C.n) + C.n) % C.n : borne(C.a, 0, C.n - 1))], k = this.heureDe(T)
+    if (!this.pret(T, k)) { this.promesse = () => this.changer(nom); this.replanifier(); clearTimeout(this.essai); this.essai = setTimeout(() => { if (this.promesse) this.promesse() }, 120); return true }
+    this.promesse = null; this.arreter(); const S = this.tour[this.index(Math.round(E.a))], de = { point: S, h: E.h, z: E.z, z0: E.z, z1: E.z * 1.25, px: E.px, py: E.py, ancre: { x: this.L / 2, y: this.H / 2, u: 0, v: 0 } }, c0 = this.cadrePlat(S.vues[0]); de.ancre.u = (this.L / 2 - c0.x) / c0.s; de.ancre.v = (this.H / 2 - c0.y) / c0.h
+    this.C.a = Math.round(this.index(E.a)); this.prendre(C); E.a = E.but = this.tour.indexOf(T); E._a = 0; E.h = E.hb = k; E.z = E.zb = 1; E._z = 0; E.ancre = null; const v = T.vues[0], c = this.cadrePlat(v, 1, 0, 0); E.px = c.x0; E.py = c.y0
+    E.fondu = { t: 0, duree: 1.1, de, vers: { point: T, z0: 1.12, z1: 1, z: 1.12, px: c.x0, py: c.y0, ancre: { x: this.L / 2, y: this.H / 2, u: (this.L / 2 - c.x0) / c.s0, v: (this.H / 2 - c.y0) / c.h } } }; this.planifier(); this.dire('lieu', this.etat()); this.animer(); return true
+  }
+  /* avance tout seul sur le chemin, jusqu'au bout ou jusqu'à ce qu'on touche l'image */
+  marcher(oui = true) { const E = this.E; if (this.ferme || E.place) return; if (oui && E.a > this.n - 1.5) { E.a = E.but = 0; E._a = 0 } E.allure = oui ? this.n / 26 : 0; if (!oui) this.caler(0); this.dire('allure', !!oui); this.animer() }
+  /* où aller ensuite : la place voisine pas encore vue, la pièce d'abord, plutôt devant soi ; sinon la plus proche pas encore vue ; sinon devant soi */
+  proposer() {
+    const E = this.E, P = E.place; if (!P || !P.rond || E.fondu) return null; const la = Q => this.aHeure(Q, Math.round(E.hb)), sens = Q => Math.abs(tour360(Math.atan2(Q.p[1] - P.p[1], Q.p[0] - P.p[0]) / RAD - E.l)) / 90, L = P.liens.filter(l => la(l.vers)); if (!L.length) return null
+    const note = l => sens(l.vers) + (l.vers.piece === P.piece ? 0 : 1.6) + .2 * Math.hypot(l.vers.p[0] - P.p[0], l.vers.p[1] - P.p[1]), mieux = A => A.sort((a, b) => note(a) - note(b))[0].vers, neuves = L.filter(l => !this.vus.has(l.vers.nom)); let B = null
+    if (neuves.length) B = mieux(neuves); else { const D = new Map([[P, 0]]), F = [P]; while (F.length && !B) { F.sort((a, b) => D.get(b) - D.get(a)); const x = F.pop(); if (x !== P && !this.vus.has(x.nom)) { B = x; break } for (const l of x.liens) if (la(l.vers)) { const d = D.get(x) + Math.hypot(l.vers.p[0] - x.p[0], l.vers.p[1] - x.p[1]); if (d < (D.get(l.vers) ?? 1e9)) { D.set(l.vers, d); F.push(l.vers) } } } }
+    if (!B) { B = mieux(L) } return { nom: B.nom, piece: B.piece, autre: B.piece !== P.piece }
+  }
+  /* part d'image abîmée (%, vides et surfaces étirées) à mi-chemin, dans la direction regardée : le pire des deux secteurs voisins. Au-delà du seuil, fondu */
+  trousVers(l, lacet) { if (!l.trous) return 0; const n = l.trous.length, x = ((lacet / 360 * n) % n + n) % n, i = Math.floor(x); return Math.max(l.trous[i], l.trous[(i + 1) % n]) }
+  enFondu(l, lacet) { return l.porte || this.trousVers(l, lacet) > (this.M.seuil ?? 2) }
+  /* chemin le plus court entre deux places ; à longueur voisine, celui qui évite les fondus */
+  route(a, b) { const D = new Map([[a, 0]]), av = new Map(), F = new Set([a]); while (F.size) { let m = null; for (const x of F) if (!m || D.get(x) < D.get(m)) m = x; F.delete(m); if (m === b) break; for (const l of m.liens) { if (!this.aHeure(l.vers, Math.round(this.E.hb))) continue; const w = Math.hypot(l.vers.p[0] - m.p[0], l.vers.p[1] - m.p[1]), d = D.get(m) + w + (this.enFondu(l, this.E.l) ? .6 : 0); if (d < (D.get(l.vers) ?? 1e9)) { D.set(l.vers, d); av.set(l.vers, { de: m, vers: l.vers, porte: l.porte, trous: l.trous, metres: w }); F.add(l.vers) } } } const R = []; let x = b; while (av.has(x) && x !== a) { const s = av.get(x); R.unshift(s); x = s.de } return x === a ? R : [] }
+  viserPas(s) { const E = this.E, a = Math.atan2(s.vers.p[1] - s.de.p[1], s.vers.p[0] - s.de.p[0]) / RAD; E.lb = E.l + tour360(a - E.l); E._l = E._l || 0 }
+  aller(nom, guide) { const E = this.E, P = this.points[nom]; if (!E.place || !P || E.marche || E.fondu || P === E.place) return false; const r = this.route(E.place, P); if (!r.length) return false; E.vl = E.vt = 0; E.guide = !!guide; if (guide) { this.viserPas(r[0]); E.tb = -7 } E.attente = r; E.zb = 1; this.planifier(); this.animer(); return true }
+  /* écran (pixels CSS) <-> espace */
+  projeter(p, cam = this.camera()) { const v = vers(cam.T, [p[0] - cam.p[0], p[1] - cam.p[1], p[2] - cam.p[2]]); if (v[0] <= .05) return null; const x = v[1] / v[0] / cam.tx * cam.cadre[0] + cam.cadre[2], y = v[2] / v[0] / cam.ty * cam.cadre[1] + cam.cadre[3]; return [(x + 1) / 2 * this.L / this.d, (1 - y) / 2 * this.H / this.d, v[0]] }
+  auSol(x, y) { const cam = this.camera(), nx = x * this.d / this.L * 2 - 1, ny = 1 - y * this.d / this.H * 2, d = depuis(cam.T, [1, (nx - cam.cadre[2]) / cam.cadre[0] * cam.tx, (ny - cam.cadre[3]) / cam.cadre[1] * cam.ty]); if (d[2] > -.02) return null; const k = (this.M.sol - cam.p[2]) / d[2]; return [cam.p[0] + d[0] * k, cam.p[1] + d[1] * k, k * Math.hypot(d[0], d[1])] }
+  /* où poser l'anneau d'une place voisine : sur elle, ou un peu plus loin dans la même direction si elle est trop près des pieds pour être vue */
+  repere(P) { const a = this.E.place.p, d = [P.p[0] - a[0], P.p[1] - a[1]], n = Math.hypot(...d) || 1, mini = (a[2] - this.M.sol) / Math.tan(borne(-this.couverture(this.E.place)[0] - 9, 12, 60) * RAD), k = Math.max(n, mini) / n; return [a[0] + d[0] * k, a[1] + d[1] * k] }
+  /* place visée quand on touche le sol : l'anneau sous le doigt, sinon la place la plus proche, à 1,8 m au plus */
+  viser(x, y) { const E = this.E; if (!E.place) return null; const s = this.auSol(x, y); if (!s || s[2] > 14) return null; let m = null, d0 = .7; for (const l of E.place.liens) { const r = this.repere(l.vers), d = Math.hypot(r[0] - s[0], r[1] - s[1]); if (d < d0 && this.aHeure(l.vers, Math.round(E.hb))) { d0 = d; m = l.vers } } if (m) return m; d0 = 1.8; for (const P of Object.values(this.points)) { if (P.C) continue; const d = Math.hypot(P.p[0] - s[0], P.p[1] - s[1]); if (d < d0 && this.aHeure(P, Math.round(E.hb))) { d0 = d; m = P } } return m === E.place ? null : m }
+  /* anneaux au sol des places voisines, pour la page : contours en pixels CSS */
+  voisins() { const E = this.E; if (!E.place || E.fondu) return []; const cam = this.camera(); return E.place.liens.filter(l => this.aHeure(l.vers, Math.round(E.hb))).map(l => { const r = this.repere(l.vers), q = []; for (let i = 0; i < 28; i++) { const a = i / 28 * 2 * Math.PI, p = this.projeter([r[0] + .2 * Math.cos(a), r[1] + .2 * Math.sin(a), this.M.sol], cam); if (!p) return null; q.push(p) } return { nom: l.vers.nom, porte: l.porte, piece: l.vers.piece, autre: l.vers.piece !== E.place.piece, contour: q, centre: this.projeter([r[0], r[1], this.M.sol], cam), pres: r[2] } }).filter(Boolean) }
+  /* rond qui suit le curseur sur le sol, là où l'on peut aller */
+  curseur(x, y) { const E = this.E; if (!E.place || E.fondu || E.marche || E.attente) return null; const s = this.auSol(x, y); if (!s || !this.viser(x, y)) return null; const q = [], cam = this.camera(); for (let i = 0; i < 28; i++) { const a = i / 28 * 2 * Math.PI, p = this.projeter([s[0] + .13 * Math.cos(a), s[1] + .13 * Math.sin(a), this.M.sol], cam); if (!p) return null; q.push(p) } return q }
+
+  /* ---------------- gestes */
+  gestes() {
+    const z = this.o.gestes, s = { signal: this.fini.signal }, E = this.E, D = this.doigts = new Map(); let ecart = 0, zoom0 = 1, tap = null, dernier = null, vx = 0, vy = 0, quand = 0
+    const ici = e => { const r = this.toile.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }, deux = () => { const [a, b] = [...D.values()]; return [Math.hypot(a[0] - b[0], a[1] - b[1]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }
+    const glisser = (dx, dy) => {
+      const d = this.d
+      if (E.place && E.place.rond) { const k = 2 * Math.atan(this.demiBase(E.place)[0] / E.z) / RAD / (this.L / d); E.l -= dx * k; E.t += dy * k; this.borneRegard(); return [-k, k] }
+      const v = E.place ? E.place.vues[0] : this.tour[this.index(Math.round(E.a))].vues[0], x = E.px + dx * d, y = E.py + dy * d; E.ancre = null; const c = this.cadrePlat(v, E.z, x, y); E.px = c.x; E.py = c.y; if (E.place) return [0, 0]
+      if (!this.ferme && E.z < 1.05) { const k = this.n * .5 / Math.min(Math.max(this.L, this.H) / d, 1000), v = Math.abs(dy) >= Math.abs(dx); E.a = borne(E.a - (v ? dy : dx) * k, 0, this.n - 1); return v ? [0, -k] : [-k, 0] }
+      const trop = (x - c.x) / d, k = this.n * (this.ferme ? 1 / 3 : .9) / Math.min(this.L / d, 1000); E.a -= trop * k; if (!this.ferme) E.a = borne(E.a, 0, this.n - 1); return [Math.abs(trop) > Math.abs(dx) * .5 ? -k : 0, 0]
+    }
+    z.addEventListener('pointerdown', e => {
+      if (e.button || D.size > 1 || E.fondu) return; const p = ici(e); D.set(e.pointerId, p); try { z.setPointerCapture(e.pointerId) } catch (x) {} this.arreter(); E.repos = 0; vx = vy = 0; quand = e.timeStamp
+      if (D.size === 2) { [ecart] = deux(); zoom0 = E.z; tap = null } else tap = { x: p[0], y: p[1], t: e.timeStamp, bouge: false }; this.dire('touche'); this.animer()
+    }, s)
+    z.addEventListener('pointermove', e => {
+      const av = D.get(e.pointerId); if (!av) return; const p = ici(e), dx = p[0] - av[0], dy = p[1] - av[1]
+      if (D.size === 2) { const [, cx0, cy0] = deux(); D.set(e.pointerId, p); const [r, cx, cy] = deux(); if (ecart > 10) { this.zoomer(zoom0 * r / ecart, cx * this.d, cy * this.d); E.z = E.zb; E._z = 0; if (E.ancre) { const c = this.cadrePlat(E.place ? E.place.vues[0] : this.tour[this.index(Math.round(E.a))].vues[0]); E.px = E.ancre.x - E.ancre.u * c.s + (cx - cx0) * this.d; E.py = E.ancre.y - E.ancre.v * c.h + (cy - cy0) * this.d; E.ancre = null } else glisser(cx - cx0, cy - cy0) } return }
+      if (tap && !tap.bouge) { if (Math.hypot(p[0] - tap.x, p[1] - tap.y) < 6) return; tap.bouge = true; E.tire = true }
+      D.set(e.pointerId, p); const [kx, ky] = glisser(dx, dy), dt = Math.max(1, e.timeStamp - quand) / 1000; quand = e.timeStamp; const f = Math.min(1, dt / .05); vx = mele(vx, dx / dt * kx, f); vy = mele(vy, dy / dt * ky, f); this.animer()
+    }, s)
+    const lever = e => {
+      if (!D.has(e.pointerId)) return; D.delete(e.pointerId); if (D.size) { tap = null; return } E.tire = false; if (e.timeStamp - quand > 90) vx = vy = 0
+      if (!E.place) this.caler(tap && tap.bouge ? borne(this.ferme ? vx : vx + vy, -this.n * .9, this.n * .9) : 0); else if (tap && tap.bouge && E.place.rond) { E.vl = borne(vx, -220, 220); E.vt = borne(vy, -120, 120) }
+      if (tap && !tap.bouge && e.type === 'pointerup' && e.timeStamp - tap.t < 500) {
+        const x = tap.x, y = tap.y, but = this.viser(x, y)
+        if (but && this.aller(but.nom)) dernier = null
+        else if (dernier && e.timeStamp - dernier.t < 330 && Math.hypot(x - dernier.x, y - dernier.y) < 34) { this.zoomer(E.zb > 1.05 ? 1 : this.zoomMax(), x * this.d, y * this.d); dernier = null } else dernier = { x, y, t: e.timeStamp }
+      }
+      tap = null; this.animer()
+    }
+    z.addEventListener('pointerup', lever, s); z.addEventListener('pointercancel', lever, s)
+    z.addEventListener('wheel', e => { e.preventDefault(); if (E.fondu) return; this.arreter(); const [x, y] = ici(e); if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.ctrlKey) { glisser(-e.deltaX * .6, 0); clearTimeout(this.roue); this.roue = setTimeout(() => { if (!E.place) this.caler() }, 120); E.but = E.a; return this.animer() } if (!E.place && !this.ferme && !e.ctrlKey) { E.a = borne(E.a + borne(e.deltaY * (e.deltaMode ? 30 : 1), -160, 160) * this.n / 2600, 0, this.n - 1); E.but = E.a; clearTimeout(this.roue); this.roue = setTimeout(() => this.caler(), 160); return this.animer() } this.zoomer(E.zb * Math.exp(-borne(e.deltaY * (e.deltaMode ? 30 : 1), -160, 160) * (e.ctrlKey ? .01 : .0022)), x * this.d, y * this.d); if (!E.place) this.caler() }, { ...s, passive: false })
+    z.addEventListener('keydown', e => {
+      const c = { ArrowLeft: () => this.tourner(-1), ArrowRight: () => this.tourner(1), '+': () => this.zoomer(E.zb * 1.3), '=': () => this.zoomer(E.zb * 1.3), '-': () => this.zoomer(E.zb / 1.3), ArrowUp: () => { if (!E.place) return this.ferme ? this.zoomer(E.zb * 1.3) : this.tourner(2); const f = axes(E.l, 0); let m = null, k = .5; for (const l of E.place.liens) { const d = [l.vers.p[0] - E.place.p[0], l.vers.p[1] - E.place.p[1]], c = (d[0] * f[0] + d[1] * f[1]) / Math.hypot(...d); if (c > k) { k = c; m = l.vers } } if (m) this.aller(m.nom) }, ArrowDown: () => { if (!E.place) return this.ferme ? this.zoomer(E.zb / 1.3) : this.tourner(-2); this.tourner(12) } }[e.key]
+      if (c) { e.preventDefault(); this.dire('touche'); c() }
+    }, s)
+  }
+  /* pour les contrôles */
+  bilan() { const T = [...this.pieces.values()]; return { relief: this.G.relief, repli: this.sansRelief || null, images: this.images, textures: T.filter(p => p.tex).length, memoireMo: +(this.memoire / 1e6).toFixed(1), picMo: +((this.pic || 0) / 1e6).toFixed(1), limiteMo: this.o.memoire / 1e6, travailMo: +((this.G.relief ? this.G.fixe + (this.G.cibles ? this.G.cibles.octets : 0) : 0) / 1e6).toFixed(1), toileMo: +(this.toileOctets() / 1e6).toFixed(1), recuMo: Object.fromEntries(Object.entries(this.recu).map(([k, v]) => [k, +(v / 1e6).toFixed(2)])), plafondMo: this.o.plafond / 1e6, plan: Object.fromEntries(Object.entries(this.plan).map(([z, p]) => [z, `${p.prises}/${p.sur}, ${(p.permis / 1e6).toFixed(1)} sur ${(p.total / 1e6).toFixed(1)} Mo`])), echelle: this.ech, msParImage: +(this.duree || 0).toFixed(1), enCours: this.enCours + this.decodes + this.aPoser.length, avantPremiere: this.octetsAvant, erreurs: this.erreurs, genre: this.derniere && this.derniere.genre, a: this.E.a, zoom: this.E.z, zoomMax: this.zoomMax() } }
+  pixels() { this.peindre(); return this.G.lire(this.L, this.H) }
+}
+monde.Visite = { r: recevoir, manifeste: m => { manifeste = m }, lireManifeste: () => manifeste, ouvrir: (toile, o) => new Visite(toile, o) }
+})(window)
