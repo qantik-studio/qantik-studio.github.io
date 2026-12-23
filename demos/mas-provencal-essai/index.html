@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<base href="../mas-provencal-v3/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Essai de fluidité · Mas provençal</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>
+  /* Dégradé montré avant l'image d'ouverture : ciel, horizon et sol à la même place qu'elle */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(#b2d1e7 0%, #c9deec 16%, #7c96aa 19%, #5d664c 31%, #7f7a54 60%, #6c6844 100%); }
+  @media (orientation: portrait) { html, body { background: linear-gradient(#84b9e3 0%, #cadeed 26%, #6b87a0 29%, #47553f 36%, #8f8a66 55%, #585835 100%); } }
+  /* Cachée jusqu'à la première image complète (splat.js) : le décor arrive avant le nuage de points, le bien serait un trou noir */
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; visibility: hidden; transform-origin: 0 100%; }
+  canvas:active { cursor: grabbing; }
+  /* Image d'ouverture, posée sur la vue 3D : elle a le champ le plus large de la caméra de départ, « cover » la recadre comme elle (reglages.js) */
+  #attente { position: fixed; inset: 0; pointer-events: none; }
+  #attente img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #attente.cache { opacity: 0; visibility: hidden; transition: opacity .9s, visibility 0s .9s; }
+  #aide { position: fixed; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); margin: auto; width: fit-content; max-width: calc(100% - 68px);
+    font: 500 15px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; background: rgba(0, 0, 0, .65); text-align: center;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 10px 18px; border-radius: 22px;
+    pointer-events: none; transition: opacity .6s; }
+  #aide.cache { opacity: 0; }
+  #charge { position: fixed; left: 0; bottom: 0; height: 2px; width: 0; background: #fff; transition: width .3s, opacity .6s; }
+  /* Panneau de mesure de l'essai */
+  #panneau { position: fixed; left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top)); margin: auto; max-width: 380px; box-sizing: border-box; padding: 12px 14px;
+    font: 500 15px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #FFF8F3; background: rgba(6, 10, 20, .86); border-radius: 14px; pointer-events: none; }
+  #panneau .ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #panneau b { font-size: 22px; font-variant-numeric: tabular-nums; }
+  #panneau button { pointer-events: auto; font: inherit; font-weight: 600; color: #fff; background: linear-gradient(90deg, #841D40, #CC3150); border: 0; border-radius: 10px; padding: 11px 16px; min-height: 44px; touch-action: manipulation; }
+  #panneau button[disabled] { opacity: .55; }
+  #panneau table { width: 100%; margin-top: 10px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  #panneau th, #panneau td { text-align: right; padding: 5px 0; font-weight: 500; border-top: 1px solid rgba(255, 248, 243, .18); } #panneau th:first-child, #panneau td:first-child { text-align: left; }
+  #panneau thead th { border: 0; font-weight: 600; } #panneau p { margin: 8px 0 0; font-size: 13px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/", "@sparkjsdev/spark": "./lib/spark.module.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="vue" aria-label="Vue 3D, glisser pour tourner autour du bien"></canvas>
+<picture id="attente"><source media="(orientation: portrait)" srcset="attente_portrait.jpg?v=13cb2540"><img src="attente.jpg?v=b58e3aff" alt="" fetchpriority="high"></picture>
+<div id="aide" class="cache" role="status">Glissez pour tourner</div>
+<div id="charge"></div>
+<div id="panneau" hidden><div class="ligne"><span><b id="ips">–</b> images/s</span><button id="comparer">Comparer</button></div><div id="bilan"></div></div>
+<script>
+  // navigateur trop ancien pour la vue 3D, ou code de la vue qui n'arrive pas : l'image reste, avec une phrase
+  var ancien = !(HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))
+  function sansVue(texte) { var a = document.getElementById('aide'); a.textContent = texte; a.className = '' }
+  function incomplet() {
+    if (ancien) return
+    sansVue("La vue 3D n'a pas pu se charger. Touchez l'image pour réessayer")
+    addEventListener('pointerup', function () { location.reload() }, { once: true }) }
+  if (ancien) sansVue('Cet appareil ne peut pas afficher la vue 3D')
+</script>
+<script type="module" src="../mas-provencal-essai/splat.js?v=aea05f1f" onerror="incomplet()"></script>
+<script type="module" src="../mas-provencal-essai/mesure.js?v=761267f0"></script>
+</body>
+</html>
