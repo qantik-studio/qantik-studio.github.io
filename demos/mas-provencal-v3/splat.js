@@ -1,0 +1,203 @@
+// Vue 3D libre d'un bien en nuage de points : on tourne et on monte autour du bien, du doigt ou à la souris.
+// scene.json, écrit par scripts/assembler_v3.py (repère three.js, mètres, Y en haut) :
+//   splat, transform {position, quaternion, scale}, focale_entrainement (pixels), fov,
+//   cible [x, y, z], distance [min, départ, max], hauteur_deg [min, départ, max], azimut_depart_deg,
+//   hauteur_min [[distance, degrés], [distance, degrés]], portrait {clés de cadrage pour le téléphone tenu droit},
+//   sol_mesh (sol opaque), relief (paysage au loin et ciel), arbres (images d'arbres, facultatif), heures (maquette, facultatif)
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
+import { champ, flou, hauteurMin, resolution } from './reglages.js'
+
+const [cv, attente, aide, charge] = ['vue', 'attente', 'aide', 'charge'].map(i => document.getElementById(i))
+const Q = new URLSearchParams(location.search), deg = THREE.MathUtils.degToRad
+let minuterie, dirty = true
+const marque = () => { dirty = true }
+
+// Une phrase sur l'image d'ouverture, quand la vue 3D ne peut pas être montrée
+function note(texte, relance) {
+  clearTimeout(minuterie); attente.classList.remove('cache'); charge.style.opacity = 0
+  aide.textContent = texte; aide.classList.remove('cache')
+  if (relance) addEventListener('pointerup', () => location.reload(), { once: true })
+}
+const echec = e => { note("La vue 3D n'a pas pu se charger. Touchez l'image pour réessayer", true); throw e }
+const lire = (u, forme) => fetch(u).then(r => { if (!r.ok) throw Error(u + ' : ' + r.status); return r[forme]() })
+
+const S = await lire('scene.json', 'json').catch(echec)
+let renderer
+try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: true, powerPreference: 'high-performance' }) }
+catch (e) { note('Cet appareil ne peut pas afficher la vue 3D'); throw e }
+renderer.setClearColor(0x000000, 0)
+const scene = new THREE.Scene(), tl = new THREE.TextureLoader()
+const texture = async (u, reglage) => Object.assign(await tl.loadAsync(u), { colorSpace: THREE.SRGBColorSpace }, reglage)
+const NETTE = { generateMipmaps: false, minFilter: THREE.LinearFilter }
+
+// Fond en relief (au-delà du splat) : bande de panorama rendue avec sa profondeur. Le maillage est posé à la distance réelle de
+// chaque point vu depuis l'œil du rendu, la couleur y est reprojetée depuis cet œil : les collines gardent leur place quand on
+// tourne, pour le poids d'une image. Le ciel seul reste à l'infini.
+// Heures (maquette) : uMix fond la bande d'un moment dans celle du suivant, uT teinte le splat, le sol et les arbres.
+const REL = S.relief, uT = { value: new THREE.Vector3(1, 1, 1) }, aFond = { value: 0 }
+const uB = { tB: { value: null }, tB2: { value: null }, uMix: { value: 0 }, oeilB: { value: new THREE.Vector3(...REL.oeil) },
+  bP: { value: new THREE.Vector4(deg(REL.el[0]), deg(REL.el[1]), REL.h, REL.pad) } }
+const BANDE = `uniform sampler2D tB, tB2; uniform float uMix; uniform vec3 oeilB; uniform vec4 bP;
+  vec3 bande(vec3 p){ vec3 d = normalize(p - oeilB);
+    float u = atan(d.z, d.x) * 0.15915494 + 0.5, vb = clamp((asin(clamp(d.y, -1., 1.)) - bP.x) / (bP.y - bP.x), 0., 1.);
+    float H = bP.z + 2. * bP.w, moitie = step(0.5, u), y = moitie * H + bP.w + (1. - vb) * bP.z;
+    vec2 t = vec2(fract(u * 2.), 1. - y / (2. * H));
+    return uMix > 0. ? mix(texture2D(tB, t).rgb, texture2D(tB2, t).rgb, uMix) : texture2D(tB, t).rgb; }`
+const SOMMETS = 'varying vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }'
+
+// Ciel : un dôme qui suit la caméra, dessiné en premier. Donné à scene.background, ce panorama serait d'abord converti en cube,
+// bien plus lourd en mémoire graphique.
+async function cielDome(u) {
+  const t = await texture(u, { ...NETTE, wrapS: THREE.RepeatWrapping })
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ uniforms: { t: { value: t } }, side: THREE.BackSide, depthWrite: false, depthTest: false,
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.)).xyww; }',
+    fragmentShader: `uniform sampler2D t; varying vec3 vD;
+      void main(){ vec3 d = normalize(vD); gl_FragColor = vec4(texture2D(t, vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1., 1.)) * 0.31830989 + 0.5)).rgb, 1.);
+        #include <colorspace_fragment>
+      }` }))
+  m.renderOrder = -10; m.frustumCulled = false; m.name = 'ciel'; scene.add(m); marque()
+}
+
+async function reliefMaillage(o) {
+  const im = new Image(); im.src = o.prof
+  const [atlas] = await Promise.all([texture(o.atlas, NETTE), im.decode()]); uB.tB.value = atlas; aFond.value = 1
+  const c2 = document.createElement('canvas'); c2.width = o.nc; c2.height = o.nr
+  const g = c2.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const px = g.getImageData(0, 0, o.nc, o.nr).data
+  const nc = o.nc, nr = o.nr, pos = new Float32Array(nc * nr * 3), L = Math.log(o.dmax / o.dmin)
+  const E = o.oeil, eh = deg(o.el[1]), eb = deg(o.el[0]), [cx, cz] = S.sol_mesh.centre, bord = S.sol_mesh.fondu[1] + 11
+  for (let r = 0; r < nr; r++) {
+    const el = eh + (eb - eh) * (r * (o.h - 1) / (nr - 1) + 0.5) / o.h, ce = Math.cos(el), se = Math.sin(el)
+    for (let j = 0; j < nc; j++) {
+      const k = r * nc + j, q = px[k * 4] * 256 + px[k * 4 + 1], d = o.dmin * Math.exp(q / 65535 * L)
+      const th = ((Math.floor(j * o.w / nc) + 0.5) / o.w - 0.5) * 2 * Math.PI
+      let x = E[0] + d * ce * Math.cos(th), y = E[1] + d * se, z = E[2] + d * ce * Math.sin(th)
+      if (Math.hypot(x - cx, z - cz) < bord) y -= 0.4   // sous le sol opaque du proche, qui le recouvre
+      pos.set([x, y, z], k * 3)
+    }
+  }
+  const idx = new Uint32Array((nr - 1) * nc * 6); let n = 0
+  for (let r = 0; r < nr - 1; r++) for (let j = 0; j < nc; j++) {
+    const a = r * nc + j, b = r * nc + (j + 1) % nc, c = a + nc, d = b + nc; idx.set([a, c, b, b, c, d], n); n += 6 }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1))
+  const mat = new THREE.ShaderMaterial({ uniforms: uB, side: THREE.DoubleSide, vertexShader: SOMMETS,
+    fragmentShader: BANDE + `varying vec3 vP;
+      void main(){ gl_FragColor = vec4(bande(vP), 1.);
+        #include <colorspace_fragment>
+      }` })
+  const m = new THREE.Mesh(geo, mat); m.renderOrder = -2; m.frustumCulled = false; m.name = 'relief'; scene.add(m); marque()
+}
+
+// Sol opaque sous le splat : le relief réel, texturé par deux vues verticales projetées depuis leur point de prise (large et
+// proche). Vu de biais, l'herbe du splat est en partie transparente : derrière, on voit le vrai sol, plus le ciel.
+async function solMaillage(o) {
+  const net = { anisotropy: renderer.capabilities.getMaxAnisotropy() }
+  const [octets, tL, tP] = await Promise.all([lire(o.h, 'arrayBuffer'), texture(o.large, net), texture(o.proche, net)])
+  const h = new Int16Array(octets), n = o.n, R = (n - 1) * o.pas / 2
+  const geo = new THREE.PlaneGeometry(2 * R, 2 * R, n - 1, n - 1); geo.rotateX(-Math.PI / 2)
+  const p = geo.attributes.position
+  for (let k = 0; k < p.count; k++) {   // PlaneGeometry tourné : sommets par lignes de z croissant, colonnes de x croissant
+    const row = Math.floor(k / n), col = k % n
+    p.setXYZ(k, o.centre[0] - R + col * o.pas, h[row * n + col] / 100, o.centre[1] - R + row * o.pas)
+  }
+  geo.computeBoundingSphere()
+  const V = a => new THREE.Vector3(...a), pr = q => ({ e: V(q.oeil), a: V(q.avant), r: V(q.droite), u: V(q.haut), f: q.f })
+  const mat = new THREE.ShaderMaterial({ vertexShader: SOMMETS,
+    uniforms: { tL: { value: tL }, tP: { value: tP }, L: { value: pr(o.prises.large) }, P: { value: pr(o.prises.proche) }, teinte: uT,
+      c: { value: new THREE.Vector2(...o.centre) }, fondu: { value: new THREE.Vector2(...o.fondu) }, aFond, ...uB },
+    fragmentShader: BANDE + `struct Prise { vec3 e; vec3 a; vec3 r; vec3 u; float f; };
+      uniform sampler2D tL, tP; uniform Prise L, P; uniform vec3 teinte; uniform vec2 c, fondu; uniform float aFond; varying vec3 vP;
+      vec2 proj(Prise q){ vec3 d = vP - q.e; float z = dot(d, q.a); return vec2(.5 + q.f * dot(d, q.r) / z, .5 + q.f * dot(d, q.u) / z); }
+      void main(){
+        vec2 uP = proj(P), b = min(uP, 1. - uP);
+        vec3 col = mix(texture2D(tL, proj(L)).rgb, texture2D(tP, uP).rgb, smoothstep(0., .06, min(b.x, b.y))) * teinte;   // la vue proche, fondue vers ses bords
+        float r = length(vP.xz - c); if (r > fondu.y) discard;
+        gl_FragColor = vec4(mix(col, bande(vP), smoothstep(fondu.x, fondu.y, r) * aFond), 1.);   // vers le bord, fondu dans le paysage du lointain
+        #include <colorspace_fragment>
+      }`,
+  })   // opaque : dessiné avant le splat, qui n'écrit pas la profondeur (transparent, il recouvrait arbres et ombres)
+  const m = new THREE.Mesh(geo, mat); m.renderOrder = -1; m.name = 'sol'; scene.add(m); marque()
+}
+
+const camera = new THREE.PerspectiveCamera(S.fov, 1, 0.1, 70000)   // le relief va jusqu'aux monts lointains
+// À chaque mouvement, les points sont recopiés avec leur place par rapport à l'œil. En nombres courts (16 bits), chacun saute alors
+// d'un demi-pixel : les façades fourmillent. En nombres longs, non, pour 32 octets de plus par point (essais_v3b/lecteur/controle/scintille.py).
+// Il faut pour cela écrire 36 octets par pixel d'un coup : un appareil ancien qui ne sait pas le faire garde les nombres courts.
+function longs(g) {
+  const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f)
+  const T = [g.RGBA32UI, g.RGBA32UI, g.RGBA8].map((q, i) => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, q, 4, 4)
+    g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0 + i, g.TEXTURE_2D, t, 0); return t })
+  const oui = g.checkFramebufferStatus(g.FRAMEBUFFER) === g.FRAMEBUFFER_COMPLETE
+  g.deleteFramebuffer(f); T.forEach(t => g.deleteTexture(t)); renderer.resetState(); return oui
+}
+// Tri des points par profondeur devant la caméra, comme à l'entraînement. Par distance à l'œil (?radial=1, pour comparer), l'ordre
+// ne tiendrait mieux que si la caméra pivotait sur place : ici elle tourne toujours autour du bien.
+const spark = new SparkRenderer({ renderer, onDirty: marque, sortRadial: Q.get('radial') === '1', accumExtSplats: longs(renderer.getContext()) })
+scene.add(spark)
+const autre = /^[\w-]+\.spz$/.exec(Q.get('splat') ?? '')   // essais : ?splat=mini.spz, un fichier du même dossier et rien d'autre
+const splat = new SplatMesh({ url: autre?.[0] ?? S.splat, onProgress: e => { if (e.total) charge.style.width = (100 * e.loaded / e.total) + '%' } })
+splat.position.set(...S.transform.position); splat.quaternion.set(...S.transform.quaternion); splat.scale.setScalar(S.transform.scale ?? 1)
+scene.add(splat)
+
+const ctl = new OrbitControls(camera, cv), debout = matchMedia('(orientation: portrait)')   // même test que l'image d'attente
+ctl.enabled = false; ctl.enablePan = false; ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.rotateSpeed = 0.55; ctl.zoomSpeed = 0.6
+let touche = false, bas = deg(S.hauteur_deg[0])
+ctl.addEventListener('change', marque)
+ctl.addEventListener('start', () => { touche = true; aide.classList.add('cache') })
+// Cadrage de l'écran couché ou du téléphone tenu droit. Si l'écran tourne en cours de visite, le visiteur garde son angle.
+function cadrer() {
+  const C = debout.matches ? { ...S, ...S.portrait } : S, [dmin, d0, dmax] = C.distance
+  const az = touche ? ctl.getAzimuthalAngle() : deg(C.azimut_depart_deg), phi = touche ? ctl.getPolarAngle() : deg(90 - C.hauteur_deg[1])
+  ctl.target.set(...C.cible); ctl.minDistance = dmin; ctl.maxDistance = dmax; ctl.minPolarAngle = deg(90 - C.hauteur_deg[2])
+  camera.position.setFromSphericalCoords(d0, phi, az).add(ctl.target); ctl.update(); marque()
+}
+debout.addEventListener('change', cadrer); cadrer()
+
+const res = resolution(Math.min(devicePixelRatio || 1, 2))
+function taille() {
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return
+  renderer.setPixelRatio(res.dpr); renderer.setSize(w, h, false)
+  camera.aspect = w / h; camera.fov = champ(camera.aspect, S.fov); camera.updateProjectionMatrix()
+  spark.preBlurAmount = flou(cv.height, camera.fov, S.focale_entrainement); spark.blurAmount = 0   // blurAmount éclaircit chaque point élargi, preBlurAmount non
+  marque()
+}
+addEventListener('resize', taille); taille()
+
+let complet = false, pret = false, perdu = false, dessinee = false, avant = performance.now()
+function boucle(t) {
+  if (perdu) return
+  requestAnimationFrame(boucle)
+  const dt = t - avant; avant = t
+  if ((pret || !dessinee) && res.image(dt, dessinee)) taille()   // avant le dessin : redimensionner vide le canevas, qui clignoterait
+  // de près, la caméra reste plus haut : la limite suit la distance en douceur, l'amorti du geste continue par-dessus
+  bas += (deg(hauteurMin(ctl.getDistance(), S.hauteur_min)) - bas) * (1 - Math.exp(-Math.min(dt, 100) / 150))
+  ctl.maxPolarAngle = Math.PI / 2 - bas
+  const bouge = ctl.update(); dessinee = dirty || bouge
+  if (!dessinee) return
+  dirty = false; renderer.render(scene, camera)
+  if (complet && !pret && spark.activeSplats) ouvrir()   // points triés et dessinés une première fois
+}
+requestAnimationFrame(boucle)
+function ouvrir() {
+  pret = ctl.enabled = true; cv.style.visibility = 'visible'; attente.classList.add('cache'); charge.style.opacity = 0
+  aide.classList.remove('cache'); minuterie = setTimeout(() => aide.classList.add('cache'), 6000)
+}
+const arbres = S.arbres && import('./arbres.js').then(m => m.arbres({ ...S.arbres, relief: REL, sol: S.sol_mesh }, { THREE, scene, camera, uT, marque })).catch(e => console.warn('arbres du fond absents', e))
+Promise.all([splat.initialized, solMaillage(S.sol_mesh), reliefMaillage(REL), S.heures ? null : cielDome(REL.ciel), arbres]).then(() => { complet = true; marque() }).catch(echec)
+
+// Contexte graphique perdu (fréquent sur iPhone quand la page passe en arrière-plan) : l'image d'ouverture revient et la page se
+// recharge, une seule fois. Nouvelle perte dans les cinq minutes : on n'insiste pas, une phrase laisse le visiteur relancer.
+let relance = false
+function relancer() {
+  if (relance) return
+  if (document.hidden) return document.addEventListener('visibilitychange', relancer, { once: true })
+  relance = true; let recent = true
+  try { recent = Date.now() - (sessionStorage.getItem('relance') ?? 0) < 3e5; sessionStorage.setItem('relance', Date.now()) } catch {}
+  if (recent) note("La vue 3D s'est arrêtée. Touchez l'image pour la relancer", true); else location.reload()
+}
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); perdu = true; ctl.enabled = false; attente.classList.remove('cache'); aide.classList.add('cache'); setTimeout(relancer, 4000) })
+cv.addEventListener('webglcontextrestored', relancer)   // certains téléphones ne rendent jamais le contexte : d'où le délai ci-dessus
+
+window.__vue = { renderer, spark, splat, camera, ctl, scene, res, get pret() { return pret } }
+if (S.heures) import('./heures.js').then(m => m.heures(S.heures, { THREE, scene, splat, uB, uT, marque }))

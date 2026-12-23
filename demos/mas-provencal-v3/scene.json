@@ -1,0 +1,151 @@
+{
+ "splat": "mas.spz",
+ "transform": {
+  "position": [
+   10.0,
+   0,
+   11.0
+  ],
+  "quaternion": [
+   -0.7071067811865476,
+   0,
+   0,
+   0.7071067811865476
+  ],
+  "scale": 1
+ },
+ "fov": 55,
+ "focale_entrainement": 1400,
+ "cible": [
+  0.84,
+  3.23,
+  7.87
+ ],
+ "distance": [
+  34,
+  82,
+  90
+ ],
+ "hauteur_deg": [
+  8,
+  12.5,
+  28
+ ],
+ "azimut_depart_deg": -41.3,
+ "hauteur_min": [
+  [
+   45,
+   18
+  ],
+  [
+   80,
+   8
+  ]
+ ],
+ "portrait": {
+  "cible": [
+   -1.55,
+   3,
+   -1.25
+  ],
+  "distance": [
+   34,
+   80,
+   90
+  ],
+  "hauteur_deg": [
+   8,
+   16,
+   28
+  ],
+  "azimut_depart_deg": -41.3
+ },
+ "sol_mesh": {
+  "n": 132,
+  "pas": 2.0,
+  "centre": [
+   10.0,
+   11.0
+  ],
+  "large": "sol_large.jpg",
+  "proche": "sol_proche.jpg",
+  "h": "sol_h.bin",
+  "prises": {
+   "large": {
+    "oeil": [
+     10.0,
+     150.0,
+     11.0
+    ],
+    "avant": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "droite": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "haut": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "f": 0.5725190839694656
+   },
+   "proche": {
+    "oeil": [
+     10.0,
+     70.0,
+     11.0
+    ],
+    "avant": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "droite": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "haut": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "f": 0.7
+   }
+  },
+  "fondu": [
+   106,
+   118
+  ]
+ },
+ "relief": {
+  "atlas": "relief_bande.jpg",
+  "prof": "relief_prof.png",
+  "ciel": "ciel.jpg",
+  "oeil": [
+   10.0,
+   26.0,
+   11.0
+  ],
+  "el": [
+   -16.0,
+   13.0
+  ],
+  "h": 660,
+  "w": 8192,
+  "pad": 4,
+  "nc": 1024,
+  "nr": 83,
+  "dmin": 60.0,
+  "dmax": 60000.0
+ },
+ "arbres": {
+  "atlas": "arbres.webp",
+  "liste": "arbres.json"
+ }
+}
