@@ -19,10 +19,10 @@ img,video{display:block;max-width:100%}
 .hd{position:fixed;inset:0 0 auto;height:var(--hh);display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);z-index:50;color:#fff;mix-blend-mode:difference;pointer-events:none}
 .hd>*{pointer-events:auto}
 .logo{font-weight:800;font-size:22px;letter-spacing:-.04em}
-.burger{width:48px;height:48px;border-radius:99px;border:1.5px solid currentColor;background:none;color:inherit;display:grid;place-items:center;cursor:pointer;transition:transform .5s var(--ease)}
+.burger{width:48px;height:48px;border-radius:99px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer;transition:transform .5s var(--ease)}
 .burger:hover{transform:scale(1.06)}.burger:active{transform:scale(.94)}
-.burger i{display:block;width:18px;height:1.5px;background:currentColor;box-shadow:0 -5px 0 currentColor,0 5px 0 currentColor;transition:.4s var(--ease)}
-body.menu .burger i{box-shadow:none;transform:rotate(45deg)}body.menu .burger i::after{content:"";display:block;height:1.5px;background:currentColor;transform:rotate(90deg)}
+.burger i{display:block;width:20px;height:2px;border-radius:1px;background:currentColor;box-shadow:0 -6px 0 currentColor,0 6px 0 currentColor;transition:.4s var(--ease)}
+body.menu .burger i{box-shadow:none;transform:rotate(45deg)}body.menu .burger i::after{content:"";display:block;height:2px;border-radius:1px;background:currentColor;transform:rotate(90deg)}
 
 /* menu plein écran */
 .nav{position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--hh) + 20px) var(--pad) 40px;clip-path:circle(0 at calc(100% - var(--pad) - 24px) 36px);transition:clip-path .75s var(--ease-in),visibility 0s linear .75s;visibility:hidden}
@@ -320,7 +320,7 @@ body.pret .dframe iframe{opacity:1}body.pret .dload{opacity:0}
 .fb .cta::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(163,255,18,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .9s var(--ease)}
 .fb .cta:hover::after{transform:translateX(120%)}
 .fb.sombre .cta{background:#fff;color:#000}
-.fb .burger{width:44px;height:44px;border-width:1.2px;flex:none}
+.fb .burger{width:44px;height:44px;flex:none}
 .hd{display:none}
 .dots{mix-blend-mode:normal}.dots a{background:#000;opacity:.25}.dots a.on{opacity:.9}
 .hero.vu~.dots a,.dots a{box-shadow:0 0 0 1px rgba(255,255,255,.6)}

@@ -267,7 +267,8 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
 // l'élément redevient normal. Rien si l'utilisateur réduit les animations.
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const els = [...document.querySelectorAll('.cat .md, .cat .tx, .faq-t, .faq-l > .faq-q, .dm-t, form.dm, .end.cta > h2, .end.cta > p.l, .end.cta .fin-etapes li')];
+  // sauf le formulaire de « Votre projet » : il est déjà à l'écran en haut de la page, l'arrivée y restait bloquée à mi-chemin (cadre pâle et rétréci)
+  const els = [...document.querySelectorAll('.cat .md, .cat .tx, .faq-t, .faq-l > .faq-q, .dm-t, form.dm:not(#vp), .end.cta > h2, .end.cta > p.l, .end.cta .fin-etapes li')];
   if (!els.length) return;
   if (tactile) { entrer(els); return; }
   const doux = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
