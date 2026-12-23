@@ -1091,6 +1091,12 @@ html.fin-vue .relance{opacity:0;visibility:hidden}
 .dm-m{margin-top:30px;font-size:15px;color:var(--mute)}
 .dm-m a{color:#0b0b0b;text-decoration:underline;text-underline-offset:3px}
 .dm{padding:clamp(22px,3vw,44px);border-radius:32px;background:#f6f6f3;border:1px solid #ececea}
+/* en tête de la première étape : composer son projet et voir le prix de départ tout de suite (23/12/2026) */
+.dm-cp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 24px;padding:20px 22px;border-radius:22px;background:#081226;color:#fff}
+.dm-cp h3{margin:0;font:600 23px/1.15 "Archivo","Instrument Sans",Geist,system-ui,sans-serif;letter-spacing:-.02em;color:#fff}
+.dm-cp p{margin:0;text-wrap:balance;font-size:15px;line-height:1.4;color:rgba(255,255,255,.8)}
+.dm-cp .btn{grid-column:2;grid-row:1/span 2;white-space:nowrap}
+@media (max-width:720px){.dm-cp{grid-template-columns:1fr;padding:18px}.dm-cp .btn{grid-column:1;grid-row:auto;margin-top:8px;justify-content:center}}
 .dm-f{border:0;padding:0;margin:0 0 24px;min-width:0}
 .dm legend{padding:0;margin-bottom:10px;font-size:14px;font-weight:650}
 .dm .qr-t span,.dm-x span{border-color:#dcdcd8;background:#fff;color:#0b0b0b}
@@ -1465,6 +1471,8 @@ button.btn{font-family:inherit}
 @supports (animation-timeline: view()){
  .defile{animation:defile-monte linear both;animation-timeline:view();animation-range:entry 0% entry 100%;animation-timing-function:cubic-bezier(.25,.7,.35,1)}
  .defile:is(.md,.sv-k,.offre,form){animation-name:defile-carte;transform-origin:50% 100%}
+ /* le formulaire est plus haut que l'écran : son arrivée se termine tôt, sinon il reste pâle jusqu'à toucher le haut */
+ .defile:is(form){animation-range:entry 0% entry 40vh}
  @keyframes defile-monte{from{opacity:.15;transform:translate3d(0,40px,0)}}
  @keyframes defile-carte{from{opacity:.3;transform:perspective(1400px) translate3d(0,80px,0) rotateX(12deg) scale(.9)}}
 }
