@@ -1,0 +1,56 @@
+/* Visite à points : charte Gravitik (Inter, noir, blanc, bordeaux et grenat), disposition reprise de la Villa Céleste.
+   Pas de flou derrière les panneaux : sur une vue 3D qui bouge, le téléphone le recalculerait à chaque image. */
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(/fonts/inter-latin-wght-normal.woff2) format("woff2"); }
+:root { --mute: #b5b5b5; --verre: rgba(14, 14, 16, .86); --bord: rgba(255, 255, 255, .16); --action: linear-gradient(105deg, #841d40, #cc3150); --ease: cubic-bezier(.22, 1, .36, 1);
+  --cote: max(12px, env(safe-area-inset-left)); --pied: calc(14px + env(safe-area-inset-bottom)); }
+#points, #lieux, #fiche { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+#points button, #lieux button, #fiche button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+#points :focus-visible, #lieux :focus-visible, #fiche :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#vue { transition: opacity .2s; }
+
+/* étiquettes : la pointe de la tige touche le lieu */
+#points { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#points .pt { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; will-change: transform; }
+.ouverte #points .pt.vu { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .3s; }
+#points .pt span { display: grid; place-items: center; min-height: 34px; padding: 0 14px; border-radius: 99px; background: #fff; color: #111; font-size: 14px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35); transition: background .25s; }
+#points .pt::before { content: ""; position: absolute; inset: -6px -8px 0; }   /* zone tactile : 66 px de haut, étiquette et tige comprises */
+#points .pt::after { content: ""; width: 2px; height: 26px; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, .4); }
+#points .pt:hover span, #points .pt:focus-visible span { background: var(--action); color: #fff; }
+
+/* barre des lieux */
+#lieux { position: fixed; left: 50%; bottom: var(--pied); transform: translateX(-50%); display: flex; gap: 2px; padding: 5px; border-radius: 99px; max-width: calc(100% - 2 * var(--cote)); box-sizing: border-box;
+  background: var(--verre); border: 1px solid var(--bord); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+#lieux button { min-height: 44px; padding: 0 18px; border-radius: 99px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; color: #dedede; white-space: nowrap; transition: background .3s, color .3s; }
+#lieux button:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+#lieux button[aria-pressed="true"] { color: #fff; background: var(--action); }
+
+/* fiche du lieu */
+#fiche { position: fixed; left: 50%; bottom: calc(var(--pied) + 70px); transform: translateX(-50%); width: min(420px, 100% - 2 * var(--cote)); box-sizing: border-box; padding: 16px 18px 15px;
+  border-radius: 20px; background: var(--verre); border: 1px solid var(--bord); box-shadow: 0 14px 40px rgba(0, 0, 0, .35); animation: monte .45s var(--ease); }
+#fiche[hidden] { display: none; }
+#fiche h2 { margin: 0; padding-right: 44px; font-size: 21px; font-weight: 750; letter-spacing: -.035em; line-height: 1.15; }
+#fiche p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #dedede; text-wrap: pretty; }
+#fiche dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 16px; margin: 13px 0 0; padding-top: 12px; border-top: 1px solid var(--bord); }
+#fiche dt { font-size: 12px; color: var(--mute); }
+#fiche dd { margin: 2px 0 0; font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+#fiche button { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border-radius: 99px; display: grid; place-items: center; transition: background .25s; }
+#fiche button:hover { background: rgba(255, 255, 255, .12); }
+#fiche button svg { width: 14px; height: 14px; display: block; }
+@keyframes monte { from { opacity: 0; translate: 0 12px; } }
+
+/* cachés tant que la vue 3D n'est pas là */
+#lieux, #fiche { visibility: hidden; }
+.ouverte #lieux, .ouverte #fiche { visibility: visible; }
+#aide { bottom: calc(var(--pied) + 74px) !important; }
+
+@media (min-width: 1100px) { #fiche { left: 28px; bottom: 28px; transform: none; width: 350px; } #lieux { bottom: 28px; } }
+@media (max-width: 480px) {
+  #lieux { left: var(--cote); right: var(--cote); transform: none; max-width: none; }
+  #lieux button { flex: 1 1 auto; padding: 0 6px; font-size: 13px; }
+  #points .pt span { font-size: 13px; padding: 0 12px; }
+}
+@media (max-width: 345px) { #lieux button { padding: 0 3px; font-size: 12px; } }
+/* téléphone couché : peu de hauteur, la fiche se range à gauche et la barre à droite */
+@media (max-height: 480px) and (orientation: landscape) { #fiche { left: var(--cote); bottom: var(--pied); transform: none; width: min(320px, 42%); } #fiche p { display: none; } #lieux { left: auto; right: var(--cote); transform: none; } #lieux button { padding: 0 12px; } }
+@media (prefers-reduced-motion: reduce) { #fiche { animation: none; } }
