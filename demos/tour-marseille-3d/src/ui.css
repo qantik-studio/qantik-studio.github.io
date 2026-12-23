@@ -4,7 +4,7 @@
 :root {
   --encre: #f6f1e8;
   --encre-douce: rgba(246, 241, 232, 0.62);
-  --encre-faible: rgba(246, 241, 232, 0.34);
+  --encre-faible: rgba(246, 241, 232, 0.77);
   --accent: #e3c08f;
   --verre: rgba(14, 16, 20, 0.38);
   --bord: rgba(246, 241, 232, 0.16);
@@ -172,7 +172,7 @@ body.mode-visite #regard-aide.visible { opacity: 1; }
 @media (max-width: 760px), (max-height: 520px) { #vue-note, body.mobile #vue-note { right: 12px; top: 62px; } }
 
 #fps { position: fixed; top: 12px; right: 14px; z-index: 30; font: 11px/1.4 ui-monospace, monospace; color: #cfe; background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 6px; display: none; white-space: pre; }
-#credits { position: fixed; right: 40px; bottom: 12px; z-index: 3; font-size: 9.5px; letter-spacing: 0.04em; color: rgba(246,241,232,.42); pointer-events: none; }
+#credits { position: fixed; right: 40px; bottom: 12px; z-index: 3; font-size: 9.5px; letter-spacing: 0.04em; color: rgba(246,241,232,.95); background:rgba(14,16,20,.78); padding:3px 6px; border-radius:5px; pointer-events: none; }
 body.mode-visite #credits { display: none; }
 
 @media (max-width: 760px) {

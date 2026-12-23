@@ -4,7 +4,7 @@
    composants « liquid glass » du marché (halo, ressort, projecteur), codées ici, sans dépendance. */
 :root{--accent:#ff6a2b;--ink:#121418;--mute:#5b6270;--line:rgba(18,20,24,.08);
   --glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.94);--sky1:#dfeefe;--sky2:#fbf4ea;
-  --ok:#1f9d61;--warn:#e8a200;--bad:#e5484d;--info:#3a7bf6;--r:22px;
+  --ok:#116b43;--warn:#e8a200;--bad:#b32135;--info:#3a7bf6;--r:22px;
   --sh:0 18px 40px -12px rgba(20,30,50,.22),0 2px 6px rgba(20,30,50,.06),inset 0 1px 0 rgba(255,255,255,.85);
   --spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1);
   --fd:"Unbounded","Plus Jakarta Sans",system-ui,sans-serif;--fb:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -125,7 +125,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   transition:transform .4s var(--spring),background .2s,box-shadow .3s,border-color .3s}
 .todo li button:hover{background:#fff;transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 30%,transparent);box-shadow:0 12px 24px -12px rgba(20,30,50,.3)}
 .todo li button:active{transform:scale(.97)}
-.todo .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font:600 14px var(--fd);transition:transform .4s var(--spring)}
+.todo .ic{color:#172541!important;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font:600 14px var(--fd);transition:transform .4s var(--spring)}
 .todo li button:hover .ic{transform:rotate(-6deg) scale(1.08)}
 .todo b{display:block;font-weight:700;font-size:14.5px;line-height:1.25}
 .todo span{display:block;font-size:12.5px;color:var(--mute)}
@@ -146,10 +146,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .tl{padding:10px 18px 10px 10px;display:flex;gap:14px;align-items:center;animation:rise .8s .18s var(--out) both}
 .tl .play{position:relative;width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;
   box-shadow:0 8px 18px -6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .45s var(--spring),background .3s}
-.tl .play:hover{background:var(--accent)}
+.tl .play:hover{background:#841d40}
 .tl .play:active{transform:scale(.9)!important}
 .tl .play svg{width:16px;height:16px;position:relative;z-index:1}
-.tl.playing .play{background:var(--accent)}
+.tl.playing .play{background:#841d40}
 .tl.playing .play::before,.tl.playing .play::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);animation:halo 1.8s var(--out) infinite}
 .tl.playing .play::after{animation-delay:.9s}
 .tl .body{flex:1}
@@ -241,7 +241,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .sheet:has(>.x) .side{max-height:min(56vh,520px)}
 .sheet.closed .side{max-height:0!important}
 .sheet:has(>.x) .side.two{grid-template-columns:minmax(300px,420px) 1fr}
-.lk{font-weight:700;color:var(--accent);padding:6px 4px;min-height:36px}
+.lk{font-weight:700;color:#841d40;padding:6px 4px;min-height:36px}
 .cmpbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:6px 8px 6px 14px;border-radius:14px;font-size:13px;font-weight:650;
   background:color-mix(in srgb,var(--accent) 10%,#fff);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);grid-column:1/-1}
 .plan{position:relative;margin:0 0 4px;display:flex;flex-direction:column}

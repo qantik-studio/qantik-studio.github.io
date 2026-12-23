@@ -187,17 +187,17 @@ function side() {
       <div class="ca"><div class="fig" id="ech" style="height:150px;position:relative"></div>
       <div class="legend" style="padding:6px 0 0"><span><i style="background:#f5b301"></i>Production</span><span><i style="background:#0f8b8d"></i>Consommation</span></div></div>
       <div class="cb"><dl class="rows"><dt>Produit depuis minuit</dt><dd>${nf(d.P)} kWh</dd><dt>Consommé</dt><dd>${nf(d.Cn)} kWh</dd><dt>Acheté au réseau</dt><dd>${nf(d.Cn - d.self)} kWh</dd></dl>
-      <p class="sec">Conseil du jour</p><ul class="todo"><li><button id="adv"><span class="ic" style="background:#fdecec;color:#e5484d">!</span><span><b>Chambre 3 climatisée porte-fenêtre ouverte</b><span>13 h – 18 h · environ 9 kWh perdus</span></span></button></li></ul></div>`;
+      <p class="sec">Conseil du jour</p><ul class="todo"><li><button id="adv"><span class="ic" style="background:#fdecec;color:#b32135">!</span><span><b>Chambre 3 climatisée porte-fenêtre ouverte</b><span>13 h – 18 h · environ 9 kWh perdus</span></span></button></li></ul></div>`;
     sideEl.innerHTML = html; sideEl._h = html; sideEl.classList.add('two'); sideEl.classList.remove('fresh'); sideEl.dispatchEvent(new CustomEvent('content')); chart(); $('#adv').onclick = () => { tl.play(false); pick({ kind: 'room', i: 4 }, true); };
   }
   if (mode === 'entretien') { const V = visibleT(), B = V.filter(blocks), O = V.filter(K => !done(K) && !blocks(K)), C = V.filter(done), mine = role !== 'gest';
     const item = K => { const E = EQ(K.eq), c = blocks(K) ? '#e5484d' : done(K) ? '#8a919c' : STK[K.statut][1];
-      return `<li><button data-k="${K.ref}"><span class="ic" style="background:color-mix(in srgb,${c} 15%,#fff);color:${c}">${blocks(K) ? '!' : done(K) ? '✓' : '•'}</span><span><b>${esc(E.c)} · ${esc(K.titre)}</b><span>${K.ref} · ${K.who ? esc(PEO[K.who][0]) : '<em style="color:#e5484d;font-style:normal">non assigné</em>'} · ${done(K) ? STK[K.statut][0].toLowerCase() : 'échéance ' + fEch(K.ech)}</span></span></button></li>`; };
+      return `<li><button data-k="${K.ref}"><span class="ic" style="background:color-mix(in srgb,${c} 15%,#fff);color:${c}">${blocks(K) ? '!' : done(K) ? '✓' : '•'}</span><span><b>${esc(E.c)} · ${esc(K.titre)}</b><span>${K.ref} · ${K.who ? esc(PEO[K.who][0]) : '<em style="color:#b32135;font-style:normal">non assigné</em>'} · ${done(K) ? STK[K.statut][0].toLowerCase() : 'échéance ' + fEch(K.ech)}</span></span></button></li>`; };
     const sub = role === 'presta' ? `Clim Services 13 · ${V.length ? V.length + ' intervention' + (V.length > 1 ? 's' : '') + ' à votre nom' : 'aucune intervention à votre nom'}` : B.length ? `${B.length} point${B.length > 1 ? 's' : ''} à régler avant l’arrivée des Keller, samedi 16 h` : 'Rien ne bloque l’arrivée des Keller, samedi 16 h';
     const html = `<h2>${role === 'presta' ? 'Vos interventions' : B.length ? 'Ce qui bloque la prochaine arrivée' : 'La villa est prête pour samedi'}</h2><p class="sub">${sub}</p>
       <p class="sec">Vue</p><div class="pills" id="role">${Object.entries(ROLES).map(([k, [n]]) => `<button data-r="${k}" class="${k === role ? 'on' : ''}">${n}</button>`).join('')}</div>
       <p class="note">${role === 'gest' ? 'Sophie Lambert : assigne, fixe les échéances, clôture.' : role === 'tech' ? 'Karim Benali : voit tout, traite ses tickets, signale.' : 'Clim Services 13 : ne voit que ses interventions, sans les données des voyageurs.'}</p>
-      ${B.length ? `<p class="sec" style="color:#e5484d">Bloque l’arrivée</p><ul class="todo">${B.map(item).join('')}</ul>` : ''}
+      ${B.length ? `<p class="sec" style="color:#b32135">Bloque l’arrivée</p><ul class="todo">${B.map(item).join('')}</ul>` : ''}
       ${O.length ? `<p class="sec">${mine ? 'Autres tickets' : 'À suivre'}</p><ul class="todo">${O.map(item).join('')}</ul>` : ''}
       ${C.length ? `<p class="sec">Terminés</p><ul class="todo">${C.map(item).join('')}</ul>` : ''}
       ${!V.length ? '<p class="note">Quand le gestionnaire vous assigne une intervention, elle apparaît ici avec son repère sur la maquette.</p>' : ''}`;
@@ -238,7 +238,7 @@ function ticketHTML(K) { const E = EQ(K.eq), g = role === 'gest', mineT = K.who 
   const rights = g ? '' : `<p class="note">${mineT ? 'Vous pouvez démarrer, terminer et commenter ce ticket.' : 'Lecture et commentaires seulement : l’assignation et l’échéance sont réservées au gestionnaire.'}</p>`;
   return `<h2>${K.ref} · ${esc(E.t)}</h2><p class="sub">${esc(K.titre)}</p>${badge(STK[K.statut][0], STK[K.statut][1])} ${bl ? badge('Bloque l’arrivée', '#e5484d') : ''}
     ${g && !done(K) ? `<p class="sec">Assigner à</p><div class="pills" id="asg">${pillsA}</div><p class="sec">Échéance</p><div class="pills" id="ech">${pillsE}</div>` : ''}
-    ${bl && late(K) ? `<p class="note" style="color:#e5484d;font-weight:700">Échéance après l’arrivée des Keller : ${esc(E.c)} ne serait pas prêt à leur arrivée.</p>` : ''}${rights}
+    ${bl && late(K) ? `<p class="note" style="color:#b32135;font-weight:700">Échéance après l’arrivée des Keller : ${esc(E.c)} ne serait pas prêt à leur arrivée.</p>` : ''}${rights}
     <dl class="rows"><dt>Assigné à</dt><dd>${K.who ? esc(PEO[K.who][0]) : 'personne'}</dd><dt>Échéance</dt><dd>${fEch(K.ech)}</dd><dt>Priorité</dt><dd>${K.prio}</dd>${role !== 'presta' && K.cost ? `<dt>Coût habituel</dt><dd>${eur(K.cost)}</dd>` : ''}</dl>
     <div class="acts">${acts.join('')}</div>
     <p class="sec">Historique</p><ul class="todo hist">${[...K.hist].reverse().map(([w, who, t]) => `<li><span class="hi"><b>${esc(t)}</b><span>${w} · ${esc(PEO[who][0])}</span></span></li>`).join('')}</ul>

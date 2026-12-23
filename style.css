@@ -445,7 +445,7 @@ body.menu .tuiles{opacity:1;transform:none;transition:opacity .6s .35s,transform
 /* bouton qui donne envie : dégradé violet → bordeaux qui ondule, reflet qui passe */
 .btn.brille{border:0;color:#fff;background:var(--action);background-size:220% 100%;animation:ondule 5s ease-in-out infinite alternate;
   box-shadow:0 0 0 1px rgba(255,255,255,.3),0 12px 40px -12px rgba(204,49,80,.55)}
-.btn.brille::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-130%);animation:reflet 3.8s var(--ease) infinite 1.2s;pointer-events:none}
+.btn.brille::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.045) 50%,transparent 65%);transform:translateX(-130%);animation:reflet 3.8s var(--ease) infinite 1.2s;pointer-events:none}
 @keyframes ondule{to{background-position:100% 0}}@keyframes reflet{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 :not(.on-dark)>.row>.btn.brille,.page .btn.brille{background:var(--action);color:#fff}
 
@@ -482,7 +482,7 @@ body.menu .haut,html.essai-ouvert .haut{opacity:0;pointer-events:none}
 .etapes{list-style:none;padding:0;margin:44px 0 0;display:grid;gap:14px;max-width:880px;counter-reset:none}
 .etapes li{display:flex;gap:22px;align-items:flex-start;padding:24px 26px;border-radius:24px;background:#fff;border:1px solid var(--line);transition:transform .5s var(--ease),box-shadow .5s}
 .etapes li:hover{transform:translateX(6px);box-shadow:0 20px 50px -30px rgba(17,36,74,.45)}
-.etapes .n{flex:none;width:46px;height:46px;border-radius:99px;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--violet),#2c4f8a 60%,#ff94a2)}
+.etapes .n{flex:none;width:46px;height:46px;border-radius:99px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--action)}
 .etapes h2{font-size:clamp(20px,2vw,26px);letter-spacing:-.03em;margin:0 0 6px}
 .etapes p{color:var(--mute);margin:0;max-width:56ch}
 .delais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}
@@ -516,17 +516,17 @@ body.menu .tuile img{animation:lent 9s ease-in-out infinite alternate}
 /* ======== 12/12 (4) : bordeaux pour tous les boutons, violet adouci, sans points décoratifs ======== */
 :root{--violet:#11244a;--violet-doux:#95b6ff}
 .btn,.on-dark .btn,.offre>.btn,.offre.avant>.btn,.fb .cta,.fb.sombre .cta{background:var(--action);border-color:#cc3150;color:#fff;text-shadow:none}
-.btn.o{background:transparent;border-color:currentColor;color:var(--ink)}
+.btn.o{background:transparent;border-color:currentColor;color:var(--ink);transition-property:transform,box-shadow,border-color}
 .on-dark .btn.o{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
 .btn.o:hover,.on-dark .btn.o:hover{background:var(--action);border-color:#cc3150;color:#fff}
 .btn:hover{box-shadow:0 10px 30px -12px rgba(132,29,64,.55)}
 .btn.brille,:not(.on-dark)>.row>.btn.brille,.page .btn.brille{background:var(--action);background-size:100% 100%;color:#fff;border:0}
-.fb .cta::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%)}
+.fb .cta::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.045) 50%,transparent 70%)}
 .dock a.d{background:var(--action);color:#fff}
 .offre .ap span::before{display:none}
 .ecran .pastille::before,.media .live::before,.soon::before{content:none!important;display:none!important}
 .ecran .pastille{gap:0}
-.btn::before{background:radial-gradient(120px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.45),transparent 70%)}
+.btn::before{background:radial-gradient(120px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.025),transparent 70%)}
 .btn.o::before,.on-dark .btn.o::before{background:radial-gradient(120px circle at var(--mx,50%) var(--my,50%),rgba(204,49,80,.25),transparent 70%)}
 
 /* écrans inclinés interactifs sur chaque section (comme l'accueil) : la démo penche vers le texte, suit le pointeur,
@@ -1597,7 +1597,7 @@ button.btn{font-family:inherit}
 .et-js .et+.et{margin-top:0}
 .et-h{margin:0 0 24px}.et-h button{scroll-margin-top:calc(var(--hh) + 24px)}
 .et-h ol{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.et-h button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#8a8a85;text-align:left;cursor:pointer}
+.et-h button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#62625d;text-align:left;cursor:pointer}
 .et-h button span{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:99px;background:#e4e4df;color:#55554f;font-size:13px;font-weight:700;transition:background .3s,color .3s}
 .et-h li.ici button,.et-h li.fait button{color:#0b0b0b}
 .et-h li.ici span{background:#0b0b0b;color:#fff}
@@ -1830,7 +1830,7 @@ h1,h2,main h1,main :is(.blk,.cat,.sv,.fd,.end,.g-promo,.g-options,.page)>h2,main
 :where(.cube) path[fill="#3F7BFF"]{fill:#11244a}
 :where(.on-dark,.nav,.sombre) :where(.cube) path[fill="#3F7BFF"]{fill:#4470b4}
 .ft-logo .cube path:last-child{fill:var(--fluo)}
-.nav .btn.o:focus-visible{outline-color:#95b6ff}
+.nav .btn.o:focus-visible,main .on-dark .btn.o:focus-visible{outline-color:#95b6ff}
 /* 22/12/2026 · accueil sur téléphone : le contenu était centré dans une hauteur fixe, et sur un écran peu haut (Safari avec
    ses barres, Instagram) le titre ne passe plus sous le menu : l'écran grandit avec son contenu, les espaces se resserrent */
 @media (max-width:900px){.hero.hx{height:auto;min-height:100svh}}
@@ -1858,3 +1858,6 @@ h1,h2,main h1,main :is(.blk,.cat,.sv,.fd,.end,.g-promo,.g-options,.page)>h2,main
 /* Le titre passe de l'ivoire au rose sur les deux derniers mots. */
 .hero.hx h1 .w:last-child>span{background-image:linear-gradient(100deg,#ffc9cb,var(--fluo))}
 @media (forced-colors:active){.hero.hx h1 .w>span{color:CanvasText!important}}
+
+/* Double contour pour les actions sur fond clair, sombre ou photographique. */
+.btn:focus-visible,.g-btn:focus-visible,.fb .cta:focus-visible{outline:3px solid #060a14;outline-offset:3px;box-shadow:0 0 0 4px #fff}

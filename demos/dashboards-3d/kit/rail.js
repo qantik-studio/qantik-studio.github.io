@@ -126,32 +126,32 @@ body.r-pret #rail{transition:width .28s cubic-bezier(.3,.7,.2,1),transform .28s 
 .r-top{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 16px;min-height:58px}
 .r-top img{width:28px;height:28px;flex:none;border-radius:8px}
 .r-top b{font:600 15px Archivo,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
-.r-ico{margin-left:auto;width:32px;height:32px;display:grid;place-items:center;border:0;background:none;border-radius:9px;color:#6b7383;cursor:pointer}
+.r-ico{margin-left:auto;width:32px;height:32px;display:grid;place-items:center;border:0;background:none;border-radius:9px;color:#586275;cursor:pointer}
 .r-ico:hover{background:rgba(30,45,70,.07);color:#18202e}
 .r-ws{margin:0 12px 12px;padding:0 6px;white-space:nowrap}
-.r-ws strong{display:block;font:600 18px/1.3 Archivo,system-ui,sans-serif;letter-spacing:-.02em}.r-ws span{font-size:11.5px;color:#6b7383}
+.r-ws strong{display:block;font:600 18px/1.3 Archivo,system-ui,sans-serif;letter-spacing:-.02em}.r-ws span{font-size:11.5px;color:#586275}
 .r-find{position:relative;margin:0 12px 6px}
-.r-find svg{position:absolute;left:10px;top:9px;width:16px;height:16px;color:#6b7588}
+.r-find svg{position:absolute;left:10px;top:9px;width:16px;height:16px;color:#586275}
 .r-find input{width:100%;height:34px;border-radius:10px;border:1px solid transparent;background:rgba(30,45,70,.06);padding:0 10px 0 33px;font:inherit;color:inherit;outline:none}
 .r-find input:focus{background:#fff;border-color:#060a14;box-shadow:0 0 0 3px rgba(8,18,38,.1)}
 .r-nav{flex:1;overflow:auto;padding:2px 8px 10px;scrollbar-width:thin}
 .r-g{margin-top:10px}
-.r-h{display:flex;justify-content:space-between;padding:6px 10px 4px;font-size:12px;font-weight:500;color:#717b8d;white-space:nowrap}
+.r-h{display:flex;justify-content:space-between;padding:6px 10px 4px;font-size:12px;font-weight:500;color:#586275;white-space:nowrap}
 .r-i{display:flex;align-items:center;gap:11px;width:100%;padding:7px 10px;border-radius:10px;color:#3b4454;text-decoration:none;white-space:nowrap;border:0;background:none;font:inherit;cursor:pointer;text-align:left}
 .r-i:hover{background:rgba(30,45,70,.06);color:#18202e}
 .r-i.on{background:#060a14;color:#fff;font-weight:550}
 .r-i.on svg{color:#ff94a2}.r-i.on small{color:rgba(255,255,255,.7)}
 .r-i .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.r-i small{display:block;font-size:11px;font-weight:400;color:#6b7588}
+.r-i small{display:block;font-size:11px;font-weight:400;color:#586275}
 .r-b{font-size:11px;font-weight:700;color:#fff;background:#c5312a;border-radius:9px;padding:1px 7px;font-variant-numeric:tabular-nums}
-.r-i.more{color:#6b7383}.r-i.more svg{transition:transform .2s}.r-g.ouvert .r-i.more svg{transform:rotate(180deg)}
+.r-i.more{color:#586275}.r-i.more svg{transition:transform .2s}.r-g.ouvert .r-i.more svg{transform:rotate(180deg)}
 .r-i.cache{display:none}.r-g.ouvert .r-i.cache{display:flex}
-.r-rien{margin:14px 18px;color:#6b7383}.r-nav.filtre .r-i.cache{display:flex}.r-nav.filtre .r-i.more{display:none}.r-i.non{display:none!important}
+.r-rien{margin:14px 18px;color:#586275}.r-nav.filtre .r-i.cache{display:flex}.r-nav.filtre .r-i.more{display:none}.r-i.non{display:none!important}
 .r-foot{padding:10px 12px 12px;border-top:1px solid rgba(30,45,70,.08)}
 .r-me{display:flex;align-items:center;gap:10px;padding:6px;border-radius:12px;white-space:nowrap}
 .r-av{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#060a14!important;background:#e8ebf2}
-.r-me strong{display:block;font-size:12.5px}.r-me span{font-size:11px;color:#6b7588}
-.r-demo{font-size:10.5px;color:#6b7588;padding:6px 6px 0;white-space:nowrap}
+.r-me strong{display:block;font-size:12.5px}.r-me span{font-size:11px;color:#586275}
+.r-demo{font-size:10.5px;color:#586275;padding:6px 6px 0;white-space:nowrap}
 #retour{position:absolute;left:var(--m,14px);top:var(--m,14px);z-index:6;height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 12px;border:0;border-radius:13px;background:#fff;
   color:#060a14;font:600 14px Geist,system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 24px rgba(20,30,55,.2);cursor:pointer;transition:background .2s,color .2s}
 #retour svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

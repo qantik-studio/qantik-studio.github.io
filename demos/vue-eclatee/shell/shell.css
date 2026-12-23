@@ -1,10 +1,10 @@
 /* Vue éclatée : interface commune (studio sombre, verre liquide sombre façon Apple, sans excès).
    Reprend l'esprit du kit des dashboards 3D (polices Unbounded + Plus Jakarta Sans, capsules en verre, ressorts,
    prefers-reduced-motion) transposé sur fond studio graphite : les métaux usinés ressortent mieux sur un fond sombre. */
-:root{--accent:#ff7a3d;--ink:#f3f4f6;--mute:#a1a7b1;--faint:#6d737d;--line:rgba(255,255,255,.08);--r:24px;
+:root{--accent:#ff7a3d;--ink:#f3f4f6;--mute:#e1e6ef;--faint:#d6dbe6;--line:rgba(255,255,255,.08);--r:24px;
   --spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1);
   --fd:"Unbounded","Plus Jakarta Sans",system-ui,sans-serif;--fb:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --gl1:rgba(255,255,255,.085);--gl2:rgba(255,255,255,.03);--glb:rgba(22,24,28,.5);
+  --gl1:rgba(255,255,255,.085);--gl2:rgba(255,255,255,.03);--glb:rgba(12,17,27,.88);
   --sh:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.28),0 24px 60px -26px rgba(0,0,0,.75),0 2px 8px rgba(0,0,0,.25);
   --sa:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -50,13 +50,13 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   transition:transform .45s var(--spring),background .3s,color .3s,box-shadow .3s,border-color .3s}
 .xv-btn svg{width:18px;height:18px;flex:none}
 .xv-btn::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
-  background:radial-gradient(110px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.22),transparent 65%)}
+  background:radial-gradient(110px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.06),transparent 65%)}
 @media (hover:hover){.xv-btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.2)}.xv-btn:hover::after{opacity:1}}
 .xv-btn:active{transform:scale(.95);transition-duration:.12s}
 .xv-btn.on{color:#15161a;background:linear-gradient(180deg,#fff,rgba(255,255,255,.82));border-color:#fff;
   box-shadow:inset 0 -1px 1px rgba(0,0,0,.12),0 8px 22px -10px rgba(255,255,255,.45)}
-.xv-btn.pri{color:#fff;border-color:color-mix(in srgb,var(--accent) 55%,#fff 10%);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 78%,#fff) 0%,var(--accent) 55%,color-mix(in srgb,var(--accent) 80%,#000) 100%);
+.xv-btn.pri{color:#0a0c12;border-color:color-mix(in srgb,var(--accent) 55%,#fff 10%);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 78%,#fff) 0%,var(--accent) 55%,color-mix(in srgb,var(--accent) 93%,#000) 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 4px color-mix(in srgb,var(--accent) 55%,#000 25%),0 10px 26px -10px color-mix(in srgb,var(--accent) 80%,transparent)}
 .xv-btn.pri::after{background:radial-gradient(110px circle at var(--mx,50%) var(--my,20%),rgba(255,255,255,.35),transparent 65%)}
 .xv-btn.ico{width:44px;padding:0}
@@ -131,7 +131,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ---------- Aide ---------- */
 .xv-hint{position:fixed;left:50%;bottom:calc(92px + var(--sa));transform:translateX(-50%);font-size:12.5px;font-weight:650;color:#d6d9de;padding:8px 16px;border-radius:99px;
-  background:rgba(16,17,20,.55);border:1px solid rgba(255,255,255,.08);white-space:nowrap;pointer-events:none!important;animation:xvHint .7s 1.2s var(--out) backwards;transition:opacity .6s,transform .6s var(--out)}
+  background:rgba(16,17,20,.86);border:1px solid rgba(255,255,255,.08);white-space:nowrap;pointer-events:none!important;animation:xvHint .7s 1.2s var(--out) backwards;transition:opacity .6s,transform .6s var(--out)}
 .xv-hint.gone{opacity:0;transform:translate(-50%,8px)}
 .xv-hint kbd{font:inherit;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.12)}
 
@@ -161,7 +161,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .xv-hint{max-width:calc(100vw - 24px);white-space:normal;text-align:center}
   .xv-bt .lg{display:none!important}.xv-bt .sh{display:block!important}
   .xv-brand{max-width:calc(100vw - 24px - 56px)}
-  .xv-home{display:inline-flex!important;position:fixed;right:12px;top:12px;width:48px;min-height:48px;border-radius:50%}
+  .xv-home{display:inline-flex!important;background-color:var(--glb);position:fixed;right:12px;top:12px;width:48px;min-height:48px;border-radius:50%}
   .xv-tools .xv-home2{display:none}
   .xv-tools .xv-btn{flex-direction:column;gap:2px;min-height:54px;font-size:11px;padding:0 4px;border-radius:22px}
   .xv-tools .xv-btn.pri{flex-direction:row;gap:6px;font-size:13px;flex:1.55 1 0;border-radius:999px}
