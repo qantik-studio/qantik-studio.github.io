@@ -1754,7 +1754,9 @@ main :is(.qui-q p,.fd-m,.fd-g){font-family:"Archivo","Instrument Sans",Geist,sys
   .pli-b .pli-i{display:block;width:14px;height:14px;transition:transform .3s cubic-bezier(.32,.72,0,1)}
   .pli-b .pli-i::before{left:3px;top:1px;width:6px;height:6px}
   .pli-b[aria-expanded=true] .pli-i{transform:rotate(180deg)}
-  .pli-u:not(.ouvert){display:none}
+  .pli-u:not(.ouvert),.pli-4:not(.ouvert) li:nth-child(n+5){display:none}
+  .g-n2 .g-niv ul.pli-4{margin-bottom:0}
+  .pli-q{margin-bottom:10px}
 }
 /* Grand écran (21/12/2026) : le haut de chaque page s'aligne sur la largeur utile des sections (1760 px) ; la page Tarifs garde sa largeur centrée */
 @media (min-width:901px){main>.page:not(.tarifs){padding-inline:max(var(--pad),calc((100vw - 1760px) / 2))}}

@@ -169,6 +169,7 @@ a.fi-cl{text-decoration:underline;text-underline-offset:3px}
 .fi-fige{margin-top:28px;padding:clamp(22px,3vw,40px);border-radius:28px;background:#060a14;color:#fff;max-width:1100px}
 .fi-fige p{margin:0;font-size:18px;line-height:1.55;color:rgba(255,255,255,.88)}
 .fi-fige p+p{margin-top:14px}
+.fi-fige ol+p{margin-top:22px}
 .fi-fige ol{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .fi-fige li{padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);line-height:1.5;color:rgba(255,255,255,.84);font-size:15.5px}
 .fi-fige li b{display:block;margin-bottom:4px;color:#fff;font-size:17px}

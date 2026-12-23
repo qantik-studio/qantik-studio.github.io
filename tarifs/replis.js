@@ -1,6 +1,6 @@
 /* Sur téléphone, des blocs secondaires se replient : on voit leur titre et une flèche, le contenu est à un toucher.
    Pages de détail : « Comment ça se passe », « Limites et options », « Quelle formule pour quel résultat ».
-   Accueil et page Tarifs : la liste de ce qui est compris dans chaque formule. Sur tablette et ordinateur, rien ne change. */
+   Accueil et page Tarifs : la liste de ce qui est compris dans chaque formule ; pour les grands projets, seulement après la quatrième phrase. Sur tablette et ordinateur, rien ne change. */
 (() => {
   let n = 0;
   const fleche = () => { const i = document.createElement('i'); i.className = 'pli-i'; i.setAttribute('aria-hidden', 'true'); return i; };
@@ -16,7 +16,7 @@
     b.addEventListener('click', () => b.setAttribute('aria-expanded', s.classList.toggle('ouvert')));
   }
 
-  const compris = document.querySelectorAll('.flotte #tarifs .offre ul, .flotte #tarifs .g-niv ul, .page.tarifs > .prix > .offre .inc');
+  const compris = document.querySelectorAll('.flotte #tarifs .offre ul, .page.tarifs > .prix > .offre .inc');
   if (compris.length) {
     compris.forEach(ul => {
       if (!ul.id) ul.id = 'pli-' + (++n);
@@ -28,6 +28,17 @@
       b.addEventListener('click', () => b.setAttribute('aria-expanded', ul.classList.toggle('ouvert')));
     });
   }
+
+  /* grands projets : les quatre premières phrases restent visibles, la suite est à un toucher */
+  document.querySelectorAll('.g-n2 .g-niv ul').forEach(ul => {
+    if (ul.children.length < 6) return;
+    if (!ul.id) ul.id = 'pli-' + (++n);
+    const b = document.createElement('button'), t = document.createElement('span');
+    b.type = 'button'; b.className = 'pli-b pli-q'; t.textContent = 'Voir toute la liste';
+    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', ul.id);
+    b.append(t, fleche()); ul.after(b); ul.classList.add('pli-4');
+    b.addEventListener('click', () => { const o = ul.classList.toggle('ouvert'); b.setAttribute('aria-expanded', o); t.textContent = o ? 'Réduire la liste' : 'Voir toute la liste'; });
+  });
 
   /* un lien vers un bloc replié l'ouvre */
   const ouvrir = () => {
