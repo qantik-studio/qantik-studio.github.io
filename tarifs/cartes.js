@@ -183,7 +183,7 @@ void main(){
     b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', ul.id);
     const t = document.createElement('span'); t.className = 'g-tt'; t.textContent = h.textContent.trim();
     const r = document.createElement('span'); r.className = 'g-res';
-    r.textContent = n + (n > 1 ? ' options' : ' option') + (prix.length ? ' · dès ' + String(Math.min(...prix)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + ' €' : '');
+    r.textContent = n + ' ' + gkT(n > 1 ? 'options' : 'option') + (prix.length ? ' · ' + gkT('dès {p}', { p: gkE(Math.min(...prix)).replace(/ /g, '\u00a0') }) : '');
     const ic = document.createElement('i'); ic.setAttribute('aria-hidden', 'true');
     b.append(t, r, ic); h.textContent = ''; h.append(b);
     g.classList.add('g-acc');

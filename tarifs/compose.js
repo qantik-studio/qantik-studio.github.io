@@ -3,12 +3,12 @@
 (() => {
   const b = document.querySelector('#compose'); if (!b) return;
   const liste = b.querySelector('.cp-r ul'), tot = b.querySelector('.cp-tot b'), mois = b.querySelector('.cp-mois'), go = b.querySelector('.cp-go');
-  const eur = n => n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' €';
+  const T = window.gkT || (s => s), eur = window.gkE || (n => n + ' €');
   // le prix monte ou descend jusqu'au nouveau total ; direct si l'utilisateur réduit les animations
   let affiche = 0, anim = 0, pret = false;
   function compter(but, vide) {
     cancelAnimationFrame(anim);
-    const fin = () => { affiche = but; tot.textContent = vide ? '– €' : eur(but); };
+    const fin = () => { affiche = but; tot.textContent = vide ? T('– €') : eur(but); };
     if (but === affiche || matchMedia('(prefers-reduced-motion: reduce)').matches) return fin();
     const de = affiche, t0 = performance.now(), d = 650;
     const pas = t => { const k = Math.min(1, Math.max(0, (t - t0) / d)); if (k === 1) return fin();
@@ -23,13 +23,13 @@
       const p = +i.dataset.p || 0, pm = +i.dataset.m || 0; s += p; m += pm;
       const li = document.createElement('li');
       li.innerHTML = '<span></span><span></span>';
-      li.children[0].textContent = i.dataset.n;
-      li.children[1].textContent = pm ? pm + ' € / mois' : (k ? '+ ' : '') + eur(p);
+      li.children[0].textContent = T(i.dataset.n);
+      li.children[1].textContent = pm ? T('{p} / mois', { p: eur(pm) }) : (k ? '+ ' : '') + eur(p);
       liste.append(li);
     });
-    if (choix.length < 2) liste.insertAdjacentHTML('beforeend', '<li class="vide">' + (choix.length ? 'Ajoutez autre chose si besoin.' : 'Ajoutez une ou plusieurs choses.') + '</li>');
+    if (choix.length < 2) liste.insertAdjacentHTML('beforeend', '<li class="vide">' + T(choix.length ? 'Ajoutez autre chose si besoin.' : 'Ajoutez une ou plusieurs choses.') + '</li>');
     compter(s, !choix.length);
-    mois.hidden = !m; mois.textContent = 'Puis ' + m + ' € / mois';
+    mois.hidden = !m; mois.textContent = T('Puis {p} / mois', { p: eur(m) });
     go.setAttribute('aria-disabled', choix.length ? 'false' : 'true'); go.parentElement.classList.toggle('cp-vide', !choix.length);
     // « formule » reste vide s'il y en a plusieurs : la demande part alors en « À la carte », avec le détail en tête du message
     try { if (choix.length) sessionStorage.setItem('gk-projet', JSON.stringify({ page: location.pathname, formule: f.length === 1 ? f[0] : '',

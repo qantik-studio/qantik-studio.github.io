@@ -18,6 +18,7 @@ const RACINE = path.resolve(path.dirname(new URL(import.meta.url).pathname.repla
 const BASE = 'https://gravitik.fr';
 // démo gérée dans une autre session : on la contrôle pour les secrets, pas pour le reste
 const DEMOS_A_PART = ['demos/visite-ultra/'];
+const empreintes = new Map(), empreinteDe = f => { if (!empreintes.has(f)) empreintes.set(f, crypto.createHash('sha256').update(execSync(`git show :"${f}"`, { cwd: RACINE })).digest('hex').slice(0, 8)); return empreintes.get(f); };
 const fichiers = execSync('git ls-files', { cwd: RACINE, encoding: 'utf8' }).split('\n').filter(Boolean);
 const lire = f => fs.readFileSync(path.join(RACINE, f), 'utf8');
 const problemes = [];
@@ -31,7 +32,8 @@ const existe = chemin => {
 };
 
 const sitemap = lire('sitemap.xml');
-const urlsSitemap = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
+// pages traduites (/en/, /es/, /de/, /it/) : écrites par outils/langues/genere.mjs, annoncées dans sitemap-langues.xml
+const urlsSitemap = new Set([...(sitemap + (fichiers.includes('sitemap-langues.xml') ? lire('sitemap-langues.xml') : '')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
 const pagesSite = fichiers.filter(f => f.endsWith('.html') && !f.startsWith('demos/'));
 const titres = {}, descriptions = {};
 
@@ -57,7 +59,7 @@ for (const f of pagesSite) {
     const abs = new URL(chemin, url).pathname;
     if (!existe(abs)) { signaler(f, 'ressource introuvable : ' + v); continue; }
     if (version && /^[0-9a-f]{8}$/.test(version)) {
-      const empreinte = crypto.createHash('sha256').update(execSync(`git show :"${abs.replace(/^\//, '')}"`, { cwd: RACINE })).digest('hex').slice(0, 8);
+      const empreinte = empreinteDe(abs.replace(/^\//, ''));
       if (empreinte !== version) signaler(f, `marqueur ?v= en retard pour ${chemin} (${version} au lieu de ${empreinte})`);
     }
   }
@@ -80,6 +82,7 @@ for (const f of pagesSite) {
   const h1 = (h.match(/<h1[\s>]/gi) || []).length;
   if (h1 !== 1) signaler(f, `${h1} titre(s) H1 (il en faut un)`);
   const canon = attr(h, /<link rel="canonical" href="([^"]+)"/i);
+  for (const [, v] of h.matchAll(/<link rel="alternate" hreflang="[^"]+" href="https:\/\/gravitik\.fr([^"]*)"/g)) if (!existe(v)) signaler(f, 'version dans une autre langue introuvable : ' + v);
   if (canon !== url) signaler(f, `canonical « ${canon} » au lieu de ${url}`);
   for (const p of ['og:title', 'og:description', 'og:image', 'og:url']) if (!h.includes(`property="${p}"`)) signaler(f, p + ' absent');
   if (!urlsSitemap.has(url)) signaler(f, 'page indexable absente du sitemap');
@@ -112,5 +115,7 @@ for (const f of fichiers) {
 }
 
 console.log(`Audit Gravitik : ${pagesSite.length} pages, ${urlsSitemap.size} URL dans le sitemap.`);
+// langues : simple information, une page française peut être publiée avant sa traduction
+try { if (fichiers.includes('outils/langues/genere.mjs')) console.log(execSync('node outils/langues/genere.mjs verifie', { cwd: RACINE, encoding: 'utf8' }).trim()); } catch (e) { signaler('langues', String(e.message).split('\n')[0]); }
 console.log(problemes.length ? `\n${problemes.length} point(s) à corriger :\n- ` + problemes.join('\n- ') : '\n✅ Aucun problème détecté.');
 if (problemes.length) process.exitCode = 1;

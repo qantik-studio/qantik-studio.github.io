@@ -1,5 +1,10 @@
 // Gravitik : barre flottante (repère qui glisse sous le lien survolé, compacte au défilement), fenêtre « Essayer en direct »
 // (toute démo /demo/<nom>/ s'ouvre par-dessus la page, sans la quitter), transitions douces. Sans dépendance.
+// Autres langues (23/12/2026) : /en/, /es/, /de/ et /it/ chargent d'abord leurs mots (window.GKT, écrits par
+// outils/langues/genere.mjs). gkT rend la phrase dans la langue de la page, gkE écrit un prix, gkL est la langue des dates.
+window.gkT = (s, v) => { let t = (window.GKT && GKT[s.replace(/\u00a0/g, ' ')]) || s; if (v) for (const k in v) t = t.replace('{' + k + '}', () => v[k]); return t; };
+window.gkL = { en: 'en-GB', es: 'es-ES', de: 'de-DE', it: 'it-IT' }[document.documentElement.lang] || 'fr-FR';
+window.gkE = n => { const c = s => String(n).replace(/\B(?=(\d{3})+$)/g, s); return gkL === 'en-GB' ? '€' + c(',') : c(gkL === 'fr-FR' ? ' ' : '.') + ' €'; };
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   if (document.body.classList.contains('demo')) return;
@@ -29,8 +34,15 @@
     }
   }
 
+  /* choix de la langue : un toucher ailleurs ou Échap referme la liste */
+  const lg = $('.lg');
+  if (lg) {
+    document.addEventListener('click', e => { if (lg.open && !lg.contains(e.target)) lg.open = false; });
+    lg.addEventListener('keydown', e => { if (e.key === 'Escape' && lg.open) { lg.open = false; lg.firstElementChild.focus(); } });
+  }
+
   /* menu Tarifs : au doigt, le premier toucher ouvre le panneau, le second suit le lien (à la souris, le survol suffit) */
-  const sm = $('#sm-tarifs'), lienT = fl && $('a[href="/tarifs/"]', fl);
+  const sm = $('#sm-tarifs'), lienT = fl && $('a[href$="/tarifs/"]', fl);
   if (sm && lienT) {
     let doigt = false;
     let delai = 0;
@@ -109,16 +121,19 @@
   const { demos, onglets = [] } = JSON.parse(data.textContent);
   /* 21/12/2026, Teddy : « Essayer en direct » ouvre d'abord « Que voulez-vous essayer ? », chaque démo mise en avant
      à un clic ; un petit bouton met la démo en plein écran */
-  const choixListe = [...onglets.map(([k, l]) => [k, l]), ['film', 'Film immersif']].filter(([k]) => demos[k]);
+  const choixListe = [...onglets.map(([k, l]) => [k, l]), ['film', gkT('Film immersif')]].filter(([k]) => demos[k]);
   const ech = document.createElement('div'); ech.className = 'ech';
-  const echT = document.createElement('p'); echT.className = 'ech-t'; echT.textContent = 'Que voulez-vous essayer ?';
+  const echT = document.createElement('p'); echT.className = 'ech-t'; echT.textContent = gkT('Que voulez-vous essayer ?');
   const echG = document.createElement('div'); echG.className = 'ech-g';
   choixListe.forEach(([k, l]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ech-c'; b.dataset.k = k;
     const im = document.createElement('img'); im.src = demos[k].p; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
     const t = document.createElement('span'); const bb = document.createElement('b'); bb.textContent = l; const sm = document.createElement('small'); sm.textContent = demos[k].t;
     t.append(bb); if (demos[k].t !== l) t.append(sm); b.append(im, t); echG.append(b); });
-  ech.append(echT, echG); $('.ef', dlg).before(ech);
-  const plein = document.createElement('button'); plein.type = 'button'; plein.className = 'plein'; plein.setAttribute('aria-label', 'Plein écran');
+  ech.append(echT, echG);
+  // les démos elles-mêmes restent en français : on le dit sur les pages traduites
+  if (gkL !== 'fr-FR') { const n = document.createElement('p'); n.className = 'ech-n'; n.textContent = gkT('Les démos sont en français pour le moment.'); echT.after(n); }
+  $('.ef', dlg).before(ech);
+  const plein = document.createElement('button'); plein.type = 'button'; plein.className = 'plein'; plein.setAttribute('aria-label', gkT('Plein écran'));
   plein.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   const ef0 = $('.ef', dlg), peutPlein = !!(ef0.requestFullscreen || ef0.webkitRequestFullscreen);
   if (peutPlein) $('.eh', dlg).append(plein);
@@ -162,14 +177,14 @@
   const charger = (k, delai = 420) => {
     const d = demos[k]; if (!d || k === courant) return; courant = k;
     dlg.classList.remove('pret'); ep.src = d.p; ep.alt = ''; fr.title = d.t; titre.textContent = d.t;
-    if (vp) { vp.hidden = !d.r; if (d.r) { vp.href = d.r; vp.setAttribute('aria-label', 'Le projet : ' + d.t + ', son prix'); } }
+    if (vp) { vp.hidden = !d.r; if (d.r) { vp.href = d.r; vp.setAttribute('aria-label', gkT('Le projet : {t}, son prix', { t: d.t })); } }
     if (d.v) { remplacer(); dlg.classList.add('film'); vid.src = etroit.matches && d.vm ? d.vm : d.v; vid.poster = d.p; vid.play().catch(() => {}); vid.oncanplay = () => dlg.classList.add('pret'); }
     else { dlg.classList.remove('film'); vid.pause(); vid.removeAttribute('src'); clearTimeout(minuteur);
       minuteur = setTimeout(() => { if (courant === k && ouvert) remplacer(d.u); }, delai); }
   };
   fr.addEventListener('load', surCharge);
   const montrerChoix = () => { clearTimeout(minuteur); remplacer(); vid.pause(); vid.removeAttribute('src'); courant = null;
-    dlg.classList.remove('pret', 'film'); dlg.classList.add('choix'); titre.textContent = 'Démo en direct'; if (vp) vp.hidden = true; };
+    dlg.classList.remove('pret', 'film'); dlg.classList.add('choix'); titre.textContent = gkT('Démo en direct'); if (vp) vp.hidden = true; };
   echG.addEventListener('click', e => { const b = e.target.closest('.ech-c'); if (!b) return; depuisChoix = true; dlg.classList.remove('choix'); charger(b.dataset.k, 250); });
   const ouvrir = (k, src) => {
     if (k !== 'choix' && !demos[k]) return false;
@@ -196,8 +211,8 @@
   dlg.addEventListener('click', e => { if (e.target === dlg) fermer(); });
   addEventListener('popstate', () => { if (ouvert) fermer(true); });
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="/demo/"], [data-essai]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const k = a.dataset.essai || (a.getAttribute('href').match(/^\/demo\/([\w-]+)\//) || [])[1];
+    const a = e.target.closest('a[href*="/demo/"], [data-essai]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const k = a.dataset.essai || (a.getAttribute('href').match(/^(?:\/[a-z]{2})?\/demo\/([\w-]+)\//) || [])[1];
     // source du mouvement : l'image de la carte touchée si elle en a une, sinon le bouton lui-même
     const sec = a.closest('section'), src = a.querySelector('.media,img,video') || a.closest('.card,.tuile,.ecran') || (sec && sec.querySelector('.media,.ecran')) || a;
     if (k && ouvrir(k, src)) { e.preventDefault(); document.body.classList.remove('menu'); }
@@ -219,13 +234,13 @@
       liens.forEach(x => x.toggleAttribute('aria-current', x === a));
       if (!doux) { sel.offsetWidth; sel.style.transition = ''; }
     };
-    const lien = h => liens.find(a => a.getAttribute('href') === h);
+    const page = location.pathname.replace(/^\/(en|es|de|it)(?=\/)/, ''), lien = h => liens.find(a => a.getAttribute('href').endsWith(h));
     let real = false;
     const ici = () => document.documentElement.classList.contains('essai-ouvert') ? dock.querySelector('a.e')
-      : location.pathname.startsWith('/tarifs') ? lien('/tarifs/')
-      : location.pathname.startsWith('/realisations') ? lien('/realisations/') : null;
+      : page.startsWith('/tarifs') ? lien('/tarifs/')
+      : page.startsWith('/realisations') ? lien('/realisations/') : null;
     const sec = document.getElementById('realisations');
-    if (sec && location.pathname === '/') new IntersectionObserver(es => es.forEach(e => { real = e.isIntersecting; placer(ici()); }), { rootMargin: '-40% 0px -40% 0px' }).observe(sec);
+    if (sec && page === '/') new IntersectionObserver(es => es.forEach(e => { real = e.isIntersecting; placer(ici()); }), { rootMargin: '-40% 0px -40% 0px' }).observe(sec);
     let retour;
     dock.addEventListener('pointerdown', e => { const a = e.target.closest('a'); if (!a) return; clearTimeout(retour); placer(a);
       if (a.classList.contains('d') || false) retour = setTimeout(() => placer(ici()), 1400); });
@@ -254,7 +269,7 @@ for (const f of document.querySelectorAll('form.qr')) {
   // qui surgit sans qu'on l'ait demandé)
   f.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => { t.placeholder = r.dataset.ex;
     if (matchMedia('(pointer: fine)').matches && !t.value) t.focus({ preventScroll: true }); }));
-  if (copie) copie.addEventListener('click', () => { (navigator.clipboard ? navigator.clipboard.writeText(mail) : Promise.reject()).then(() => { copie.textContent = 'Adresse copiée'; }, () => { copie.textContent = mail; }); });
+  if (copie) copie.addEventListener('click', () => { (navigator.clipboard ? navigator.clipboard.writeText(mail) : Promise.reject()).then(() => { copie.textContent = gkT('Adresse copiée'); }, () => { copie.textContent = mail; }); });
 }
 
 // fenêtre « maquette d'essai gratuite » (13/12 au soir, Teddy : « que le pop-up atterrisse au milieu d'un défilement,
@@ -357,7 +372,7 @@ for (const ft of document.querySelectorAll('.ft')) {
 for (const o of document.querySelectorAll('.tarifs .offre .opt')) {
   const n = o.querySelectorAll(':scope > label').length; if (n < 2) continue;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-b';
-  b.innerHTML = '<span>Ajouter des options</span><small>' + n + '</small><i aria-hidden="true"></i>';
+  b.innerHTML = '<span>' + gkT('Ajouter des options') + '</span><small>' + n + '</small><i aria-hidden="true"></i>';
   const ouvrir = v => { b.setAttribute('aria-expanded', v); o.classList.toggle('replie', !v); };
   ouvrir(!!o.querySelector('input:checked')); o.before(b);
   b.addEventListener('click', () => ouvrir(b.getAttribute('aria-expanded') !== 'true'));

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Residencia moderna, en 360° · demo · Gravitik</title><meta name="robots" content="noindex"><meta name="theme-color" content="#000000">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=f3e57330"><link rel="stylesheet" href="/langue.css?v=f41dd696"></head>
+<body class="demo"><header class="dbar"><a class="logo" href="/es/" aria-label="Gravitik, inicio"><svg class="cube" viewBox="19 13.5 62 72" aria-hidden="true" focusable="false"><path d="M50 15.8 78.1 32 50 48.2 21.9 32Z" fill="currentColor"/><path d="M20.4 34.3 48.4 50.9V83.3L20.4 67.1Z" fill="#9DA3AE"/><path d="M51.6 50.9 79.6 34.3V67.1L51.6 83.3Z" fill="#3F7BFF"/></svg><span>Gravitik</span></a><span class="dt">Residencia moderna</span>
+<a class="btn sm" href="/es/" id="fermer">Cerrar</a></header>
+<main class="dframe"><img src="/media/residence_d.webp" alt="" class="dposter" width="1280" height="720"><p class="dload">Cargando la demo</p>
+<iframe src="/demos/residence/" title="Residencia moderna, en 360°" allow="fullscreen; autoplay; xr-spatial-tracking" allowfullscreen></iframe></main>
+<script>const f=document.querySelector('iframe');f.addEventListener('load',()=>setTimeout(()=>document.body.classList.add('pret'),400));
+document.getElementById('fermer').addEventListener('click',e=>{if(document.referrer.startsWith(location.origin)&&history.length>1){e.preventDefault();history.back();}});</script>
+</body></html>

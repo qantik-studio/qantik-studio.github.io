@@ -49,3 +49,6 @@
 - [Garage Horizon](https://gravitik.fr/realisations/garage/) : l'atelier d'un garage en 3D, relié à son logiciel.
 - [Camping Les Pins Bleus](https://gravitik.fr/realisations/camping/) : arrivées, ménage et occupation en direct.
 - [Villa Solenne](https://gravitik.fr/realisations/villa/) : tickets, prestataires et échéances d'une location.
+
+## Langues
+- Le site existe en [français](https://gravitik.fr/), [anglais](https://gravitik.fr/en/), [espagnol](https://gravitik.fr/es/), [allemand](https://gravitik.fr/de/) et [italien](https://gravitik.fr/it/). Le français fait foi. Les démos sont en français.

@@ -2,5 +2,10 @@ User-agent: *
 Allow: /
 Disallow: /demos/
 Disallow: /demo/
+Disallow: /en/demo/
+Disallow: /es/demo/
+Disallow: /de/demo/
+Disallow: /it/demo/
 
 Sitemap: https://gravitik.fr/sitemap.xml
+Sitemap: https://gravitik.fr/sitemap-langues.xml

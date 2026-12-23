@@ -3,17 +3,17 @@
 (() => {
   let g = null, p = null;
   try { g = JSON.parse(sessionStorage.getItem('gk-retour')); p = JSON.parse(sessionStorage.getItem('gk-projet')); } catch (e) {}
-  if (!g || !/^\/(tarifs\/)?$/.test(g.page)) return;
+  if (!g || !/^\/((en|es|de|it)\/)?(tarifs\/)?$/.test(g.page)) return;
   const compose = g.zone === 'compose', choix = compose && p && Array.isArray(p.choix) ? p.choix : [];
   const total = choix.reduce((n, c) => n + (+c.p || 0), 0), mois = choix.reduce((n, c) => n + (+c.m || 0), 0);
-  const eur = n => n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' €';
-  const b = document.createElement('div'); b.className = 'rt'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Retour');
+  const T = window.gkT || (s => s), eur = window.gkE || (n => n + ' €');
+  const b = document.createElement('div'); b.className = 'rt'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', T('Retour'));
   b.innerHTML = '<p><b></b><span></span></p><a class="btn"><i aria-hidden="true">←</i><span></span></a>';
-  b.querySelector('b').textContent = compose ? 'Votre projet' : 'Grands projets';
-  b.querySelector('p span').textContent = !compose ? 'Essentiel, Commercialisation, Signature'
-    : choix.length ? [total ? 'À partir de ' + eur(total) : '', mois ? mois + ' € / mois' : ''].filter(Boolean).join(' + ') : 'Rien de choisi pour l’instant';
+  b.querySelector('b').textContent = T(compose ? 'Votre projet' : 'Grands projets');
+  b.querySelector('p span').textContent = !compose ? T('Essentiel, Commercialisation, Signature')
+    : choix.length ? [total ? T('À partir de {p}', { p: eur(total) }) : '', mois ? T('{p} / mois', { p: eur(mois) }) : ''].filter(Boolean).join(' + ') : T('Rien de choisi pour l’instant');
   const a = b.querySelector('a'); a.href = g.page + '#' + (compose ? 'compose' : 'promoteurs');
-  a.querySelector('span').textContent = compose ? 'Retour à mon projet' : 'Retour aux trois niveaux';
+  a.querySelector('span').textContent = T(compose ? 'Retour à mon projet' : 'Retour aux trois niveaux');
   a.addEventListener('click', e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault(); g.va = 1; try { sessionStorage.setItem('gk-retour', JSON.stringify(g)); } catch (e) {}

@@ -6,6 +6,7 @@
   const etapes = [...form.querySelectorAll(':scope > .et')]; if (etapes.length < 2) return;
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
   let ici = 0;
+  const T = window.gkT || (s => s);
 
   const tete = document.createElement('div'); tete.className = 'et-h';
   const liste = document.createElement('ol');
@@ -15,12 +16,12 @@
     b.type = 'button'; b.innerHTML = '<span>' + (n + 1) + '</span>'; b.append(e.dataset.t);
     b.addEventListener('click', () => { if (n < ici || valider(ici, n)) aller(n); });
     li.append(b); liste.append(li);
-    e.setAttribute('role', 'group'); e.setAttribute('aria-label', 'Étape ' + (n + 1) + ' sur ' + etapes.length + ' : ' + e.dataset.t);
+    e.setAttribute('role', 'group'); e.setAttribute('aria-label', T('Étape {n} sur {m}', { n: n + 1, m: etapes.length }) + ' : ' + e.dataset.t);
 
     const nav = document.createElement('div'); nav.className = 'et-a';
-    if (n > 0) { const r = document.createElement('button'); r.type = 'button'; r.className = 'btn o et-r'; r.textContent = 'Retour'; r.addEventListener('click', () => aller(n - 1)); nav.append(r); }
+    if (n > 0) { const r = document.createElement('button'); r.type = 'button'; r.className = 'btn o et-r'; r.textContent = T('Retour'); r.addEventListener('click', () => aller(n - 1)); nav.append(r); }
     if (n < etapes.length - 1) {
-      const c = document.createElement('button'); c.type = 'button'; c.className = 'btn et-c'; c.textContent = 'Continuer';
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'btn et-c'; c.textContent = T('Continuer');
       c.addEventListener('click', () => { if (valider(n, n + 1)) aller(n + 1); });
       nav.append(c); e.append(nav);
     } else {
@@ -41,7 +42,7 @@
   function signaler(c) {
     const bloc = c.closest('.dm-c') || c.parentNode; bloc.classList.add('manque');
     let m = bloc.querySelector('.et-m'); if (!m) { m = document.createElement('p'); m.className = 'et-m'; m.setAttribute('role', 'alert'); bloc.append(m); }
-    m.textContent = c.validity.valueMissing ? 'À remplir pour continuer.' : c.type === 'email' ? 'Vérifiez votre adresse e-mail.' : 'À vérifier pour continuer.';
+    m.textContent = T(c.validity.valueMissing ? 'À remplir pour continuer.' : c.type === 'email' ? 'Vérifiez votre adresse e-mail.' : 'À vérifier pour continuer.');
     c.setAttribute('aria-invalid', 'true'); c.focus();
   }
   form.addEventListener('input', e => { const c = e.target; if (!c.matches('[aria-invalid]') || !c.checkValidity()) return;

@@ -3,6 +3,7 @@
    Accueil et page Tarifs : la liste de ce qui est compris dans chaque formule ; pour les grands projets, seulement après la quatrième phrase. Sur tablette et ordinateur, rien ne change. */
 (() => {
   let n = 0;
+  const T = window.gkT || (s => s);
   const fleche = () => { const i = document.createElement('i'); i.className = 'pli-i'; i.setAttribute('aria-hidden', 'true'); return i; };
 
   for (const id of ['t-etapes', 't-lim', 't-comp']) {
@@ -23,7 +24,7 @@
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'pli-b';
       b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', ul.id);
-      b.append(document.createTextNode('Ce qui est compris'), fleche());
+      b.append(document.createTextNode(T('Ce qui est compris')), fleche());
       ul.before(b); ul.classList.add('pli-u');
       b.addEventListener('click', () => b.setAttribute('aria-expanded', ul.classList.toggle('ouvert')));
     });
@@ -34,10 +35,10 @@
     if (ul.children.length < 6) return;
     if (!ul.id) ul.id = 'pli-' + (++n);
     const b = document.createElement('button'), t = document.createElement('span');
-    b.type = 'button'; b.className = 'pli-b pli-q'; t.textContent = 'Voir toute la liste';
+    b.type = 'button'; b.className = 'pli-b pli-q'; t.textContent = T('Voir toute la liste');
     b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', ul.id);
     b.append(t, fleche()); ul.after(b); ul.classList.add('pli-4');
-    b.addEventListener('click', () => { const o = ul.classList.toggle('ouvert'); b.setAttribute('aria-expanded', o); t.textContent = o ? 'Réduire la liste' : 'Voir toute la liste'; });
+    b.addEventListener('click', () => { const o = ul.classList.toggle('ouvert'); b.setAttribute('aria-expanded', o); t.textContent = T(o ? 'Réduire la liste' : 'Voir toute la liste'); });
   });
 
   /* un lien vers un bloc replié l'ouvre */

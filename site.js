@@ -24,7 +24,7 @@ const entrer = (liste, pas = 0) => {
 // menu plein écran
 const burger = $('.burger');
 const nav = $("#nav"); if (nav) nav.inert = true;
-const menu = on => { if (nav) nav.inert = !on; document.body.classList.toggle("menu", on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? 'Fermer le menu' : 'Ouvrir le menu'); if (on) $('.nav a').focus({ preventScroll: true }); };
+const menu = on => { if (nav) nav.inert = !on; document.body.classList.toggle("menu", on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', (window.gkT || (s => s))(on ? 'Fermer le menu' : 'Ouvrir le menu')); if (on) $('.nav a').focus({ preventScroll: true }); };
 burger.addEventListener('click', () => menu(!document.body.classList.contains('menu')));
 $$('.nav a').forEach(a => a.addEventListener('click', () => menu(false)));
 addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
@@ -143,7 +143,7 @@ for (const liste of $$('.cat .tabs')) {
     legende.textContent = b.dataset.p;
     if (demo) demo.href = b.dataset.u;
     couverture.href = b.dataset.u;
-    couverture.setAttribute('aria-label', 'Explorer en 3D · ' + b.textContent);
+    couverture.setAttribute('aria-label', (window.gkT || (s => s))('Explorer en 3D') + ' · ' + b.textContent);
     video.pause(); video.removeAttribute('src'); delete video.dataset.cur;
     video.dataset.d = b.dataset.d; video.dataset.m = b.dataset.m;
     video.poster = src(video).replace('.mp4', '.webp');
@@ -189,7 +189,7 @@ document.addEventListener('pointermove', e => { const b = e.target.closest && e.
   let fait = false;
   const precharger = () => { if (fait || econome) return; fait = true;
     fichiers.forEach(f => fetch(MAS + f, { priority: 'low', credentials: 'same-origin' }).then(r => r.ok && r.arrayBuffer()).catch(() => {})); };
-  const vise = e => { const t = e.target.closest && e.target.closest('a[href^="/demo/mas/"]:not([data-essai="choix"]), button[data-k="mas"]'); if (t && e.pointerType === 'mouse') precharger(); };
+  const vise = e => { const t = e.target.closest && e.target.closest('a[href*="/demo/mas/"]:not([data-essai="choix"]), button[data-k="mas"]'); if (t && e.pointerType === 'mouse') precharger(); };
   addEventListener('pointerover', vise, { passive: true, capture: true });
   const sec = document.getElementById('rendu-photo');
   if (sec && 'IntersectionObserver' in window) {
