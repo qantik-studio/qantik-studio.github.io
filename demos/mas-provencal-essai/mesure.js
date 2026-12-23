@@ -40,7 +40,7 @@ $('comparer').addEventListener('click', async () => {
     const milieu = T => [...T].sort((x, y) => x - y)[T.length >> 1], bilanDe = T => ({ ips: Math.round(1000 * T.length / T.reduce((x, y) => x + y, 0)), accrocs: T.filter(x => x > 1.5 * Math.max(r, milieu(T))).length, pire: Math.round(Math.max(...T)), images: T.length })
     const L = bilanDe(R.false), A = bilanDe(R.true); window.__mesures = { rythme: r, enligne: L, allegee: A }
     const ligne = (nom, x, y) => `<tr><td>${nom}</td><td>${x}</td><td>${y}</td></tr>`
-    bilan.innerHTML = `<table><thead><tr><th></th><th>En ligne</th><th>Allégée</th></tr></thead><tbody>${ligne('Images/s', L.ips, A.ips)}${ligne('À-coups', L.accrocs, A.accrocs)}${ligne('Plus long', L.pire + ' ms', A.pire + ' ms')}</tbody></table>
+    bilan.innerHTML = `<table><thead><tr><th></th><th>Avant</th><th>Allégée</th></tr></thead><tbody>${ligne('Images/s', L.ips, A.ips)}${ligne('À-coups', L.accrocs, A.accrocs)}${ligne('Plus long', L.pire + ' ms', A.pire + ' ms')}</tbody></table>
       <p>Écran : ${Math.round(1000 / r)} images/s au plus${r > 25 ? '. Mode économie d’énergie : à couper pour un vrai essai' : ''}.</p>`
   } catch (e) { bilan.innerHTML = '<p>Mesure interrompue. Relancez sans quitter la page.</p>'; console.warn(e) }
   V.version(true); V.conduire(null); V.mesurer(direct); b.disabled = false; b.textContent = 'Refaire'

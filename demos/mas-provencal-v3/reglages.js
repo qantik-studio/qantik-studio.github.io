@@ -23,18 +23,19 @@ export function hauteurMin(d, [[d0, h0], [d1, h1]]) {
 // Jusqu'à CONFORT, on vise le rythme de l'écran, 120 images par seconde sur un iPhone Pro : en mouvement, l'œil suit la fluidité avant la
 // finesse, et l'image est refaite à pleine résolution dès l'arrêt (splat.js). Plus bas, on ne descend que sous 48 images par seconde.
 const CONFORT = 1.5
-export function resolution(max) {
+// depart, plafond : palier d'ouverture, et palier le plus fin permis en mouvement.
+export function resolution(max, depart = max, plafond = max) {
   const echecs = {}, vides = []
-  let dpr = max, lent = 0, presque = 0, fluide = 0
+  let dpr = depart, lent = 0, presque = 0, fluide = 0
   return {
     max, get dpr() { return dpr },
     image(dt, dessinee) {   // dt : durée de l'image précédente (ms), dessinée ou non. Rend vrai si le palier change.
       if (!dessinee) { vides.push(dt); if (vides.length > 15) vides.shift(); return false }
       const repos = [...vides].sort((a, b) => a - b)[vides.length >> 1] ?? 16.7
-      const grave = dt > Math.max(21, 1.3 * repos), trop = dt > Math.max(10.9, 1.3 * repos), plus = Math.min(max, dpr + .25)
+      const grave = dt > Math.max(21, 1.3 * repos), trop = dt > Math.max(10.9, 1.3 * repos), plus = Math.min(plafond, dpr + .25)
       lent = Math.max(0, lent + (grave ? 2 : -1)); presque = Math.max(0, presque + (trop ? 2 : -1)); fluide = trop ? 0 : fluide + 1
       if ((lent > 40 && dpr > 1) || (presque > 40 && dpr > CONFORT)) { echecs[dpr] = (echecs[dpr] ?? 0) + 1; dpr = Math.max(1, dpr - .25) }
-      else if (fluide > 240 && dpr < max && !(echecs[plus] > 1)) dpr = plus
+      else if (fluide > 240 && dpr < plafond && !(echecs[plus] > 1)) dpr = plus
       else return false
       lent = presque = fluide = 0; return true
     },

@@ -7,7 +7,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
-import { champ, flou, hauteurMin, resolution } from './reglages.js?v=1d5a764b'
+import { champ, flou, hauteurMin, resolution } from './reglages.js?v=be98ac51'
 
 const [cv, attente, aide, charge] = ['vue', 'attente', 'aide', 'charge'].map(i => document.getElementById(i))
 const Q = new URLSearchParams(location.search), deg = THREE.MathUtils.degToRad
@@ -156,18 +156,37 @@ function cadrer() {
 }
 debout.addEventListener('change', cadrer); cadrer()
 
-const res = resolution(Math.min(devicePixelRatio || 1, 2))
-let fige = false, mouvement = 0   // fige : caméra à l'arrêt, image refaite à pleine résolution
+// Fluidité pendant les gestes (23/12/2026, essayée d'abord à part) :
+//  1. les points ne sont recopiés et triés que si la vue a tourné de TRI_DEG, au plus toutes les TRI_MS, puis une fois à l'arrêt.
+//     Laissé à lui-même, le moteur le fait à chaque image. Avec les nombres longs, les points gardent leur place dans le monde :
+//     entre deux tris l'image reste juste, seul l'ordre a un peu de retard ;
+//  2. le canevas garde sa taille : en mouvement, seul son coin bas gauche est dessiné, puis agrandi par la page ;
+//  3. le téléphone ouvre à la netteté de mouvement, et ne la dépasse qu'à l'arrêt.
+// Les heures (maquette) reteintent les points sans que la vue bouge : le moteur garde alors son rythme.
+const TRI_MS = 100, TRI_DEG = 1.5, leger = !S.heures
+const fin = Math.min(devicePixelRatio || 1, 2), confort = telephone ? Math.min(fin, 1.5) : fin, res = resolution(fin, confort, confort)
+let fixe = '', fige = false, mouvement = 0   // fige : caméra à l'arrêt, image refaite à pleine résolution
 function taille() {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return
-  renderer.setPixelRatio(fige ? res.max : res.dpr); renderer.setSize(w, h, false)
+  if (fixe !== w + 'x' + h) { fixe = w + 'x' + h; renderer.setPixelRatio(res.max); renderer.setSize(w, h, false) }
+  const d = fige ? res.max : res.dpr, L = Math.min(cv.width, Math.ceil(w * d)), H = Math.min(cv.height, Math.ceil(h * d))
+  renderer.setViewport(0, 0, L / res.max, H / res.max); cv.style.transform = L < cv.width || H < cv.height ? `scale(${cv.width / L}, ${cv.height / H})` : ''
   camera.aspect = w / h; camera.fov = champ(camera.aspect, S.fov); camera.updateProjectionMatrix()
-  spark.preBlurAmount = flou(cv.height, camera.fov, S.focale_entrainement); spark.blurAmount = 0   // blurAmount éclaircit chaque point élargi, preBlurAmount non
+  spark.preBlurAmount = flou(H, camera.fov, S.focale_entrainement); spark.blurAmount = 0   // blurAmount éclaircit chaque point élargi, preBlurAmount non
   marque()
 }
 addEventListener('resize', taille); taille()
 
 let complet = false, pret = false, perdu = false, dessinee = false, avant = performance.now()
+// L'ordre des points ne dépend que de la direction du regard ; la place ne compte que pour ceux passés derrière la caméra ou revenus devant.
+const triD = new THREE.Vector3(), triP = new THREE.Vector3(Infinity, 0, 0), regard = new THREE.Vector3(); let triT = 0
+function trier(t, arret) {
+  if (spark.sorting) return
+  camera.updateMatrixWorld(); camera.getWorldDirection(regard)
+  const a = regard.angleTo(triD) / Math.PI * 180, d = camera.position.distanceTo(triP)
+  if (a < .02 && d < .01 || !arret && (t - triT < TRI_MS || a < TRI_DEG && d < 2)) return
+  triT = t; triD.copy(regard); triP.copy(camera.position); spark.update({ scene, camera }).catch(e => console.warn('tri', e))
+}
 function boucle(t) {
   if (perdu) return
   requestAnimationFrame(boucle)
@@ -179,6 +198,7 @@ function boucle(t) {
   const bouge = ctl.update()
   if (bouge) { mouvement = t; if (fige) { fige = false; taille() } }
   else if (pret && !fige && res.dpr < res.max && t - mouvement > 250) { fige = true; taille() }
+  if (leger && pret) trier(t, !bouge && t - mouvement > 60)
   dessinee = dirty || bouge
   if (!dessinee) return
   dirty = false; renderer.render(scene, camera)
@@ -186,7 +206,7 @@ function boucle(t) {
 }
 requestAnimationFrame(boucle)
 function ouvrir() {
-  pret = ctl.enabled = true; cv.style.visibility = 'visible'; attente.classList.add('cache'); charge.style.opacity = 0
+  spark.autoUpdate = !leger; pret = ctl.enabled = true; cv.style.visibility = 'visible'; attente.classList.add('cache'); charge.style.opacity = 0
   aide.classList.remove('cache'); minuterie = setTimeout(() => aide.classList.add('cache'), 6000)
 }
 const arbres = S.arbres && import('./arbres.js?v=f21fd106').then(m => m.arbres({ ...S.arbres, relief: REL, sol: S.sol_mesh }, { THREE, scene, camera, uT, marque })).catch(e => console.warn('arbres du fond absents', e))

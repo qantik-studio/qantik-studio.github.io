@@ -11,7 +11,7 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(#b2d1e7 0%, #c9deec 16%, #7c96aa 19%, #5d664c 31%, #7f7a54 60%, #6c6844 100%); }
   @media (orientation: portrait) { html, body { background: linear-gradient(#84b9e3 0%, #cadeed 26%, #6b87a0 29%, #47553f 36%, #8f8a66 55%, #585835 100%); } }
   /* Cachée jusqu'à la première image complète (splat.js) : le décor arrive avant le nuage de points, le bien serait un trou noir */
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; visibility: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; visibility: hidden; transform-origin: 0 100%; }
   canvas:active { cursor: grabbing; }
   /* Image d'ouverture, posée sur la vue 3D : elle a le champ le plus large de la caméra de départ, « cover » la recadre comme elle (reglages.js) */
   #attente { position: fixed; inset: 0; pointer-events: none; }
@@ -43,6 +43,6 @@
     addEventListener('pointerup', function () { location.reload() }, { once: true }) }
   if (ancien) sansVue('Cet appareil ne peut pas afficher la vue 3D')
 </script>
-<script type="module" src="splat.js?v=797d4e7d" onerror="incomplet()"></script>
+<script type="module" src="splat.js?v=a895e475" onerror="incomplet()"></script>
 </body>
 </html>
