@@ -322,7 +322,7 @@ class Visite {
     const place = (P, cam, cout, k_ = this.heureDe(P)) => { for (const v of P.vues) { const c = v.T[0] * cam.T[0] + v.T[1] * cam.T[1] + v.T[2] * cam.T[2], a = Math.acos(borne(c, -1, 1)) / RAD, vu = this.visible(v, cam); vue(v, cout + (vu ? a / 90 : 2 + a / 45), k_) } }
     if (!P) {
       const i0 = Math.round(E.a), sens = Math.sign(E._a) || 0
-      this.tour.forEach((T, i) => { let d = i - i0; if (this.ferme) d = ((d + this.n / 2) % this.n + this.n) % this.n - this.n / 2; let s = 1; while (s < 8 && i % (s * 2) === 0) s *= 2; const c = Math.abs(d) / s * (d * sens < 0 ? 1.5 : 1); if (this.aHeure(T, k)) vue(T.vues[0], c); if (!d) autres(T.vues[0], 6) })
+      this.tour.forEach((T, i) => { let d = i - i0; if (this.ferme) d = ((d + this.n / 2) % this.n + this.n) % this.n - this.n / 2; let s = 1; while (s < 8 && i % (s * 2) === 0) s *= 2; const c = E.elan && d >= 0 && d <= E.elan ? d / 100 : Math.abs(d) / s * (d * sens < 0 ? 1.5 : 1); if (this.aHeure(T, k)) vue(T.vues[0], c); if (!d) autres(T.vues[0], 6) })
       const e = this.M.entree; if (e) place(this.points[e.point], this.camRond(this.points[e.point], e.lacet, 0), this.promesse ? .1 : 10)      // on a demandé à entrer : cette place passe devant
       for (const C of Object.values(this.circuits)) if (C !== this.C) { const T = C.points[Math.round(borne(C.a, 0, C.n - 1))], q = this.heureDe(T); if (T) vue(T.vues[0], this.promesse ? .1 : 8, q) }
       const T = this.tour[this.index(i0)]; if (T && E.repos > .12) vouloir(this.cle(T.vues[0], k, true), T.vues[0], h(k) + '.net', .5)
@@ -475,7 +475,7 @@ class Visite {
   pas(maintenant) {
     if (this.clos || this.perdu) return
     const E = this.E, vrai = this.avant ? maintenant - this.avant : 16, dt = Math.min(.1, vrai / 1000); this.avant = maintenant; let vit = false, bouge = false
-    if (E.elan && this.premiere && !this.doigts.size) { const but = this.index(E.a + E.elan); if (this.pret(this.tour[Math.round(but)]) && maintenant - this.premiere > 350) { E.but = E.a + E.elan; E.ressort = 1.5; E.elan = 0 } else vit = true }
+    if (E.elan && this.premiere && !this.doigts.size) { const but = this.index(E.a + E.elan); let la = this.pret(this.tour[Math.round(but)]); if (maintenant - this.premiere < 5000) for (let e = 0; la && e <= E.elan; e++) { const T = this.tour[this.index(Math.round(E.a + e))], v = T.vues[0]; la = this.pret(T) && (!this.G.relief || !('prof' in v.o) || !!this.prof(v)) } if (la && maintenant - this.premiere > 350) { E.but = E.a + E.elan; E.ressort = 1.5; E.elan = 0 } else vit = true }
     // tour
     if (E.allure && !E.fondu && !this.doigts.size) { const g = Math.min(this.n - 1, Math.floor(E.a + 1e-6) + 1), T = this.tour[g]; if (E.a >= this.n - 1 - 1e-3) { E.a = E.but = this.n - 1; E.allure = 0; this.dire('allure', false) } else if (this.pret(T) || !this.aHeure(T, Math.round(E.h))) { const max = this.n / 26, fin = Math.min(1, .12 + (this.n - 1 - E.a) / (this.n * .06)); E.v = Math.min(max * fin, (E.v || 0) + max * dt / .7); E.a = Math.min(this.n - 1, E.a + E.v * dt); E.but = E.a; E._a = 0; bouge = true } else { E.v = 0; vit = true } }
     else if (!E.place && !this.doigts.size) { E.v = 0; if (this.rebond('a', E.but, this.calme ? 40 : E.ressort, dt, .004)) bouge = true; else if (this.ferme && (E.a < 0 || E.a >= this.n)) E.a = E.but = Math.round(this.index(E.a)) % this.n } else if (E.tire) bouge = true
@@ -540,7 +540,9 @@ class Visite {
     else proche = this.dernierRelief
     G.bateaux(L, cam, this.L, this.H, t, proche, soir && soir !== jour ? [jour, soir] : [jour], h - k, this.vie || 0); this.mer = montre
   }
-  peindre() { const s = this.scene(); if (!s || !this.L) return; this.G.dessiner(s, this.L, this.H, this.tailleTravail(this.ech).k); const m = performance.now(), dt = Math.min(.1, (m - (this.tic || m)) / 1000); this.tic = m; if (this.mer && !this.calme) this.vie = (this.vie || 0) + dt; this.bateaux(s, dt); this.noter(); this.derniere = s; this.images++; this.dire('dessin', this) }
+  peindre() {
+    if (!this.premiere && this.E.elan && performance.now() - this.debut < 6000 && !this.pret(this.tour[this.index(Math.round(this.E.a))])) { clearTimeout(this.patience); this.patience = setTimeout(() => this.animer(), 200); return }      // ouverture : on attend l'image de départ, une voisine se verrait de travers
+    const s = this.scene(); if (!s || !this.L) return; this.G.dessiner(s, this.L, this.H, this.tailleTravail(this.ech).k); const m = performance.now(), dt = Math.min(.1, (m - (this.tic || m)) / 1000); this.tic = m; if (this.mer && !this.calme) this.vie = (this.vie || 0) + dt; this.bateaux(s, dt); this.noter(); this.derniere = s; this.images++; this.dire('dessin', this) }
   avancer(dt) {
     const E = this.E, m = E.marche, s = m.route[0], L = Math.max(.2, Math.hypot(s.vers.p[0] - E.place.p[0], s.vers.p[1] - E.place.p[1])), suite = m.route[1], libre = suite && this.pret(suite.vers, undefined, this.camRond(suite.vers, E.l, E.t, E.z))
     let reste = (1 - m.u) * L; if (libre) for (const x of m.route.slice(1)) reste += Math.max(.4, x.metres)
