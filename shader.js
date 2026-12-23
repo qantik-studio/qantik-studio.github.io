@@ -1,4 +1,4 @@
-// Fonds animés des sections noires de Gravitik ([data-shader]) : soie liquide violette, filaments jaune fluo, poussière
+// Fonds animés des sections noires de Gravitik ([data-shader]) : soie liquide violette, filaments grenat, poussière
 // lumineuse. Écrit pour Gravitik (inspiration seulement : les fonds « iridescent flow » et « silk current » de HorizonX).
 // Un seul contexte WebGL partagé, dessiné dans la section visible seulement, en basse définition, 30 i/s au plus ;
 // image fixe si l'utilisateur réduit les animations ; rien du tout sans WebGL (la section reste noire).
@@ -38,7 +38,7 @@ void main(){
  float bande=.5+.5*sin(f*14.+w.x*6.-T*3.);
  // filaments fins sur les arêtes
  float fil=pow(1.-abs(sin(f*22.+uv.x*2.)),18.)*smoothstep(.42,.7,f);
- vec3 violet=vec3(0.071,0.149,0.310),nuit=vec3(0.05,0.10,0.20),fluo=vec3(0.64,1.00,0.07);
+ vec3 violet=vec3(0.067,0.141,0.290),nuit=vec3(0.05,0.10,0.20),fluo=vec3(0.80,0.19,0.31);
  vec3 col=vec3(.012,.01,.02);
  col+=nuit*soie*1.6;
  col+=violet*pow(soie,1.9)*(.45+.55*bande);

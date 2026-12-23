@@ -1,5 +1,5 @@
 /* Pages détaillées des formules (tarifs/<formule>/) · 20/12/2026 */
-.fiche{--bleu:#12264f;--fluo:#a3ff12;--nuit:#07090f}
+.fiche{--bleu:#11244a;--fluo:#ff94a2;--nuit:#07090f}
 .page.fiche{padding-bottom:20px}
 .fi-sur{margin:18px 0 10px;font-size:14px;font-weight:650;color:var(--bleu)}
 .page.fiche h1{max-width:16ch}
@@ -47,7 +47,7 @@
 .fi-parcours{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .fi-parcours li{position:relative}
 .fi-parcours img{display:block;width:100%;height:auto;border-radius:22px;border:1px solid var(--line);box-shadow:0 24px 50px -34px rgba(7,9,15,.6)}
-.fi-parcours .n{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:99px;display:grid;place-items:center;font-weight:700;color:#0b0b0b;background:var(--fluo)}
+.fi-parcours .n{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:99px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--action,linear-gradient(105deg,#841d40,#cc3150))}
 .fi-parcours h3{font-size:19px;letter-spacing:-.02em;margin:14px 0 4px}
 .fi-parcours p{margin:0;color:var(--mute);font-size:15px}
 .fi-note{margin:18px 0 0;font-size:13px;color:var(--mute)}
@@ -95,7 +95,7 @@ a.fi-cl{text-decoration:underline;text-underline-offset:3px}
 .blk.fiche[id]{scroll-margin-top:90px}
 @media (max-width:1100px){.fi-comp{grid-template-columns:repeat(2,minmax(0,1fr))}.fi-opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.fi-comp,.fi-opts{grid-template-columns:1fr}}
-.fi-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#eef3ff;color:#12264f}
+.fi-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#eef3ff;color:#11244a}
 .fi-ic svg{width:25px;height:25px}
 /* Page de la vue éclatée : captures en paysage, exemples par métier (20/12/2026) */
 .fi-parcours.fi-vues{grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -6,7 +6,7 @@ const HAUT = FL('M4 10l4-4 4 4'), GAUCHE = FL('M10 4L6 8l4 4'), DROITE = FL('M6 
 const SOLEIL = FL('M8 5.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6zM8 1.4v1M8 13.6v1M1.4 8h1M13.6 8h1M3.3 3.3l.7.7M12 12l.7.7M12.7 3.3l-.7.7M4 12l-.7.7'), LUNE = FL('M13.4 9.6A5.8 5.8 0 016.4 2.6a5.8 5.8 0 107 7z');
 /** Espaces insécables : jamais de « : », de « € » ou de « h 30 » seul au début d'une ligne. */
 export const fine = t => t.replace(/ (?=[:;!?%€»])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:\d{3}|k?W|[kM]Wh|h|min|s|°C|km|kg|t|ppm|m²|W\/m²|u\/h|cl)(?![\wÀ-ÿ]))/g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d)/g, '$1\u00a0').replace(/(lignes?|quais?|tages?|allées?) (?=\d)/gi, '$1\u00a0');
-const marque = t => fine(t).replace(/\*(.+?)\*/g, '<mark>$1</mark>');            // *valeur clé* : surlignée au feutre vert citron
+const marque = t => fine(t).replace(/\*(.+?)\*/g, '<mark>$1</mark>');            // *valeur clé* : surlignée au feutre rose
 
 /**
  * o.THREE, o.camera   pour le trait
