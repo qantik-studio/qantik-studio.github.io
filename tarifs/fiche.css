@@ -1,5 +1,5 @@
 /* Pages détaillées des formules (tarifs/<formule>/) · 20/12/2026 */
-.fiche{--bleu:#11244a;--fluo:#ff94a2;--nuit:#07090f}
+.fiche{--bleu:#11244a;--fluo:#cc3150;--nuit:#07090f}
 .page.fiche{padding-bottom:20px}
 .fi-sur{margin:18px 0 10px;font-size:14px;font-weight:650;color:var(--bleu)}
 .page.fiche h1{max-width:16ch}
@@ -24,7 +24,7 @@
 .fi-d .fi-l li{padding:12px 14px 12px 40px}
 .fi-d .fi-l li::before{left:16px;top:17px}
 .fi-sans{background:var(--nuit);border-color:var(--nuit);color:#fff}
-.fi-sans h3{color:var(--fluo)}
+.fi-sans h3{color:#fff8f3}
 .fi-sans .fi-l li{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
 .fi-sans .fi-l li::before{border-color:var(--fluo)}
 .fi-sans .fi-l span{color:rgba(255,255,255,.7)}
@@ -36,7 +36,7 @@
 .fi-n.fi-mise{border-color:var(--fluo);box-shadow:0 0 0 1px var(--fluo) inset}
 .fi-k{margin:0;font-size:13px;color:rgba(255,255,255,.6)}
 .fi-n h3{font-size:26px;letter-spacing:-.03em;margin:6px 0 4px}
-.fi-p{margin:0 0 14px;font-weight:650;color:var(--fluo)}
+.fi-p{margin:0 0 14px;font-weight:650;color:#fff8f3}
 .fi-n ul{margin:0 0 20px;padding-left:18px;display:grid;gap:8px;color:rgba(255,255,255,.85);flex:1}
 .fi-n .btn{align-self:flex-start}
 .fi-n .btn.o{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);box-shadow:none}

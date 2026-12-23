@@ -8,8 +8,8 @@ body .ag .page h1{max-width:none;font-size:clamp(44px,7.4vw,128px)!important;lin
 .ag .page .ag-p{margin-top:clamp(28px,4vw,52px);aspect-ratio:21/9;background:#060a14}
 /* deux battants bleu nuit, une seule ouverture à l'arrivée */
 .ag-p::before,.ag-p::after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:50.2%;background:#060a14;animation:ag-g 1.25s cubic-bezier(.76,0,.18,1) .3s both}
-.ag-p::before{left:0;border-right:1px solid #ff94a2}
-.ag-p::after{right:0;border-left:1px solid #ff94a2;animation-name:ag-d}
+.ag-p::before{left:0;border-right:1px solid #cc3150}
+.ag-p::after{right:0;border-left:1px solid #cc3150;animation-name:ag-d}
 @keyframes ag-g{to{transform:translateX(-101%)}}
 @keyframes ag-d{to{transform:translateX(101%)}}
 
@@ -19,7 +19,7 @@ body .ag .page h1{max-width:none;font-size:clamp(44px,7.4vw,128px)!important;lin
 .ag-e{list-style:none;margin:0;padding:0}
 .ag-e li{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.32;transition:opacity .4s}
 .ag-e li.on{opacity:1}
-.ag-e small{font-size:15px;font-weight:600;color:#ff94a2;font-variant-numeric:tabular-nums}
+.ag-e small{font-size:24px;font-weight:700;color:#cc3150;font-variant-numeric:tabular-nums}
 .ag-e h3{margin:10px 0 12px;font-size:clamp(28px,3vw,48px);line-height:1.04;letter-spacing:-.04em;color:#fff}
 .ag-e p{margin:0;max-width:38ch;font-size:clamp(17px,1.25vw,20px);line-height:1.5;color:rgba(255,255,255,.82)}
 .ag-e{grid-column:1;grid-row:1}
@@ -27,8 +27,8 @@ body .ag .page h1{max-width:none;font-size:clamp(44px,7.4vw,128px)!important;lin
 .ag-c{position:relative;aspect-ratio:1400/901}
 .ag-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .ag-c img:not(:nth-child(3)){clip-path:inset(0 100% 0 0)}
-.ag-c i{position:absolute;top:-3%;bottom:-3%;left:0;width:2px;margin-left:-1px;background:#ff94a2;opacity:0;transition:opacity .2s}
-.ag-v a{justify-self:center;padding:12px 0;font-size:16px;font-weight:600;color:#fff;text-decoration:underline;text-decoration-color:#ff94a2;text-underline-offset:6px}
+.ag-c i{position:absolute;top:-3%;bottom:-3%;left:0;width:2px;margin-left:-1px;background:#cc3150;opacity:0;transition:opacity .2s}
+.ag-v a{justify-self:center;padding:12px 0;font-size:16px;font-weight:600;color:#fff;text-decoration:underline;text-decoration-color:#cc3150;text-underline-offset:6px}
 
 .ag-s{padding:clamp(70px,12vh,140px) var(--pad)}
 .ag-s h2{margin:0;font-size:clamp(34px,5vw,80px);line-height:1;letter-spacing:-.045em}
