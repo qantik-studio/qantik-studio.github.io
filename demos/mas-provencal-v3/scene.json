@@ -1,5 +1,6 @@
 {
  "splat": "mas.spz",
+ "splat_telephone": "mas_tel.spz",
  "transform": {
   "position": [
    10.0,
