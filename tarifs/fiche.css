@@ -47,12 +47,13 @@
 .fi-parcours{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .fi-parcours li{position:relative}
 .fi-parcours img{display:block;width:100%;height:auto;border-radius:22px;border:1px solid var(--line);box-shadow:0 24px 50px -34px rgba(7,9,15,.6)}
-.fi-parcours .n{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:99px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--action,linear-gradient(105deg,#841d40,#cc3150))}
-.fi-parcours h3{font-size:19px;letter-spacing:-.02em;margin:14px 0 4px}
+/* le numéro sous l’image : posé dessus, il cachait le nom du programme (23/12/2026) */
+.fi-parcours .n{position:static;margin-top:14px;width:30px;height:30px;font-size:15px;border-radius:99px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--action,linear-gradient(105deg,#841d40,#cc3150))}
+.fi-parcours h3{font-size:19px;letter-spacing:-.02em;margin:10px 0 4px}
 .fi-parcours p{margin:0;color:var(--mute);font-size:15px}
 .fi-note{margin:18px 0 0;font-size:13px;color:var(--mute)}
 @media (max-width:1000px){.fi-parcours{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:700px){.fi-media{aspect-ratio:4/3;border-radius:22px}}
+@media (max-width:700px){.fi-media{aspect-ratio:16/9;border-radius:22px}}
 @media (max-width:1000px){.fi-bref{grid-template-columns:repeat(2,minmax(0,1fr))}.fi-docs,.fi-niv{grid-template-columns:1fr}}
 @media (max-width:700px){.fi-docs.fi-2{grid-template-columns:1fr}}
 @media (max-width:480px){.fi-bref{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fi-bref div{padding:12px 14px;border-radius:16px}.fi-bref b{font-size:15px}.fi-cta .btn{width:100%;justify-content:center}.fi-d{padding:16px 12px;border-radius:20px}.fi-d .fi-l li{padding:10px 12px 10px 34px}.fi-d .fi-l li::before{left:12px;top:15px}.fi-l li{padding:14px 16px 14px 40px}.fi-l li::before{left:16px;top:19px}}
@@ -60,7 +61,7 @@
 @media (min-width:1200px){
 .page.fiche{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,4vw,72px);align-content:start}
 .page.fiche>*{grid-column:1}
-.page.fiche>.fi-media{grid-column:2;grid-row:2/span 5;align-self:center;margin:0;max-width:none;aspect-ratio:4/3}
+.page.fiche>.fi-media{grid-column:2;grid-row:2/span 5;align-self:center;margin:0;max-width:none;aspect-ratio:16/9}
 .page.fiche .fi-bref{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
 .blk.fiche>.fi-l{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
 .blk.fiche .etapes{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}

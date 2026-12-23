@@ -112,7 +112,7 @@ body.menu .nav li:nth-child(1) a{transition-delay:0.12s}body.menu .nav li:nth-ch
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
 .card{display:block;border-radius:24px;overflow:hidden;border:1px solid var(--line);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
 .card:hover{transform:translateY(-4px);box-shadow:0 24px 60px -30px rgba(0,0,0,.35)}
-.card .media{border-radius:0;box-shadow:none;aspect-ratio:16/10}
+.card .media{border-radius:0;box-shadow:none;aspect-ratio:16/9}
 .card div.t{padding:18px 20px 20px}.card b{font-size:18px;letter-spacing:-.02em}.card span{display:block;color:var(--mute);font-size:14px;margin-top:4px}
 .card .media .live{top:12px;left:12px}
 
@@ -650,7 +650,7 @@ body:not(.menu) .nav .tuiles,body:not(.menu) .nav .row{transition:opacity .18s l
   .resume{flex-wrap:nowrap;gap:6px}
   .resume a{flex:1 1 0;flex-direction:column;align-items:flex-start;gap:0;padding:8px 12px;border-radius:16px;font-size:13px}
   .resume a span{font-size:16px}
-  .offre .ap{aspect-ratio:2/1;margin-bottom:16px}
+  .offre .ap{aspect-ratio:16/9;margin-bottom:16px}
   .offre .px b{font-size:clamp(40px,12vw,52px)}
 }
 /* apparitions plus rapides : le contenu est là presque tout de suite */
@@ -772,7 +772,7 @@ canvas.shader{position:sticky;inset:auto;top:0;left:0;width:100%;height:100svh;m
 /* pages de réalisation : image du projet dans la carte du service (le vide sur ordinateur), quatre points en deux
    colonnes tant que l'écran est moyen (téléphone couché, tablette) ; options des tarifs lisibles à 320 px (13/12) */
 .vente .service img{display:none}
-@media (min-width:821px){.vente .service img{display:block;width:100%;flex:1;min-height:0;max-height:260px;object-fit:cover;border-radius:16px;margin:8px 0 6px}}
+@media (min-width:821px){.vente .service img{display:block;width:100%;flex:none;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:8px 0 6px}}
 @media (min-width:601px) and (max-width:1099px){.pts.n4{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:400px){.offre .opt label{grid-template-columns:auto 1fr;row-gap:2px}.offre .opt label>em{grid-column:2}}
 /* téléphone couché (390 px de haut) : la barre du bas cachait les boutons du haut de page ; le menu suffit (13/12) */
@@ -913,7 +913,7 @@ canvas.shader{position:sticky;inset:auto;top:0;left:0;width:100%;height:100svh;m
   .cat .md .media{width:min(100%,calc(50svh * 16 / 9),1000px);margin-inline:auto}
   .page.real>.media{width:min(100%,calc(52svh * 16 / 9),1100px);margin-inline:auto}
   .page.tarifs{max-width:1300px;margin-inline:auto}
-  .page.tarifs .offre .ap,.page.tarifs .vis figure.ap{aspect-ratio:2/1}
+  .page.tarifs .offre .ap,.page.tarifs .vis figure.ap{aspect-ratio:16/9}
   .page.tarifs .offre.loin{grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
 }
 .page.real .row.sous{margin-top:22px;justify-content:center}
@@ -938,7 +938,9 @@ canvas.shader{position:sticky;inset:auto;top:0;left:0;width:100%;height:100svh;m
 .voie i svg{width:14px;height:14px;transition:transform .4s var(--ease)}
 .voie:hover{transform:translateY(-4px);box-shadow:0 24px 60px -40px rgba(17,36,74,.55)}.voie:hover i svg{transform:translate(2px,-2px)}
 @media (max-width:820px){.voies{grid-template-columns:1fr}}
-.reals .card .media{margin:0;aspect-ratio:16/10;width:auto}
+/* le cadre a le format des vidéos : aucun texte d’écran coupé (23/12/2026) ; les deux démos en 16/10 restent entières */
+.reals .card .media{margin:0;aspect-ratio:16/9;width:auto}
+.reals .card .media video[data-d*="forma-"]{object-fit:contain;background:#f1f1ee}
 .offre .opt .voir{display:inline-block;margin:6px 6px 0 0;font-size:12.5px;font-weight:600;color:var(--c);padding:6px 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);transition:background .3s,color .3s;line-height:1.2}.offre .opt .voir:hover{background:var(--c);color:#fff}.offre .opt small{display:block}
 .offre .opt .ex{display:flex;flex-wrap:wrap}
 
@@ -1152,7 +1154,7 @@ html.fin-vue .relance{opacity:0;visibility:hidden}
 .tarifs-a.arrivee .ta-t{opacity:var(--t,1);transform:translateY(calc((1 - var(--t,1)) * 50px))}
 .tarifs-a.arrivee .prix>.offre:not(.pose){transform-origin:50% 100%;will-change:transform,opacity;opacity:calc(var(--e,1) * 1.25 - .25);
   transform:translate3d(0,calc((1 - var(--e,1)) * 240px),0) rotateX(calc((1 - var(--e,1)) * 26deg)) scale(calc(.86 + .14 * var(--e,1)))}
-@media (min-width:901px){.tarifs-a .offre .ap{aspect-ratio:2/1}}
+@media (min-width:901px){.tarifs-a .offre .ap{aspect-ratio:16/9}}
 @media (max-width:900px){.tarifs-a.arrivee .prix>.offre:not(.pose){transform:translate3d(0,calc((1 - var(--e,1)) * 90px),0) scale(calc(.94 + .06 * var(--e,1)))}}
 /* bouton « maquette d'essai » en bas à gauche : sans le rond (Teddy, 13/12) */
 .rl-p::before{display:none}
@@ -1533,7 +1535,7 @@ button.btn{font-family:inherit}
 .tarifs-a .prix{gap:14px}
 .tarifs-a .offre{padding:20px;border-radius:24px}
 .tarifs-a .offre .ap{margin:-4px -4px 16px;border-radius:16px}
-@media (min-width:1101px){.tarifs-a .offre .ap{aspect-ratio:21/8}}
+@media (min-width:1101px){.tarifs-a .offre .ap{aspect-ratio:16/9}}
 .tarifs-a .offre h2{font-size:22px}
 .tarifs-a .offre h2 span{font-size:14px}
 .tarifs-a .offre .ph{font-size:14px;margin-top:4px;min-height:0}
@@ -1792,7 +1794,7 @@ main :is(.qui-q p,.fd-m,.fd-g){font-family:"Archivo","Instrument Sans",Geist,sys
 .rcat-h h2 small{font-size:15px;font-weight:400;color:var(--mute);letter-spacing:0;margin-left:12px}
 .rcat-h a{font-size:15px;color:var(--mute);white-space:nowrap;text-decoration:underline;text-underline-offset:4px}.rcat-h a:hover{color:inherit}
 .reals .rcat .grid{margin-top:24px}
-.reals .rcat{scroll-margin-top:96px}
+.reals .rcat{scroll-margin-top:96px}.reals .rcat small{white-space:nowrap}
 
 /* Carte Faire visiter : lien vers Standard ou Ultra sous la liste, pour garder les listes alignées (21/12/2026) */
 .offre .detail.niv{margin-top:auto;padding-top:14px}

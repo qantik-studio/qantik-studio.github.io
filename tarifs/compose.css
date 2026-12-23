@@ -91,7 +91,9 @@
 .blk.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:28px 24px;scroll-margin-top:calc(var(--hh,80px) - 40px)}
 .blk.ex h2{margin:0;color:#fff}
 .ex-g{grid-column:1/-1;grid-row:2}
-.ex-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+/* le mas et l’usine logistique en grand, les autres dessous ; vidéos 16/9 jamais rognées (23/12/2026) */
+.ex-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px}
+.ex-une{grid-column:span 2}.ex-g .ex-une .media{aspect-ratio:16/9}.ex-une .ex-t b{font-size:22px}
 .ex-c{display:block;color:#fff;text-decoration:none}
 .ex-c .media{display:block;position:relative;aspect-ratio:16/10;border-radius:22px;overflow:hidden;background:#060a14}
 .ex-c .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
@@ -101,7 +103,7 @@
 .ex-c:focus-visible{outline:3px solid #ff94a2;outline-offset:5px;border-radius:22px}
 @media (hover:hover){.ex-c:hover .media video{transform:scale(1.04)}}
 .ac-gp .g-promo{margin-block:0}
-@media (max-width:860px){.blk.ex{gap:24px}.blk.ex h2,.ex-b{grid-column:1/-1}.ex-b{justify-self:start}.ex-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.ex-c .media{aspect-ratio:4/3;border-radius:18px}.ex-t b{font-size:16px}}
+@media (max-width:860px){.blk.ex{gap:24px}.blk.ex h2,.ex-b{grid-column:1/-1}.ex-b{justify-self:start}.ex-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.ex-c .media{border-radius:18px}.ex-t b{font-size:16px}.ex-une .ex-t b{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.ex-c .media video{transition:none;transform:none!important}}
 /* accueil : une petite vidéo et une phrase par formule (22/12/2026) */
 .cp-v{display:block;position:relative;overflow:hidden;border-radius:12px;background:#dfe5f2}
