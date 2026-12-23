@@ -30,7 +30,7 @@
 </head>
 <body>
 <canvas id="vue" aria-label="Vue 3D, glisser pour tourner autour du bien"></canvas>
-<picture id="attente"><source media="(orientation: portrait)" srcset="attente_portrait.jpg"><img src="attente.jpg" alt="" fetchpriority="high"></picture>
+<picture id="attente"><source media="(orientation: portrait)" srcset="attente_portrait.jpg?v=13cb2540"><img src="attente.jpg?v=b58e3aff" alt="" fetchpriority="high"></picture>
 <div id="aide" class="cache" role="status">Glissez pour tourner</div>
 <div id="charge"></div>
 <script>
@@ -43,6 +43,6 @@
     addEventListener('pointerup', function () { location.reload() }, { once: true }) }
   if (ancien) sansVue('Cet appareil ne peut pas afficher la vue 3D')
 </script>
-<script type="module" src="splat.js" onerror="incomplet()"></script>
+<script type="module" src="splat.js?v=e6f667f5" onerror="incomplet()"></script>
 </body>
 </html>

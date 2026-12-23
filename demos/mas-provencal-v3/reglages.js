@@ -20,20 +20,23 @@ export function hauteurMin(d, [[d0, h0], [d1, h1]]) {
 // on remonte après quatre secondes fluides en mouvement. Un palier deux fois trop lourd n'est plus repris : pas de va-et-vient.
 // vides : durées des dernières images où rien n'était dessiné, donc le rythme propre de l'écran. Un téléphone en économie
 // d'énergie est bridé à 30 images par seconde, calculs ou non : baisser la résolution n'y changerait rien.
+// Jusqu'à CONFORT, on vise le rythme de l'écran, 120 images par seconde sur un iPhone Pro : en mouvement, l'œil suit la fluidité avant la
+// finesse, et l'image est refaite à pleine résolution dès l'arrêt (splat.js). Plus bas, on ne descend que sous 48 images par seconde.
+const CONFORT = 1.5
 export function resolution(max) {
   const echecs = {}, vides = []
-  let dpr = max, lent = 0, fluide = 0
+  let dpr = max, lent = 0, presque = 0, fluide = 0
   return {
-    get dpr() { return dpr },
+    max, get dpr() { return dpr },
     image(dt, dessinee) {   // dt : durée de l'image précédente (ms), dessinée ou non. Rend vrai si le palier change.
       if (!dessinee) { vides.push(dt); if (vides.length > 15) vides.shift(); return false }
       const repos = [...vides].sort((a, b) => a - b)[vides.length >> 1] ?? 16.7
-      const trop = dt > Math.max(21, 1.3 * repos), plus = Math.min(max, dpr + .25)
-      lent = Math.max(0, lent + (trop ? 2 : -1)); fluide = trop ? 0 : fluide + 1
-      if (lent > 40 && dpr > 1) { echecs[dpr] = (echecs[dpr] ?? 0) + 1; dpr = Math.max(1, dpr - .25) }
+      const grave = dt > Math.max(21, 1.3 * repos), trop = dt > Math.max(10.9, 1.3 * repos), plus = Math.min(max, dpr + .25)
+      lent = Math.max(0, lent + (grave ? 2 : -1)); presque = Math.max(0, presque + (trop ? 2 : -1)); fluide = trop ? 0 : fluide + 1
+      if ((lent > 40 && dpr > 1) || (presque > 40 && dpr > CONFORT)) { echecs[dpr] = (echecs[dpr] ?? 0) + 1; dpr = Math.max(1, dpr - .25) }
       else if (fluide > 240 && dpr < max && !(echecs[plus] > 1)) dpr = plus
       else return false
-      lent = fluide = 0; return true
+      lent = presque = fluide = 0; return true
     },
   }
 }

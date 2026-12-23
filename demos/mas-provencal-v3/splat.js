@@ -1,13 +1,13 @@
 // Vue 3D libre d'un bien en nuage de points : on tourne et on monte autour du bien, du doigt ou à la souris.
 // scene.json, écrit par scripts/assembler_v3.py (repère three.js, mètres, Y en haut) :
-//   splat, transform {position, quaternion, scale}, focale_entrainement (pixels), fov,
+//   splat, splat_telephone (facultatif, plus léger), transform {position, quaternion, scale}, focale_entrainement (pixels), fov,
 //   cible [x, y, z], distance [min, départ, max], hauteur_deg [min, départ, max], azimut_depart_deg,
 //   hauteur_min [[distance, degrés], [distance, degrés]], portrait {clés de cadrage pour le téléphone tenu droit},
 //   sol_mesh (sol opaque), relief (paysage au loin et ciel), arbres (images d'arbres, facultatif), heures (maquette, facultatif)
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
-import { champ, flou, hauteurMin, resolution } from './reglages.js'
+import { champ, flou, hauteurMin, resolution } from './reglages.js?v=1d5a764b'
 
 const [cv, attente, aide, charge] = ['vue', 'attente', 'aide', 'charge'].map(i => document.getElementById(i))
 const Q = new URLSearchParams(location.search), deg = THREE.MathUtils.degToRad
@@ -23,7 +23,7 @@ function note(texte, relance) {
 const echec = e => { note("La vue 3D n'a pas pu se charger. Touchez l'image pour réessayer", true); throw e }
 const lire = (u, forme) => fetch(u).then(r => { if (!r.ok) throw Error(u + ' : ' + r.status); return r[forme]() })
 
-const S = await lire('scene.json', 'json').catch(echec)
+const S = await lire('scene.json?v=d8176e40', 'json').catch(echec)
 let renderer
 try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: true, powerPreference: 'high-performance' }) }
 catch (e) { note('Cet appareil ne peut pas afficher la vue 3D'); throw e }
@@ -136,7 +136,9 @@ function longs(g) {
 const spark = new SparkRenderer({ renderer, onDirty: marque, sortRadial: Q.get('radial') === '1', accumExtSplats: longs(renderer.getContext()) })
 scene.add(spark)
 const autre = /^[\w-]+\.spz$/.exec(Q.get('splat') ?? '')   // essais : ?splat=mini.spz, un fichier du même dossier et rien d'autre
-const splat = new SplatMesh({ url: autre?.[0] ?? S.splat, onProgress: e => { if (e.total) charge.style.width = (100 * e.loaded / e.total) + '%' } })
+// Téléphone : un fichier plus léger, fait pour la taille de son écran. Moins de points à télécharger, à trier et à dessiner.
+const telephone = Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer: coarse)').matches
+const splat = new SplatMesh({ url: autre?.[0] ?? (telephone && S.splat_telephone || S.splat), onProgress: e => { if (e.total) charge.style.width = (100 * e.loaded / e.total) + '%' } })
 splat.position.set(...S.transform.position); splat.quaternion.set(...S.transform.quaternion); splat.scale.setScalar(S.transform.scale ?? 1)
 scene.add(splat)
 
@@ -155,9 +157,10 @@ function cadrer() {
 debout.addEventListener('change', cadrer); cadrer()
 
 const res = resolution(Math.min(devicePixelRatio || 1, 2))
+let fige = false, mouvement = 0   // fige : caméra à l'arrêt, image refaite à pleine résolution
 function taille() {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return
-  renderer.setPixelRatio(res.dpr); renderer.setSize(w, h, false)
+  renderer.setPixelRatio(fige ? res.max : res.dpr); renderer.setSize(w, h, false)
   camera.aspect = w / h; camera.fov = champ(camera.aspect, S.fov); camera.updateProjectionMatrix()
   spark.preBlurAmount = flou(cv.height, camera.fov, S.focale_entrainement); spark.blurAmount = 0   // blurAmount éclaircit chaque point élargi, preBlurAmount non
   marque()
@@ -169,11 +172,14 @@ function boucle(t) {
   if (perdu) return
   requestAnimationFrame(boucle)
   const dt = t - avant; avant = t
-  if ((pret || !dessinee) && res.image(dt, dessinee)) taille()   // avant le dessin : redimensionner vide le canevas, qui clignoterait
+  if (!fige && (pret || !dessinee) && res.image(dt, dessinee)) taille()   // avant le dessin : redimensionner vide le canevas, qui clignoterait
   // de près, la caméra reste plus haut : la limite suit la distance en douceur, l'amorti du geste continue par-dessus
   bas += (deg(hauteurMin(ctl.getDistance(), S.hauteur_min)) - bas) * (1 - Math.exp(-Math.min(dt, 100) / 150))
   ctl.maxPolarAngle = Math.PI / 2 - bas
-  const bouge = ctl.update(); dessinee = dirty || bouge
+  const bouge = ctl.update()
+  if (bouge) { mouvement = t; if (fige) { fige = false; taille() } }
+  else if (pret && !fige && res.dpr < res.max && t - mouvement > 250) { fige = true; taille() }
+  dessinee = dirty || bouge
   if (!dessinee) return
   dirty = false; renderer.render(scene, camera)
   if (complet && !pret && spark.activeSplats) ouvrir()   // points triés et dessinés une première fois
@@ -183,7 +189,7 @@ function ouvrir() {
   pret = ctl.enabled = true; cv.style.visibility = 'visible'; attente.classList.add('cache'); charge.style.opacity = 0
   aide.classList.remove('cache'); minuterie = setTimeout(() => aide.classList.add('cache'), 6000)
 }
-const arbres = S.arbres && import('./arbres.js').then(m => m.arbres({ ...S.arbres, relief: REL, sol: S.sol_mesh }, { THREE, scene, camera, uT, marque })).catch(e => console.warn('arbres du fond absents', e))
+const arbres = S.arbres && import('./arbres.js?v=f21fd106').then(m => m.arbres({ ...S.arbres, relief: REL, sol: S.sol_mesh }, { THREE, scene, camera, uT, marque })).catch(e => console.warn('arbres du fond absents', e))
 Promise.all([splat.initialized, solMaillage(S.sol_mesh), reliefMaillage(REL), S.heures ? null : cielDome(REL.ciel), arbres]).then(() => { complet = true; marque() }).catch(echec)
 
 // Contexte graphique perdu (fréquent sur iPhone quand la page passe en arrière-plan) : l'image d'ouverture revient et la page se
@@ -200,4 +206,3 @@ cv.addEventListener('webglcontextlost', e => { e.preventDefault(); perdu = true;
 cv.addEventListener('webglcontextrestored', relancer)   // certains téléphones ne rendent jamais le contexte : d'où le délai ci-dessus
 
 window.__vue = { renderer, spark, splat, camera, ctl, scene, res, get pret() { return pret } }
-if (S.heures) import('./heures.js').then(m => m.heures(S.heures, { THREE, scene, splat, uB, uT, marque }))
