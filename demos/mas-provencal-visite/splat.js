@@ -9,7 +9,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
 import { champ, flou, hauteurMin, resolution } from '../mas-provencal-v3/reglages.js?v=be98ac51'
-import { visite } from './visite.js?v=52af840e'
+import { visite } from './visite.js?v=5b121e12'
 
 const [cv, attente, aide, charge] = ['vue', 'attente', 'aide', 'charge'].map(i => document.getElementById(i))
 const Q = new URLSearchParams(location.search), deg = THREE.MathUtils.degToRad
@@ -140,7 +140,8 @@ scene.add(spark)
 const autre = /^[\w-]+\.spz$/.exec(Q.get('splat') ?? '')   // essais : ?splat=mini.spz, un fichier du même dossier et rien d'autre
 // Téléphone : un fichier plus léger, fait pour la taille de son écran. Moins de points à télécharger, à trier et à dessiner.
 const telephone = Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer: coarse)').matches
-const splat = new SplatMesh({ url: autre?.[0] ?? (telephone && S.splat_telephone || S.splat), onProgress: e => { if (e.total) charge.style.width = (100 * e.loaded / e.total) + '%' } })
+// Le moteur cherche une adresse courte à côté de la page, sans tenir compte de <base> : on lui donne l'adresse entière.
+const splat = new SplatMesh({ url: new URL(autre?.[0] ?? (telephone && S.splat_telephone || S.splat), document.baseURI).href, onProgress: e => { if (e.total) charge.style.width = (100 * e.loaded / e.total) + '%' } })
 splat.position.set(...S.transform.position); splat.quaternion.set(...S.transform.quaternion); splat.scale.setScalar(S.transform.scale ?? 1)
 scene.add(splat)
 

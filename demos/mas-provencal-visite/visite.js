@@ -1,6 +1,6 @@
 // Visite guidée posée sur le lecteur : étiquettes cliquables plantées dans la scène, barre de lieux, fiche, et vol de la caméra d'un lieu à l'autre.
 // Le lecteur (splat.js) appelle voler() avant chaque image et poser() après. Rien n'est calculé quand rien ne bouge.
-import { LIEUX, BATI } from './lieux.js?v=3906342e'
+import { LIEUX, BATI } from './lieux.js?v=972713c7'
 
 const R = Math.PI / 180, borne = (x, a, b) => Math.min(b, Math.max(a, x)), doux = u => u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2
 const cree = (nom, classe, texte) => { const e = document.createElement(nom); if (classe) e.className = classe; if (texte) e.textContent = texte; return e }
