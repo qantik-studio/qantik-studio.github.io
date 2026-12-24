@@ -496,8 +496,8 @@ class Visite {
   /* l'heure voulue si l'endroit l'a, sinon la première qu'il a */
   heureDe(P) { const k = Math.round(this.E.hb); if (this.aHeure(P, k)) return k; for (let q = 0; q < this.M.heures.length; q++) if (this.aHeure(P, q)) return q; return k }
   heuresIci() { const P = this.E.place || this.tour[this.index(Math.round(this.E.a))]; return this.M.heures.filter((h, k) => this.aHeure(P, k)).length }
-  /* la photo existe à cette heure, et le plan de poids la prend */
-  aHeure(P, k) { const c = this.nomHeure(k); return P.vues.some(v => c in v.o && this.permis.has(v.nom + '.' + c)) }
+  /* la photo existe à cette heure, et le plan de poids la prend ; dans un parcours filmé, toutes les vues sont là : on s'arrête où le doigt se lève */
+  aHeure(P, k) { if (this.avecFilm && P.C && P.C.film && P.C.film + '.' + this.M.heures[borne(k, 0, this.M.heures.length - 1)].cle in this.M.films) return true; const c = this.nomHeure(k); return P.vues.some(v => c in v.o && this.permis.has(v.nom + '.' + c)) }
   lot(P, k) { const c = this.nomHeure(k), L = []; for (const v of P.vues) { if (c in v.o) L.push([v.nom + '.' + c, v.o[c]]); if (this.G.relief && 'prof' in v.o) L.push([v.nom + '.prof', v.o.prof]) } return L }
   /* dernier garde-fou avant chaque demande : le poids est compté avant, et ne dépasse jamais le plafond de la zone */
   admettre(b) {
