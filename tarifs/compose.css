@@ -193,3 +193,18 @@
  .cp-i:has(.cp-v) .cp-a{grid-column:2;grid-row:2/4;margin-right:8px;min-height:44px}
  .cp-i:has(.cp-v) .cp-x{grid-column:1/-1;grid-row:4;padding:4px 8px 0}
 }
+/* le projet d’abord, puis la simulation des grands projets (24/12/2026) */
+.cp-qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cp-qs label{display:block;min-width:0}
+.cp-qs span{display:block;margin:0 0 6px;font-size:15px;font-weight:600;color:#0b0b0b}
+.cp-qs select{width:100%;min-height:54px;padding:0 44px 0 16px;border:1.5px solid #e7e7e7;border-radius:16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1e3f' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E") right 14px center/20px no-repeat;color:#0b0b0b;font:500 16px/1.2 Geist,system-ui,sans-serif;appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;transition:border-color .2s}
+.cp-qs select:hover{border-color:#c9ccd3}
+.cp-qs select.ok{border-color:#0f1e3f;background-color:#f4f6fb}
+.cp-qs select:focus-visible{outline:2px solid #0f1e3f;outline-offset:3px}
+.cp-qa,.cp-qg{margin:12px 0 0;font-size:15.5px;line-height:1.45;color:#3c4354}
+.cp-qa b,.cp-qg b{color:#0b0b0b;font-weight:600}
+.cp-qg{padding:14px 18px;border-radius:16px;background:#e9edf7}
+.cp-qg a{display:inline-block;padding:6px 0;color:#0f1e3f;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.cp-r .cp-info{color:rgba(255,255,255,.78)}
+.cp-aide .cp-gd{display:block;margin-top:4px}
+.cp-gd a{display:inline-block;padding:4px 0;color:#0f1e3f;font-weight:600;text-decoration:underline;text-underline-offset:4px}

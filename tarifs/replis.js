@@ -6,7 +6,7 @@
   const T = window.gkT || (s => s);
   const fleche = () => { const i = document.createElement('i'); i.className = 'pli-i'; i.setAttribute('aria-hidden', 'true'); return i; };
 
-  for (const id of ['t-etapes', 't-lim', 't-comp']) {
+  for (const id of ['t-etapes', 't-lim', 't-comp', 't-docs', 't-services']) {
     const h = document.getElementById(id), s = h && h.closest('section.fiche');
     if (!s) continue;
     const b = document.createElement('button');

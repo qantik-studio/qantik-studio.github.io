@@ -15,6 +15,9 @@
       affiche = Math.round((de + (but - de) * (1 - Math.pow(1 - k, 3))) / 10) * 10; tot.textContent = eur(affiche); anim = requestAnimationFrame(pas); };
     anim = requestAnimationFrame(pas);
   }
+  // « Votre projet » : ce qu'on montre, et si c'est construit ; facultatif, joint à la demande
+  const champs = [...b.querySelectorAll('.cp-qs select')];
+  const infos = () => champs.filter(s => s.value && s.value !== 'grand').map(s => ({ n: s.value, t: s.dataset.cle === 'etat' ? T(s.value) : s.selectedOptions[0].textContent }));
   function maj() {
     const f = [...b.querySelectorAll('input[name=cp-f]:checked')].map(i => i.value);
     const choix = [...b.querySelectorAll('input:checked')].filter(i => i.value);
@@ -33,10 +36,15 @@
     go.setAttribute('aria-disabled', choix.length ? 'false' : 'true'); go.parentElement.classList.toggle('cp-vide', !choix.length);
     // « formule » reste vide s'il y en a plusieurs : la demande part alors en « À la carte », avec le détail en tête du message
     try { if (choix.length) sessionStorage.setItem('gk-projet', JSON.stringify({ page: location.pathname, formule: f.length === 1 ? f[0] : '',
-      valeurs: choix.map(i => i.value), choix: choix.map(i => ({ n: i.dataset.n, p: +i.dataset.p || 0, m: +i.dataset.m || 0 })) })); else if (pret) sessionStorage.removeItem('gk-projet'); } catch (e) {}
+      valeurs: choix.map(i => i.value), infos: infos(), choix: choix.map(i => ({ n: i.dataset.n, p: +i.dataset.p || 0, m: +i.dataset.m || 0 })) }));
+      else if (pret && !(JSON.parse(sessionStorage.getItem('gk-projet')) || {}).grand) sessionStorage.removeItem('gk-projet'); } catch (e) {}
+    try { sessionStorage.setItem('gk-bien', JSON.stringify(champs.map(s => s.value))); } catch (e) {}
   }
   // retour depuis « Votre projet » : la sélection est encore cochée
-  try { const g = JSON.parse(sessionStorage.getItem('gk-projet')); if (g) b.querySelectorAll('input').forEach(i => { if (g.valeurs.includes(i.value)) i.checked = true; }); } catch (e) {}
+  try { const g = JSON.parse(sessionStorage.getItem('gk-projet')); if (g && !g.grand) b.querySelectorAll('input').forEach(i => { if (g.valeurs.includes(i.value)) i.checked = true; }); } catch (e) {}
+  try { (JSON.parse(sessionStorage.getItem('gk-bien')) || []).forEach((v, k) => { if (champs[k]) champs[k].value = v; }); } catch (e) {}
+  const grand = () => { champs.forEach(s => s.classList.toggle('ok', !!s.value)); const g = b.querySelector('.cp-qg'), q = b.querySelector('.cp-qa'), oui = champs[0] && champs[0].value === 'grand'; if (g) { g.hidden = !oui; q.hidden = oui; } };
+  grand(); champs.forEach(s => s.addEventListener('change', grand)); go.addEventListener('click', maj); // une simulation a pu être faite entre-temps
   // Standard ou Ultra : cocher l'une décoche l'autre ; un second clic enlève tout
   const seul = i => { if (i.dataset.seul && i.checked) b.querySelectorAll('input[data-seul="' + i.dataset.seul + '"]').forEach(a => { if (a !== i) a.checked = false; }); };
   b.querySelectorAll('input[data-seul]').forEach(seul);
