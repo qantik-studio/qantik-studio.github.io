@@ -907,7 +907,6 @@
 "Il visite : capture de démo": "Er besichtigt: Screenshot der Demo",
 "Il visite": "Er besichtigt",
 "Il entre et passe d’une pièce à l’autre.": "Er tritt ein und geht von einem Raum zum nächsten.",
-"Captures de nos démos Domaine des Oliviers et Appartement témoin, avec des données fictives.": "Screenshots unserer Demos Domaine des Oliviers und Musterwohnung, mit fiktiven Daten.",
 "Commercialisation est fait pour vous si": "Die Stufe Vermarktung ist für Sie richtig, wenn",
 "Vos lots se vendent en ce moment": "Ihre Einheiten gerade verkauft werden",
 "Un lot réservé ou vendu : vous changez sa disponibilité vous-même.": "Eine Einheit reserviert oder verkauft: Sie ändern ihre Verfügbarkeit selbst.",
@@ -1018,7 +1017,6 @@
 "Jusqu’à cinq lots de plus : 50 € le lot s’il est identique à un lot déjà compris, 90 € sinon.": "Bis zu fünf zusätzliche Einheiten: 50 € pro Einheit, wenn identisch mit einer bereits enthaltenen, sonst 90 €.",
 "Essentiel en comprend un. Vous choisissez lequel.": "Essential enthält einen davon. Sie wählen, welchen.",
 "Deux écrans, sur son téléphone, sans application.": "Zwei Bildschirmansichten, auf seinem Handy, ohne App.",
-"Captures de notre démo Domaine des Oliviers, avec des données fictives.": "Screenshots unserer Demo Domaine des Oliviers, mit fiktiven Daten.",
 "Essentiel est fait pour vous si": "Essential ist für Sie richtig, wenn",
 "Vous voulez surtout montrer": "Sie vor allem zeigen möchten",
 "Un projet que vos clients ont du mal à imaginer sur un plan.": "Ein Projekt, das sich Ihre Kunden auf einem Plan schwer vorstellen können.",
@@ -1052,7 +1050,6 @@
 "Il trie les lots par budget et nombre de pièces (dès Commercialisation).": "Er filtert die Einheiten nach Budget und Zimmerzahl (ab der Stufe Vermarktung).",
 "Il visite l’appartement témoin : capture de démo": "Er besichtigt die Musterwohnung: Screenshot der Demo",
 "Il entre dans l’appartement témoin et passe d’une pièce à l’autre (dès Commercialisation).": "Er betritt die Musterwohnung und geht von einem Raum zum nächsten (ab der Stufe Vermarktung).",
-"Captures de nos démos Domaine des Oliviers et Appartement témoin, avec des données fictives. Les fonctions dépendent du niveau choisi.": "Screenshots unserer Demos Domaine des Oliviers und Musterwohnung, mit fiktiven Daten. Die Funktionen hängen von der gewählten Stufe ab.",
 "Trois niveaux": "Drei Stufen",
 "Trois niveaux, trois buts": "Drei Stufen, drei Ziele",
 "Essentiel montre, Commercialisation vend, Signature marque les esprits. Plus vous montez, plus il y a de services compris, de réalisme et de choix.": "Essential zeigt, Vermarktung verkauft, Signature hinterlässt Eindruck. Je höher die Stufe, desto mehr Services, Realismus und Auswahl sind enthalten.",
@@ -1659,5 +1656,11 @@
 "Les démos sont en français pour le moment.": "Die Demos sind vorerst auf Französisch.",
 "Services": "Leistungen",
 "Contact": "Kontakt",
-"Studio": "Studio"
+"Studio": "Studio",
+"Captures de nos démos Domaine du Mas et Appartement témoin, avec des données fictives.": "Screenshots unserer Demos Domaine du Mas und Musterwohnung, mit fiktiven Daten.",
+"Captures de notre démo Domaine du Mas, avec des données fictives.": "Screenshots unserer Demo Domaine du Mas, mit fiktiven Daten.",
+"Captures de nos démos Domaine du Mas et Appartement témoin, avec des données fictives. Les fonctions dépendent du niveau choisi.": "Screenshots unserer Demos Domaine du Mas und Musterwohnung, mit fiktiven Daten. Die Funktionen hängen von der gewählten Stufe ab.",
+"Essayer la démo · Domaine du Mas": "Demo ausprobieren · Domaine du Mas",
+"Domaine du Mas, choisir son logement": "Domaine du Mas, Wohnung auswählen",
+"Domaine du Mas, choisir son logement · démo · Gravitik": "Domaine du Mas, Wohnung auswählen · Demo · Gravitik"
 }

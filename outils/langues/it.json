@@ -907,7 +907,6 @@
 "Il visite : capture de démo": "Visita gli interni: schermata della demo",
 "Il visite": "Visita gli interni",
 "Il entre et passe d’une pièce à l’autre.": "Entra e passa da una stanza all’altra.",
-"Captures de nos démos Domaine des Oliviers et Appartement témoin, avec des données fictives.": "Schermate delle nostre demo Domaine des Oliviers e Appartamento campione, con dati fittizi.",
 "Commercialisation est fait pour vous si": "Vendita fa per voi se",
 "Vos lots se vendent en ce moment": "Le vostre unità sono in vendita adesso",
 "Un lot réservé ou vendu : vous changez sa disponibilité vous-même.": "Un’unità prenotata o venduta: ne cambiate voi stessi la disponibilità.",
@@ -1018,7 +1017,6 @@
 "Jusqu’à cinq lots de plus : 50 € le lot s’il est identique à un lot déjà compris, 90 € sinon.": "Fino a cinque unità in più: 50 € a unità se è identica a un’unità già compresa, 90 € altrimenti.",
 "Essentiel en comprend un. Vous choisissez lequel.": "Essenziale ne comprende uno. Scegliete voi quale.",
 "Deux écrans, sur son téléphone, sans application.": "Due schermate, sul suo telefono, senza app.",
-"Captures de notre démo Domaine des Oliviers, avec des données fictives.": "Schermate della nostra demo Domaine des Oliviers, con dati fittizi.",
 "Essentiel est fait pour vous si": "Essenziale fa per voi se",
 "Vous voulez surtout montrer": "Volete soprattutto mostrare",
 "Un projet que vos clients ont du mal à imaginer sur un plan.": "Un progetto che i vostri clienti faticano a immaginare su una planimetria.",
@@ -1052,7 +1050,6 @@
 "Il trie les lots par budget et nombre de pièces (dès Commercialisation).": "Filtra le unità per budget e numero di locali (da Vendita in su).",
 "Il visite l’appartement témoin : capture de démo": "Visita l’appartamento campione: schermata della demo",
 "Il entre dans l’appartement témoin et passe d’une pièce à l’autre (dès Commercialisation).": "Entra nell’appartamento campione e passa da una stanza all’altra (da Vendita in su).",
-"Captures de nos démos Domaine des Oliviers et Appartement témoin, avec des données fictives. Les fonctions dépendent du niveau choisi.": "Schermate delle nostre demo Domaine des Oliviers e Appartamento campione, con dati fittizi. Le funzioni dipendono dal livello scelto.",
 "Trois niveaux": "Tre livelli",
 "Trois niveaux, trois buts": "Tre livelli, tre obiettivi",
 "Essentiel montre, Commercialisation vend, Signature marque les esprits. Plus vous montez, plus il y a de services compris, de réalisme et de choix.": "Essenziale mostra, Vendita vende, Signature lascia il segno. Più salite di livello, più ci sono servizi compresi, realismo e scelta.",
@@ -1659,5 +1656,11 @@
 "Les démos sont en français pour le moment.": "Per ora le demo sono in francese.",
 "Services": "Servizi",
 "Contact": "Contatti",
-"Studio": "Studio"
+"Studio": "Studio",
+"Captures de nos démos Domaine du Mas et Appartement témoin, avec des données fictives.": "Schermate delle nostre demo Domaine du Mas e Appartamento campione, con dati fittizi.",
+"Captures de notre démo Domaine du Mas, avec des données fictives.": "Schermate della nostra demo Domaine du Mas, con dati fittizi.",
+"Captures de nos démos Domaine du Mas et Appartement témoin, avec des données fictives. Les fonctions dépendent du niveau choisi.": "Schermate delle nostre demo Domaine du Mas e Appartamento campione, con dati fittizi. Le funzioni dipendono dal livello scelto.",
+"Essayer la démo · Domaine du Mas": "Provare la demo · Domaine du Mas",
+"Domaine du Mas, choisir son logement": "Domaine du Mas, scegliere la propria casa",
+"Domaine du Mas, choisir son logement · démo · Gravitik": "Domaine du Mas, scegliere la propria casa · demo · Gravitik"
 }

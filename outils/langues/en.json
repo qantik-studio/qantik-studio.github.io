@@ -907,7 +907,6 @@
 "Il visite : capture de démo": "They take the tour: demo screenshot",
 "Il visite": "They take the tour",
 "Il entre et passe d’une pièce à l’autre.": "They go in and move from one room to another.",
-"Captures de nos démos Domaine des Oliviers et Appartement témoin, avec des données fictives.": "Screenshots from our Domaine des Oliviers and Show apartment demos, with fictional data.",
 "Commercialisation est fait pour vous si": "The Sales level is right for you if",
 "Vos lots se vendent en ce moment": "Your units are selling right now",
 "Un lot réservé ou vendu : vous changez sa disponibilité vous-même.": "A unit reserved or sold: you change its availability yourself.",
@@ -1018,7 +1017,6 @@
 "Jusqu’à cinq lots de plus : 50 € le lot s’il est identique à un lot déjà compris, 90 € sinon.": "Up to five extra units: €50 per unit if it is identical to a unit already included, €90 otherwise.",
 "Essentiel en comprend un. Vous choisissez lequel.": "Essential includes one. You choose which one.",
 "Deux écrans, sur son téléphone, sans application.": "Two screens, on their phone, with no app.",
-"Captures de notre démo Domaine des Oliviers, avec des données fictives.": "Screenshots from our Domaine des Oliviers demo, with fictional data.",
 "Essentiel est fait pour vous si": "The Essential level is right for you if",
 "Vous voulez surtout montrer": "You mainly want to show",
 "Un projet que vos clients ont du mal à imaginer sur un plan.": "A project your clients find hard to picture from a plan.",
@@ -1052,7 +1050,6 @@
 "Il trie les lots par budget et nombre de pièces (dès Commercialisation).": "They filter the units by budget and number of rooms (from the Sales level up).",
 "Il visite l’appartement témoin : capture de démo": "They tour the show apartment: demo screenshot",
 "Il entre dans l’appartement témoin et passe d’une pièce à l’autre (dès Commercialisation).": "They enter the show apartment and move from one room to another (from the Sales level up).",
-"Captures de nos démos Domaine des Oliviers et Appartement témoin, avec des données fictives. Les fonctions dépendent du niveau choisi.": "Screenshots from our Domaine des Oliviers and Show apartment demos, with fictional data. Features depend on the level chosen.",
 "Trois niveaux": "Three levels",
 "Trois niveaux, trois buts": "Three levels, three goals",
 "Essentiel montre, Commercialisation vend, Signature marque les esprits. Plus vous montez, plus il y a de services compris, de réalisme et de choix.": "Essential shows, Sales sells, Signature makes an impression. The higher you go, the more features, realism and choice you get.",
@@ -1659,5 +1656,11 @@
 "Les démos sont en français pour le moment.": "The demos are in French for now.",
 "Services": "Services",
 "Contact": "Contact",
-"Studio": "Studio"
+"Studio": "Studio",
+"Captures de nos démos Domaine du Mas et Appartement témoin, avec des données fictives.": "Screenshots from our Domaine du Mas and Show apartment demos, with fictional data.",
+"Captures de notre démo Domaine du Mas, avec des données fictives.": "Screenshots from our Domaine du Mas demo, with fictional data.",
+"Captures de nos démos Domaine du Mas et Appartement témoin, avec des données fictives. Les fonctions dépendent du niveau choisi.": "Screenshots from our Domaine du Mas and Show apartment demos, with fictional data. Features depend on the level chosen.",
+"Essayer la démo · Domaine du Mas": "Try the demo · Domaine du Mas",
+"Domaine du Mas, choisir son logement": "Domaine du Mas, choose your home",
+"Domaine du Mas, choisir son logement · démo · Gravitik": "Domaine du Mas, choose your home · demo · Gravitik"
 }
