@@ -2058,11 +2058,6 @@
 "Plusieurs logements, chambres ou emplacements au choix ? <1>C’est un grand projet</1>": "Several homes, rooms or pitches to choose from? <1>That’s a large project</1>",
 "Que voulez-vous proposer à vos clients ?": "What would you like to offer your clients?",
 "Une ou plusieurs choses, les prix s’additionnent.": "One or more things, the prices add up.",
-"On la tourne du doigt pour comprendre les volumes. Avec trois images 3D.": "They turn it with a finger to understand the volumes. With three 3D images.",
-"On tourne autour à 360° et on s’approche : façades, jardin, piscine.": "They move around it in 360° and get closer: façades, garden, pool.",
-"On entre et on passe de pièce en pièce. Avec cinq vues à 360° et trois images 3D.": "They go in and move from room to room. With five 360° views and three 3D images.",
-"On marche où on veut dans la pièce, même sur téléphone.": "They walk wherever they like in the room, even on a phone.",
-"On marche où on veut, avec des reflets exacts. Pour un ordinateur ou un grand écran.": "They walk wherever they like, with accurate reflections. For a computer or a large screen.",
 "Les pièces s’écartent pour montrer comment la machine fonctionne.": "The parts move apart to show how the machine works.",
 "Une vue 3D de votre site, avec votre activité dessus.": "A 3D view of your site, with your activity on it.",
 "Et aussi": "And also",
@@ -2121,5 +2116,10 @@
 "Ce qui est compris : Drone": "What’s included: Drone",
 "Ce qui est compris : Page web": "What’s included: Web page",
 "Ce qui est compris : Suivi professionnel": "What’s included: Care Plan",
-"Ce site ne comporte ni compte ni outil de mesure d’audience. Quand vous envoyez une demande par un formulaire, nous recevons ce que vous y écrivez et les fichiers que vous joignez. Ces informations servent uniquement à vous répondre, à préparer votre devis et à suivre votre projet ; elles ne sont ni vendues ni cédées. Base légale : votre demande (mesures précontractuelles), puis le contrat. Ce que vous cochez dans « Simulez votre projet » reste dans votre navigateur tant que vous n’envoyez pas de demande.": "This website has no accounts and no audience measurement tool. When you send a request through a form, we receive what you write in it and the files you attach. This information is used only to reply to you, to prepare your quote and to follow up your project; it is neither sold nor passed on. Legal basis: your request (pre-contractual steps), then the contract. What you tick in “Simulate your project” stays in your browser until you send a request."
+"Ce site ne comporte ni compte ni outil de mesure d’audience. Quand vous envoyez une demande par un formulaire, nous recevons ce que vous y écrivez et les fichiers que vous joignez. Ces informations servent uniquement à vous répondre, à préparer votre devis et à suivre votre projet ; elles ne sont ni vendues ni cédées. Base légale : votre demande (mesures précontractuelles), puis le contrat. Ce que vous cochez dans « Simulez votre projet » reste dans votre navigateur tant que vous n’envoyez pas de demande.": "This website has no accounts and no audience measurement tool. When you send a request through a form, we receive what you write in it and the files you attach. This information is used only to reply to you, to prepare your quote and to follow up your project; it is neither sold nor passed on. Legal basis: your request (pre-contractual steps), then the contract. What you tick in “Simulate your project” stays in your browser until you send a request.",
+"On la tourne du doigt pour comprendre les volumes. <1>Avec trois images 3D.</1>": "They turn it with a finger to understand the volumes. <1>With three 3D images.</1>",
+"On tourne autour à 360° et on s’approche<1> : façades, jardin, piscine</1>.": "They move around it in 360° and get closer<1>: façades, garden, pool</1>.",
+"On entre et on passe de pièce en pièce. <1>Avec cinq vues à 360° et trois images 3D.</1>": "They go in and move from room to room. <1>With five 360° views and three 3D images.</1>",
+"On marche où on veut dans la pièce<1>, même sur téléphone</1>.": "They walk wherever they like in the room<1>, even on a phone</1>.",
+"On marche où on veut, avec des reflets exacts. <1>Pour un ordinateur ou un grand écran.</1>": "They walk wherever they like, with accurate reflections. <1>For a computer or a large screen.</1>"
 }

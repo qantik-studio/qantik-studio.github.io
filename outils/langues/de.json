@@ -2058,11 +2058,6 @@
 "Plusieurs logements, chambres ou emplacements au choix ? <1>C’est un grand projet</1>": "Mehrere Wohnungen, Zimmer oder Stellplätze zur Wahl? <1>Das ist ein Großprojekt</1>",
 "Que voulez-vous proposer à vos clients ?": "Was möchten Sie Ihren Kunden bieten?",
 "Une ou plusieurs choses, les prix s’additionnent.": "Eins oder mehrere, die Preise addieren sich.",
-"On la tourne du doigt pour comprendre les volumes. Avec trois images 3D.": "Man dreht es mit dem Finger und versteht die Volumen. Mit drei 3D-Bildern.",
-"On tourne autour à 360° et on s’approche : façades, jardin, piscine.": "Man geht in 360° herum und kommt näher: Fassaden, Garten, Pool.",
-"On entre et on passe de pièce en pièce. Avec cinq vues à 360° et trois images 3D.": "Man tritt ein und geht von Raum zu Raum. Mit fünf 360°-Ansichten und drei 3D-Bildern.",
-"On marche où on veut dans la pièce, même sur téléphone.": "Man geht im Raum, wohin man will, auch auf dem Handy.",
-"On marche où on veut, avec des reflets exacts. Pour un ordinateur ou un grand écran.": "Man geht, wohin man will, mit exakten Spiegelungen. Für Computer oder Großbildschirm.",
 "Les pièces s’écartent pour montrer comment la machine fonctionne.": "Die Teile rücken auseinander und zeigen, wie die Maschine funktioniert.",
 "Une vue 3D de votre site, avec votre activité dessus.": "Eine 3D-Ansicht Ihres Standorts mit Ihrer Aktivität.",
 "Et aussi": "Und außerdem",
@@ -2121,5 +2116,10 @@
 "Ce qui est compris : Drone": "Was enthalten ist: Drohne",
 "Ce qui est compris : Page web": "Was enthalten ist: Webseite",
 "Ce qui est compris : Suivi professionnel": "Was enthalten ist: Betreuung",
-"Ce site ne comporte ni compte ni outil de mesure d’audience. Quand vous envoyez une demande par un formulaire, nous recevons ce que vous y écrivez et les fichiers que vous joignez. Ces informations servent uniquement à vous répondre, à préparer votre devis et à suivre votre projet ; elles ne sont ni vendues ni cédées. Base légale : votre demande (mesures précontractuelles), puis le contrat. Ce que vous cochez dans « Simulez votre projet » reste dans votre navigateur tant que vous n’envoyez pas de demande.": "Diese Website hat weder Benutzerkonten noch ein Werkzeug zur Reichweitenmessung. Wenn Sie eine Anfrage über ein Formular senden, erhalten wir, was Sie dort schreiben, und die Dateien, die Sie anhängen. Diese Angaben dienen nur dazu, Ihnen zu antworten, Ihr Angebot vorzubereiten und Ihr Projekt zu begleiten; sie werden weder verkauft noch weitergegeben. Rechtsgrundlage: Ihre Anfrage (vorvertragliche Maßnahmen), danach der Vertrag. Was Sie unter „Simulieren Sie Ihr Projekt“ ankreuzen, bleibt in Ihrem Browser, solange Sie keine Anfrage senden."
+"Ce site ne comporte ni compte ni outil de mesure d’audience. Quand vous envoyez une demande par un formulaire, nous recevons ce que vous y écrivez et les fichiers que vous joignez. Ces informations servent uniquement à vous répondre, à préparer votre devis et à suivre votre projet ; elles ne sont ni vendues ni cédées. Base légale : votre demande (mesures précontractuelles), puis le contrat. Ce que vous cochez dans « Simulez votre projet » reste dans votre navigateur tant que vous n’envoyez pas de demande.": "Diese Website hat weder Benutzerkonten noch ein Werkzeug zur Reichweitenmessung. Wenn Sie eine Anfrage über ein Formular senden, erhalten wir, was Sie dort schreiben, und die Dateien, die Sie anhängen. Diese Angaben dienen nur dazu, Ihnen zu antworten, Ihr Angebot vorzubereiten und Ihr Projekt zu begleiten; sie werden weder verkauft noch weitergegeben. Rechtsgrundlage: Ihre Anfrage (vorvertragliche Maßnahmen), danach der Vertrag. Was Sie unter „Simulieren Sie Ihr Projekt“ ankreuzen, bleibt in Ihrem Browser, solange Sie keine Anfrage senden.",
+"On la tourne du doigt pour comprendre les volumes. <1>Avec trois images 3D.</1>": "Man dreht es mit dem Finger und versteht die Volumen. <1>Mit drei 3D-Bildern.</1>",
+"On tourne autour à 360° et on s’approche<1> : façades, jardin, piscine</1>.": "Man geht in 360° herum und kommt näher<1>: Fassaden, Garten, Pool</1>.",
+"On entre et on passe de pièce en pièce. <1>Avec cinq vues à 360° et trois images 3D.</1>": "Man tritt ein und geht von Raum zu Raum. <1>Mit fünf 360°-Ansichten und drei 3D-Bildern.</1>",
+"On marche où on veut dans la pièce<1>, même sur téléphone</1>.": "Man geht im Raum, wohin man will<1>, auch auf dem Handy</1>.",
+"On marche où on veut, avec des reflets exacts. <1>Pour un ordinateur ou un grand écran.</1>": "Man geht, wohin man will, mit exakten Spiegelungen. <1>Für Computer oder Großbildschirm.</1>"
 }

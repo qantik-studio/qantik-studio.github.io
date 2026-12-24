@@ -165,6 +165,28 @@
  .sg-o .sg-c b{font-size:18px}
  .sg-l2 .sg-c{padding:13px 16px}.sg-l2 .sg-c:has([type=checkbox]){padding-right:56px}
 }
+/* téléphone : cartes courtes, la vidéo à gauche, l'essentiel à droite */
+@media (max-width:599px){
+ .sg-os{gap:8px}
+ .sg-o{position:relative;grid-template-rows:1fr;border-radius:18px}
+ .sg-os .sg-o .sg-c,.sg-os .sg-o .sg-c:has([type=checkbox]){grid-template-columns:clamp(72px,21.5vw,96px) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 11px;padding:8px 11px 8px 8px}
+ .sg-os .sg-o .cp-v{grid-column:1;grid-row:1/-1;aspect-ratio:auto;min-height:100px;margin:0}
+ .sg-os .sg-o .sg-c>:not(.cp-v,input){grid-column:2;margin-inline:0}
+ .sg-o .sg-c b{margin-top:2px;font-size:16.5px;line-height:1.2}
+ .sg-o .sg-c small{margin-top:3px;font-size:14px;line-height:1.35}
+ .sg-os .sg-o .sg-p{grid-row:3;margin-top:4px;line-height:24px}
+ /* la place du lien : à côté du prix s'il y a la place, sinon à la ligne */
+ .sg-o .sg-p::after{content:"";display:inline-block;width:101px;height:24px;vertical-align:top}
+ .sg-f,.sg-x{display:none}
+ .sg-o .sg-c::after{top:14px!important;left:14px!important;right:auto!important;border-color:#fff}
+ :lang(es) .sg-o .sg-p::after{width:122px}
+ .sg-o .cp-sv{position:absolute;right:0;bottom:0;padding:10px 12px 10px 10px;min-height:0;font-size:14px;line-height:20px}
+ /* une machine, un site : une seule carte, sa vidéo reste entière */
+ .sg-os .sg-o:is([data-pour=machine],[data-pour=site]) .sg-c{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-bottom:10px}
+ .sg-os .sg-o:is([data-pour=machine],[data-pour=site]) .cp-v{grid-row:auto;aspect-ratio:16/9;min-height:0;margin-bottom:8px}
+ .sg-os .sg-o:is([data-pour=machine],[data-pour=site]) .sg-c>:not(.cp-v,input){grid-column:1;margin-inline:6px}
+ .sg-os .sg-o:is([data-pour=machine],[data-pour=site]) .sg-p{grid-row:auto;order:1}
+}
 /* tablette : deux cartes par ligne */
 @media (min-width:600px) and (max-width:860px){.sg-os{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:359px){.sg-n{grid-template-columns:1fr}}

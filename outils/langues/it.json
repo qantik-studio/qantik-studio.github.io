@@ -2058,11 +2058,6 @@
 "Plusieurs logements, chambres ou emplacements au choix ? <1>C’est un grand projet</1>": "Più alloggi, camere o piazzole tra cui scegliere? <1>È un grande progetto</1>",
 "Que voulez-vous proposer à vos clients ?": "Che cosa volete proporre ai vostri clienti?",
 "Une ou plusieurs choses, les prix s’additionnent.": "Una o più cose, i prezzi si sommano.",
-"On la tourne du doigt pour comprendre les volumes. Avec trois images 3D.": "Si gira con un dito per capire i volumi. Con tre immagini 3D.",
-"On tourne autour à 360° et on s’approche : façades, jardin, piscine.": "Si gira intorno a 360° e ci si avvicina: facciate, giardino, piscina.",
-"On entre et on passe de pièce en pièce. Avec cinq vues à 360° et trois images 3D.": "Si entra e si passa di stanza in stanza. Con cinque viste a 360° e tre immagini 3D.",
-"On marche où on veut dans la pièce, même sur téléphone.": "Si cammina dove si vuole nella stanza, anche da telefono.",
-"On marche où on veut, avec des reflets exacts. Pour un ordinateur ou un grand écran.": "Si cammina dove si vuole, con riflessi esatti. Per un computer o un grande schermo.",
 "Les pièces s’écartent pour montrer comment la machine fonctionne.": "I pezzi si separano per mostrare come funziona la macchina.",
 "Une vue 3D de votre site, avec votre activité dessus.": "Una vista 3D della vostra sede, con la vostra attività.",
 "Et aussi": "E anche",
@@ -2121,5 +2116,10 @@
 "Ce qui est compris : Drone": "Che cosa è incluso: Drone",
 "Ce qui est compris : Page web": "Che cosa è incluso: Pagina web",
 "Ce qui est compris : Suivi professionnel": "Che cosa è incluso: Assistenza professionale",
-"Ce site ne comporte ni compte ni outil de mesure d’audience. Quand vous envoyez une demande par un formulaire, nous recevons ce que vous y écrivez et les fichiers que vous joignez. Ces informations servent uniquement à vous répondre, à préparer votre devis et à suivre votre projet ; elles ne sont ni vendues ni cédées. Base légale : votre demande (mesures précontractuelles), puis le contrat. Ce que vous cochez dans « Simulez votre projet » reste dans votre navigateur tant que vous n’envoyez pas de demande.": "Questo sito non prevede né account né strumenti di analisi delle visite. Quando inviate una richiesta tramite un modulo, riceviamo ciò che vi scrivete e i file che allegate. Queste informazioni servono unicamente a rispondervi, a preparare il vostro preventivo e a seguire il vostro progetto; non vengono né vendute né cedute. Base giuridica: la vostra richiesta (misure precontrattuali), poi il contratto. Ciò che selezionate in «Simulate il vostro progetto» resta nel vostro browser finché non inviate una richiesta."
+"Ce site ne comporte ni compte ni outil de mesure d’audience. Quand vous envoyez une demande par un formulaire, nous recevons ce que vous y écrivez et les fichiers que vous joignez. Ces informations servent uniquement à vous répondre, à préparer votre devis et à suivre votre projet ; elles ne sont ni vendues ni cédées. Base légale : votre demande (mesures précontractuelles), puis le contrat. Ce que vous cochez dans « Simulez votre projet » reste dans votre navigateur tant que vous n’envoyez pas de demande.": "Questo sito non prevede né account né strumenti di analisi delle visite. Quando inviate una richiesta tramite un modulo, riceviamo ciò che vi scrivete e i file che allegate. Queste informazioni servono unicamente a rispondervi, a preparare il vostro preventivo e a seguire il vostro progetto; non vengono né vendute né cedute. Base giuridica: la vostra richiesta (misure precontrattuali), poi il contratto. Ciò che selezionate in «Simulate il vostro progetto» resta nel vostro browser finché non inviate una richiesta.",
+"On la tourne du doigt pour comprendre les volumes. <1>Avec trois images 3D.</1>": "Si gira con un dito per capire i volumi. <1>Con tre immagini 3D.</1>",
+"On tourne autour à 360° et on s’approche<1> : façades, jardin, piscine</1>.": "Si gira intorno a 360° e ci si avvicina<1>: facciate, giardino, piscina</1>.",
+"On entre et on passe de pièce en pièce. <1>Avec cinq vues à 360° et trois images 3D.</1>": "Si entra e si passa di stanza in stanza. <1>Con cinque viste a 360° e tre immagini 3D.</1>",
+"On marche où on veut dans la pièce<1>, même sur téléphone</1>.": "Si cammina dove si vuole nella stanza<1>, anche da telefono</1>.",
+"On marche où on veut, avec des reflets exacts. <1>Pour un ordinateur ou un grand écran.</1>": "Si cammina dove si vuole, con riflessi esatti. <1>Per un computer o un grande schermo.</1>"
 }

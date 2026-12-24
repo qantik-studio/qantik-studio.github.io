@@ -113,6 +113,8 @@
     i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); poser(c, nb(c)); suivant(); } }); });
   $('.sg-go').addEventListener('click', () => ranger(lignes(), services(), true));
 
+  // petites vignettes du téléphone : l'affiche sans texte, dès le départ
+  if (matchMedia('(max-width:599px)').matches) $$('video[data-m]').forEach(v => { v.poster = v.dataset.m.replace('.mp4', '.webp'); });
   // on retrouve ses réponses en revenant sur la page
   let g = null; try { g = JSON.parse(sessionStorage.getItem('gk-classique')); } catch (e) {}
   if (g) {
