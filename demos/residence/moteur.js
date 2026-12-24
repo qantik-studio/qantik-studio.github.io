@@ -857,7 +857,7 @@ class Visite {
     if (neuves.length) B = mieux(neuves); else { const D = new Map([[P, 0]]), F = [P]; while (F.length && !B) { F.sort((a, b) => D.get(b) - D.get(a)); const x = F.pop(); if (x !== P && !this.vus.has(x.nom)) { B = x; break } for (const l of x.liens) if (la(l.vers)) { const d = D.get(x) + Math.hypot(l.vers.p[0] - x.p[0], l.vers.p[1] - x.p[1]); if (d < (D.get(l.vers) ?? 1e9)) { D.set(l.vers, d); F.push(l.vers) } } } }
     if (!B) { B = mieux(L) } return { nom: B.nom, piece: B.piece, autre: B.piece !== P.piece }
   }
-  /* un clic au sol loin de toute place fait quand même avancer : la voisine de ce côté, sinon celle que la visite propose */
+  /* un clic au sol, loin de toute place, fait quand même avancer : la voisine de ce côté, sinon celle que la visite propose */
   versClic(x, y) { const P = this.E.place, s = P && P.rond ? this.auSol(x, y) : null; if (!s || s[2] > 14) return null; const a = Math.atan2(s[1] - P.p[1], s[0] - P.p[0]) / RAD, L = P.liens.filter(l => this.aHeure(l.vers, Math.round(this.E.hb))).map(l => [Math.abs(tour360(Math.atan2(l.vers.p[1] - P.p[1], l.vers.p[0] - P.p[0]) / RAD - a)), l.vers.nom]).sort((p, q) => p[0] - q[0]); if (L.length && L[0][0] < 40) return L[0][1]; const Q = this.proposer(); return Q && Q.nom }
   /* part d'image abîmée (%, vides et surfaces étirées) à mi-chemin, dans la direction regardée : le pire des deux secteurs voisins. Au-delà du seuil, fondu */
   trousVers(l, lacet) { if (!l.trous) return 0; const n = l.trous.length, x = ((lacet / 360 * n) % n + n) % n, i = Math.floor(x); return Math.max(l.trous[i], l.trous[(i + 1) % n]) }
