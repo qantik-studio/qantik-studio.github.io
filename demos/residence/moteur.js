@@ -250,11 +250,13 @@ class Film {
   ecart(i, a) { let d = i - a; if (this.ferme) d = ((d + this.n / 2) % this.n + this.n) % this.n - this.n / 2; return d }
   /* ---- réseau */
   charger() {
-    if (this.mort) return; if (this.profs.length < this.parts && !this.profEnRoute) { this.profEnRoute = true; this.lireRelief().catch(e => { this.profEnRoute = false; this.tomber(e) }) }
-    const L = []; for (const c of this.couches) c.fichiers.forEach((o, k) => { if (c.demandes.has(k) || c.blocs.has(k)) return; const m = (k + .5) * c.par * c.pas, d = Math.max(0, Math.abs(this.ecart(m, this.a)) - c.par * c.pas / 2) * (this.ecart(m, this.a) * this.v < 0 ? 1.6 : 1), pres = d < (c === this.bas ? 48 : 16); if (c !== this.bas && !pres && this.economie) return; L.push([d / this.n + (c === this.bas ? (pres ? 0 : 1) : (pres ? .5 : 2)), c, k, o]) })
+    if (this.mort) return; const V = this.o.vol && this.o.vol(), cede = V && V !== this && !V.mort && !V.complet()      // pendant un vol, ses images nettes passent avant celles des autres films
+    if (this.profs.length < this.parts && !this.profEnRoute) { this.profEnRoute = true; this.lireRelief().catch(e => { this.profEnRoute = false; this.tomber(e) }) }
+    const L = []; for (const c of this.couches) c.fichiers.forEach((o, k) => { if (c.demandes.has(k) || c.blocs.has(k) || cede && c !== this.bas) return; const m = (k + .5) * c.par * c.pas, d = Math.max(0, Math.abs(this.ecart(m, this.a)) - c.par * c.pas / 2) * (this.ecart(m, this.a) * this.v < 0 ? 1.6 : 1), pres = d < (c === this.bas ? 48 : 16); if (c !== this.bas && !pres && this.economie) return; L.push([d / this.n + (c === this.bas ? (pres ? 0 : 1) : (pres ? .5 : 2)), c, k, o]) })
     L.sort((x, y) => x[0] - y[0]); for (const [, c, k] of L) { if (this.enRoute >= (this.o.telephone ? 3 : 4)) break; this.enRoute++; c.demandes.add(k)
       fetch(`${this.dossier}/${this.cle}.${c.nom}.${String(k).padStart(2, '0')}.h264`).then(r => { if (!r.ok) throw new Error('film absent : ' + this.cle + ' ' + r.status); return r.arrayBuffer() }).then(b => { c.blocs.set(k, new Uint8Array(b)); this.recu += b.byteLength; this.pannes = 0 }, e => { this.pannes = (this.pannes || 0) + 1; return new Promise(f => setTimeout(f, Math.min(8000, 700 * this.pannes))).then(() => { if (this.pannes > 12) this.tomber(e) }) }).then(() => { this.enRoute--; c.demandes.delete(k); this.vivre() }) }
   }
+  complet() { return this.profs.length >= this.parts && this.couches.every(c => c.blocs.size === c.fichiers.length) }
   async lireRelief() {
     for (let m = this.profs.length; m < this.parts; m++) { while (m && !this.mort && this.bas.blocs.size < this.bas.fichiers.length) await new Promise(f => setTimeout(f, 150)); if (this.mort) return; const Z = await this.lireMorceau(m); this.profs[m] = Z; if (!m) this.prof = Z; this.reveil() }
     this.profEnRoute = false
@@ -283,7 +285,7 @@ class Film {
   tomber(e) { this.erreurs++; this.bons = 0; for (const c of this.couches) c.tache = null; if (this.erreurs > 3 && !this.mort) { this.mort = true; this.fin && this.fin(e) } else setTimeout(() => this.vivre(), 60) }
   poser(c, f) {
     if (this.mort || this.G.gl.isContextLost()) return; const gl = this.G.gl, i = Math.round(f.timestamp / 1000); if (c.tex.has(i)) return
-    let t = c.tex.size < c.max && this.G.reprendre(c.l, c.h); if (!t && c.tex.size >= c.max) { let pire = -1, d0 = -1; for (const k of c.tex.keys()) { const d = Math.abs(this.ecart(k, this.a)) * (this.ecart(k, this.a) * this.v < 0 ? 1.5 : 1); if (d > d0) { d0 = d; pire = k } } t = c.tex.get(pire); c.tex.delete(pire) }
+    let t = c.tex.size < c.max && this.G.reprendre(c.l, c.h); if (!t && c.tex.size >= c.max) { let pire = -1, d0 = -1; const utiles = new Set(this.voulus(c)); for (const k of c.tex.keys()) { const d = Math.abs(this.ecart(k, this.a)) * (this.ecart(k, this.a) * this.v < 0 ? 1.5 : 1) + (utiles.has(Math.floor(k / this.g)) ? 0 : 1e4); if (d > d0) { d0 = d; pire = k } } t = c.tex.get(pire); c.tex.delete(pire) }
     gl.activeTexture(gl.TEXTURE0); if (!t) { t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); this.G.reglerTexture(gl.LINEAR, gl.LINEAR) } else gl.bindTexture(gl.TEXTURE_2D, t)
     let ok = false; if (!this.G.parToile) try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); ok = true } catch (e) { this.G.parToile = true }
     if (!ok) { const o = c.toile ||= Object.assign(document.createElement('canvas'), { width: c.l, height: c.h }); (c.x ||= o.getContext('2d', { alpha: false })).drawImage(f, 0, 0, c.l, c.h); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, o) }      // navigateur qui n'envoie pas une image vidéo directement à la carte
@@ -301,13 +303,14 @@ class Film {
     if (c.tache || this.mort) return; const g = this.g, leger = this.leger(c), saut = leger ? 2 : c.pas; if (c === this.haut && Math.abs(this.v) > this.o.vite) return
     for (const k of this.voulus(c)) {
       const a = k * g, b = Math.min(this.n, a + g); let manque = false; for (let i = a; i < b; i += saut) if (!c.tex.has(i)) manque = true; if (!manque || c.file.some(f => { const i = Math.round(f.timestamp / 1000); return i >= a && i < b })) continue; const q = a / c.pas, B = c.blocs.get(Math.floor(q / c.par)); if (!B) continue
+      if (this.o.doux && this.o.doux()) { const m = performance.now(); if (m < (this.G.porte || 0)) return; this.G.porte = m + (c === this.haut ? 40 : 24) }      // pendant un vol, deux films se préparent : un paquet d'images à la fois, sinon l'écran saute
       let d; try { d = this.decodeur(c); for (let x = 0; x < Math.ceil((b - a) / c.pas); x++) { const o = c.ordre ? c.ordre[x] : x; if (leger && o % 2) continue; d.decode(new EncodedVideoChunk({ type: x ? 'delta' : 'key', timestamp: (a + o * c.pas) * 1000, data: B.subarray(c.debut[q + x], c.debut[q + x] + c.images[q + x]) })) } } catch (e) { c.d = null; this.tomber(e); return }
       const t = c.tache = d.flush().then(() => { if (c.tache === t) { c.tache = null; if (++this.bons > 30) { this.bons = 0; this.erreurs = 0 } this.vivre() } }, e => { if (c.tache === t) c.tache = null; if (c.d === d) c.d = null; if (!this.mort) this.tomber(e) }); this.veiller(c, t); return
     }
   }
   /* décodeur muet : on le remplace, puis on renonce au film */
   veiller(c, t) { const m = c.vu = performance.now(); setTimeout(() => { if (c.tache !== t || this.mort) return; if (document.hidden || c.vu > m) return this.veiller(c, t); const d = c.d; c.d = null; try { d && d.close() } catch (e) {} this.tomber(new Error('décodeur muet')) }, 4000) }
-  vivre() { if (this.mort) return; this.charger(); for (const c of this.couches) this.decoder(c) }
+  vivre() { if (this.mort) return; this.charger(); if (this.haut) this.decoder(this.haut); this.decoder(this.bas) }
   suivre(a, v) { this.a = a; this.v = v; this.vivre() }
   /* ---- images disponibles pour l'endroit a */
   bornes(a) { const i = Math.floor(a + 1e-4), f = a - i; return f < .004 ? [this.index(i), this.index(i), 0] : [this.index(i), this.index(i + 1), f] }
@@ -418,7 +421,7 @@ class Visite {
   /* ---------------- films : de vraies images serrées pour le mouvement. Sans décodeur vidéo, ou s'il tombe en panne, le calcul d'avant reprend */
   film(nom, k = Math.round(this.E.h)) {
     if (!this.avecFilm || !nom) return null; const cle = nom + '.' + this.M.heures[borne(k, 0, this.M.heures.length - 1)].cle, D = this.M.films[cle]; if (!D) return null; let F = this.films.get(cle)
-    if (!F) { F = new Film(this.G, this.o.dossier, cle, D, { telephone: this.o.telephone, vite: nom.includes('-') ? 1e9 : D.n * .32, leger: D.n * .12 }); F.economie = this.o.telephone; F.reveil = () => this.animer(); F.fin = e => { this.erreurs.push('film : ' + (e && e.message || e)); this.avecFilm = false; this.E.vol = null; if (this.E.marche && this.E.marche.film) this.E.marche = null; this.E.passe = null; this.sansDebout(); this.budgeter(); this.planifier(); this.animer(); this.dire('erreur', 'film') }; F.doter((this.o.telephone ? 240e6 : 480e6) * (D.ferme ? 1 : nom.includes('-') ? .25 : .5)); this.films.set(cle, F) }
+    if (!F) { F = new Film(this.G, this.o.dossier, cle, D, { telephone: this.o.telephone, vite: nom.includes('-') || nom.includes('descente') ? 1e9 : D.n * .32, leger: D.n * .12, doux: () => !!this.E.vol, vol: () => this.E.vol && this.E.vol.film }); F.economie = this.o.telephone; F.reveil = () => this.animer(); F.fin = e => { this.erreurs.push('film : ' + (e && e.message || e)); this.avecFilm = false; this.E.vol = null; if (this.E.marche && this.E.marche.film) this.E.marche = null; this.E.passe = null; this.sansDebout(); this.budgeter(); this.planifier(); this.animer(); this.dire('erreur', 'film') }; F.doter((this.o.telephone ? 240e6 : 480e6) * (D.ferme ? 1 : nom.includes('-') ? .25 : .5)); this.films.set(cle, F) }
     return F
   }
   /* trajet filmé entre deux places voisines, s'il existe : de vraies images, dans le sens de la marche */
@@ -434,19 +437,23 @@ class Visite {
   /* vol : du tour au jardin, et retour, dans de vraies images. La maison tourne jusqu'au bon côté, puis la caméra descend */
   voler(vers) {
     const E = this.E, T = this.circuits.tour, B = this.circuits.balade, D = this.M.descente, H = this.debout && this.M.haut && this.M.haut.descente, V = D && B && !this.calme && this.film(T.film) && this.film((H || D).film); if (!V || (this.debout && this.M.haut && !H)) return false
-    this.arreter(); E.zb = 1; this.promesse = null; const n = T.n
+    this.arreter(); E.zb = 1; this.promesse = null; V.economie = false; const n = T.n
     if (vers === 'balade') { const d = ((D.point - E.a + n / 2) % n + n) % n - n / 2; E.vol = { vers, film: V, etape: 'tourner', de: E.a, d, t: 0, duree: borne(.35 + Math.abs(d) / n * 4.2, .35, 2.3), sens: 1 }; V.suivre(0, 60) }
-    else { const F = this.film(this.C.film), a = F ? this.rangFilm(E.a) : 0, loin = Math.hypot(...[0, 1, 2].map(k => this.vueProche().p[k] - B.points[0].p[k])) > .6; E.vol = { vers, film: V, etape: 'film', t: loin ? .3 : 0, sens: -1, voile: loin && F ? { film: F, a, cam: this.camera(), o: 1 } : null } }
-    if (E.vol.etape === 'tourner') { E.vol.suite = V.n / 21 } else { E.vol.duree = V.n / 21; V.suivre(this.rangVol(E.vol.t), -20) }
+    else { const F = this.film(this.C.film), a = F ? this.rangFilm(E.a) : 0, loin = Math.hypot(...[0, 1, 2].map(k => this.vueProche().p[k] - B.points[0].p[k])) > .6; E.vol = { vers, film: V, etape: 'tourner', de: E.a, d: 0, duree: .05, t: 0, depart: loin ? .3 : 0, sens: -1, voile: loin && F ? { film: F, a, cam: this.camera(), o: 1 } : null } }
+    E.vol.suite = V.n / 21; if (E.vol.sens < 0) V.suivre(this.rangVol(E.vol.depart), -20)
     this.dire('vol', true); this.planifier(); this.animer(); return true
   }
   avancerVol(dt) {
     const E = this.E, W = E.vol, V = W.film, fin = V.n - 1, doux = x => x * x * x * (x * (6 * x - 15) + 10), C = W.sens > 0 ? this.circuits.balade : this.circuits.tour, i = W.sens > 0 ? 0 : this.M.descente.point, F = this.film(C.film)
-    this.alleger(V, W.etape === 'tourner' && this.film(this.C.film), W.voile && W.voile.film, W.etape === 'film' && W.t > .5 && F)
-    if (W.etape === 'tourner') { W.t = Math.min(1, W.t + dt / W.duree); E.a = E.but = W.de + W.d * doux(W.t); E._a = 0; if (W.t >= 1 && V.prete(0, Math.min(fin, V.g * 2 - 1))) { W.etape = 'film'; W.t = 0; W.duree = W.suite; E.a = E.but = this.index(E.a) } V.suivre(0, 60); return }
+    this.alleger(V, W.etape === 'tourner' && this.film(this.C.film), W.voile && W.voile.film, W.etape === 'film' && W.t > .25 && F)
+    if (W.etape === 'tourner') {                               // départ net : la première seconde attend ses belles images, une demi-seconde au plus
+      const a = this.rangVol(W.depart || 0), b = borne(a + W.sens * (V.g * 2 - 1), 0, fin), net = i => !V.haut || V.a2(V.haut, i); W.t = Math.min(1, W.t + dt / W.duree); E.a = E.but = W.de + W.d * doux(W.t); E._a = 0
+      if (W.t >= 1 && V.prete(Math.min(a, b), Math.max(a, b)) && (net(a) && net(borne(a + W.sens * (V.g - 1), 0, fin)) || (W.guet = (W.guet || 0) + dt) > .5)) { W.etape = 'film'; W.t = W.depart || 0; W.duree = W.suite; E.a = E.but = this.index(E.a); V.manque = !net(a); V.fonte = V.manque ? 0 : 1 }
+      V.suivre(a, W.sens * 20); return
+    }
     const t = Math.min(1, W.t + dt / W.duree), a = this.rangVol(t); V.suivre(this.rangVol(W.t), (a - this.rangVol(W.t)) / Math.max(dt, .001) || W.sens * 20); if (V.peut(a)) W.t = t      // jamais d'image sautée : si la suite n'est pas arrivée, on attend
     if (W.voile) { W.voile.o -= dt / .5; if (W.voile.o <= 0) W.voile = null }
-    if (F && W.t > .5) F.suivre(this.rangFilm(i, C), 0); if (W.t < 1) return; if (F) { if (!F.prete(this.rangFilm(i, C), this.rangFilm(i, C))) return } else if (!this.pret(C.points[i])) return      // on ne se pose que sur un endroit prêt
+    if (F && W.t > .25) F.suivre(this.rangFilm(i, C), 0); else if (F) { F.a = this.rangFilm(i, C); F.v = 0; F.charger() } if (W.t < 1) return; if (F) { if (!F.prete(this.rangFilm(i, C), this.rangFilm(i, C))) return } else if (!this.pret(C.points[i])) return      // on ne se pose que sur un endroit prêt
     if (this.C !== C) { this.C.a = this.index(E.a); this.prendre(C) } E.a = E.but = i; E._a = 0; E.vol = null; E.z = E.zb = 1; E.ancre = null; const c = this.cadrePlat(this.vueProche(), 1, 0, 0); E.px = c.x0; E.py = c.y0; this.vf = 0; this.dire('vol', false); this.dire('lieu', this.etat()); this.planifier()
   }
   rangVol(t) { const W = this.E.vol; return (W.film.n - 1) * (W.sens > 0 ? t : 1 - t) }
@@ -526,8 +533,8 @@ class Visite {
     const place = (P, cam, cout, k_ = this.heureDe(P)) => { for (const v of P.vues) { const c = v.T[0] * cam.T[0] + v.T[1] * cam.T[1] + v.T[2] * cam.T[2], a = Math.acos(borne(c, -1, 1)) / RAD, vu = this.visible(v, cam); vue(v, cout + (vu ? a / 90 : 2 + a / 45), k_) } }
     const film = !P && this.film(this.C.film, k); if (film) {
       const T = this.tour[this.index(Math.round(E.a))], v = T.vues[0]; if (!film.peut(this.rangFilm(E.a)) || !this.premiere || E.h !== E.hb || this.M.heures.length > 1 && E.repos > .3) vouloir(this.cle(v, k), v, h(k) + '.base', 0); if (E.repos > .3) autres(v, 6); if (E.repos > .05 && !E.vol) vouloir(this.cle(v, k, true), v, h(k) + '.net', .5); if (this.planches && E.repos > .3 && !E.vol) vouloir(v.nom + '.prof', v, 'prof', .6)
-      for (const C of Object.values(this.circuits)) if (C !== this.C && (E.vol || E.repos > 1)) { const V = C.points[C.nom === 'tour' && this.M.descente ? this.M.descente.point : Math.round(borne(C.a, 0, C.n - 1))].vues[0]; if (!C.film) vue(V, E.vol ? .2 : 8); vouloir(this.cle(V, k, true), V, h(k) + '.net', E.vol ? .3 : 8.5) }
-      const e = this.M.entree; if (e && (this.promesse || E.repos > 1)) place(this.points[e.point], this.camRond(this.points[e.point], e.lacet, 0), this.promesse ? .1 : 10)
+      for (const C of Object.values(this.circuits)) if (C !== this.C && (E.vol || this.oisif())) { const V = C.points[C.nom === 'tour' && this.M.descente ? this.M.descente.point : Math.round(borne(C.a, 0, C.n - 1))].vues[0]; if (!C.film) vue(V, E.vol ? .2 : 8); vouloir(this.cle(V, k, true), V, h(k) + '.net', E.vol ? .3 : 8.5) }
+      const e = this.M.entree; if (e && (this.promesse || this.oisif())) place(this.points[e.point], this.camRond(this.points[e.point], e.lacet, 0), this.promesse ? .1 : 10)
     } else if (!P) {
       const i0 = Math.round(E.a), sens = Math.sign(E._a) || 0
       this.tour.forEach((T, i) => { let d = i - i0; if (this.ferme) d = ((d + this.n / 2) % this.n + this.n) % this.n - this.n / 2; let s = 1; while (s < 8 && i % (s * 2) === 0) s *= 2; const c = E.elan && d >= 0 && d <= E.elan ? d / 100 : Math.abs(d) / s * (d * sens < 0 ? 1.5 : 1); if (this.aHeure(T, k)) vue(T.vues[0], c); if (!d) autres(T.vues[0], 6) })
@@ -543,6 +550,8 @@ class Visite {
     const vus = new Set(); return L.sort((a, b) => a.cout - b.cout).filter(x => !vus.has(x.cle) && vus.add(x.cle))
   }
   taille(b) { const v = b.v; if (b.sorte === 'prof') return v.gl * v.gh * 2; const [l, h] = v.tailles[b.sorte] || (b.net ? v.grande : v.base); return l * h * 4 * (b.net ? 4 / 3 : 1) }
+  /* le moment de préparer la suite : au repos, ou pendant le lent mouvement d'ouverture une fois la page affichée */
+  oisif() { const E = this.E; return E.repos > 1 || !!this.premiere && !E.repos && !E.vol && !E.elan && !this.doigts.size && Math.abs(E._a || 0) < 3 && performance.now() - this.premiere > 1500 }
   planifier() {
     if (this.clos || this.perdu) return
     const E = this.E; if (!E.place && !E.fondu && !this.doigts.size && !E.elan && !this.aHeure(this.tour[this.index(Math.round(E.but))], Math.round(E.hb))) this.caler()      // plus de poids permis pour cette vue : on s'arrête sur une voisine
@@ -728,7 +737,7 @@ class Visite {
     }
     // film : vitesse vue par l'écran, doigt compris
     const Fa = !E.place && !E.fondu && this.film(this.C.film); if (Fa && !(E.vol && E.vol.etape === 'film')) {
-      let d = this.aVu && this.aVu[0] === this.C ? E.a - this.aVu[1] : 0; this.aVu = [this.C, E.a]; if (this.C.ferme) d = ((d + this.n / 2) % this.n + this.n) % this.n - this.n / 2; const x = d * Fa.n / this.n / Math.max(dt, .004); this.vf = Math.abs(x) > 1 || bouge || this.doigts.size ? mele(this.vf || 0, x, Math.min(1, dt / .06)) : 0; if (this.derniere && this.derniere.genre === 'film' && this.vf) Fa.menager(vrai); if (!E.vol) this.alleger(Fa); Fa.suivre(this.rangFilm(this.index(E.a)), Math.abs(this.vf) < 1 ? 0 : this.vf); if (E.repos > 1.2 && this.M.descente && this.C === this.circuits.tour && Fa.bas.blocs.size === Fa.bas.fichiers.length) { const D = this.film((this.debout && this.M.haut && this.M.haut.descente || this.M.descente).film); if (D) { D.economie = true; D.a = 0; D.v = 0; D.charger() } }
+      let d = this.aVu && this.aVu[0] === this.C ? E.a - this.aVu[1] : 0; this.aVu = [this.C, E.a]; if (this.C.ferme) d = ((d + this.n / 2) % this.n + this.n) % this.n - this.n / 2; const x = d * Fa.n / this.n / Math.max(dt, .004); this.vf = Math.abs(x) > 1 || bouge || this.doigts.size ? mele(this.vf || 0, x, Math.min(1, dt / .06)) : 0; if (this.derniere && this.derniere.genre === 'film' && this.vf) Fa.menager(vrai); if (!E.vol) this.alleger(Fa); Fa.suivre(this.rangFilm(this.index(E.a)), Math.abs(this.vf) < 1 ? 0 : this.vf); if (this.oisif() && (!this.o.telephone || !Fa.enRoute) && this.M.descente && this.C === this.circuits.tour && Fa.bas.blocs.size === Fa.bas.fichiers.length) { const D = this.film((this.debout && this.M.haut && this.M.haut.descente || this.M.descente).film); if (D) { D.economie = this.o.telephone || Fa.haut && Fa.haut.blocs.size < Fa.haut.fichiers.length; D.a = 0; D.v = 0; D.charger() } }
     }
     this.televerser(bouge ? 1 : 3); if (this.aPoser.length) vit = true
     for (const p of this.pieces.values()) if (p.tex && p.sorte.endsWith('.net') && p.fonte < 1) { p.fonte = Math.min(1, p.fonte + dt / .28); vit = true }
