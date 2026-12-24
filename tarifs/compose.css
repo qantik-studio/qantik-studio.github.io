@@ -132,7 +132,7 @@
  .cp-r .btn.cp-sm{grid-column:2;margin:0;padding:0 14px}
  /* rien de choisi : une consigne à la place de « – € », et seule la demande sur mesure reste */
  .cp-vide .cp-tot>*,.cp-r.cp-vide .btn.cp-go{display:none}
- .cp-vide .cp-tot::after{content:"Ajoutez une ou plusieurs formules";max-width:16ch;font:600 15px/1.25 Geist,system-ui,sans-serif;color:#fff}
+ .cp-vide .cp-tot::after{content:"Ajoutez un ou plusieurs services";max-width:16ch;font:600 15px/1.25 Geist,system-ui,sans-serif;color:#fff}
  .cp-r.cp-vide .btn.cp-sm{grid-column:2/4}
  .cp-vide .cp-sm .cp-lg{display:inline}.cp-vide .cp-sm .cp-ct{display:none}
 }
@@ -141,7 +141,7 @@
 @media (max-width:380px){
  .cp-r{padding:12px;gap:4px 6px}
  .cp-r .btn.cp-go,.cp-r .btn.cp-sm{padding:0 11px;font-size:14px}
- .cp-vide .cp-tot::after{max-width:none;font-size:13.5px;white-space:pre-line;content:"Ajoutez une ou\A plusieurs formules"}
+ .cp-vide .cp-tot::after{max-width:none;font-size:13.5px;white-space:pre-line;content:"Ajoutez un ou\A plusieurs services"}
  .cp-tot span{font-size:12px;letter-spacing:.02em}.cp-tot b{font-size:24px}
  .cp-f .cp-i:has(.cp-v){grid-template-columns:84px minmax(0,1fr) auto;gap:4px 10px}
  .cp-a{padding:0 10px;gap:6px;font-size:13px}
@@ -201,10 +201,54 @@
 .cp-qs select:hover{border-color:#c9ccd3}
 .cp-qs select.ok{border-color:#0f1e3f;background-color:#f4f6fb}
 .cp-qs select:focus-visible{outline:2px solid #0f1e3f;outline-offset:3px}
-.cp-qa,.cp-qg{margin:12px 0 0;font-size:15.5px;line-height:1.45;color:#3c4354}
-.cp-qa b,.cp-qg b{color:#0b0b0b;font-weight:600}
-.cp-qg{padding:14px 18px;border-radius:16px;background:#e9edf7}
-.cp-qg a{display:inline-block;padding:6px 0;color:#0f1e3f;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.cp-qa{margin:12px 0 0;font-size:15.5px;line-height:1.45;color:#3c4354}
+.cp-qa b{color:#0b0b0b;font-weight:600}
 .cp-r .cp-info{color:rgba(255,255,255,.78)}
-.cp-aide .cp-gd{display:block;margin-top:4px}
-.cp-gd a{display:inline-block;padding:4px 0;color:#0f1e3f;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+/* les visites 3D sont des services comme les autres ; sixième carte : nos autres services (24/12/2026) */
+.cp-as{display:flex;flex-direction:column;gap:10px;padding:16px 18px 18px;border:1.5px solid #cfd7ea;border-radius:18px;background:#e9edf7;color:#0b0b0b}
+.cp-as>b{font-size:16px;font-weight:600}
+.cp-as p{margin:0;font-size:14px;line-height:1.4;color:#3c4354}
+.cp-as ul{list-style:none;margin:0;padding:0}
+.cp-as li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #cfd7ea;font-size:15px;line-height:1.3}
+.cp-as li:last-child{border-bottom:0}
+.cp-as li span:last-child{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.cp-as .btn{margin-top:auto;justify-content:center;text-align:center;min-height:48px;padding:0 16px;font-size:15px;background:#fff;color:#0f1e3f;border-color:#0f1e3f}
+.cp-as .btn:hover{background:#0f1e3f;color:#fff}
+.cp-as .btn:focus-visible{outline:2px solid #0f1e3f;outline-offset:3px}
+/* page Tarifs : une phrase sans vidéo */
+.cp-f .cp-i:has(.cp-x):not(:has(.cp-v)){align-content:start}
+@media (max-width:860px){.cp-f .cp-i:has(.cp-x):not(:has(.cp-v)){flex-wrap:wrap;row-gap:4px}.cp-i:not(:has(.cp-v)) .cp-x{flex:0 0 100%}}
+/* le suivi, seul, sur une ligne */
+.cp-op .cp-l{grid-template-columns:minmax(0,1fr)}
+@media (min-width:1100px){
+ .cp-op .cp-i{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 20px}
+ .cp-op .cp-i .t{grid-column:1;grid-row:1}.cp-op .cp-i .p{grid-column:2;grid-row:1}.cp-op .cp-i .c{grid-column:3;grid-row:1}
+}
+@media (max-width:860px){.cp-as{padding:16px}.cp-as .btn{margin-top:4px}}
+/* « Projet classique » ou « Grand projet » : un choix, puis le bon outil juste dessous (24/12/2026) */
+.cp-m{margin:26px 0 0!important}
+.cp fieldset.cp-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cp-m legend{grid-column:1/-1;padding:0;font-size:17px;letter-spacing:-.01em;text-transform:none;color:#0b0b0b}
+.cp-mc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-content:start;padding:20px 22px;border:1.5px solid #cfd7ea;border-radius:22px;background:#fff;color:#0b0b0b;cursor:pointer;transition:background .2s,border-color .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.cp-mc:hover{border-color:#0f1e3f}
+.cp-mc input{position:absolute;opacity:0;pointer-events:none}
+.cp-mc b{font:600 21px/1.2 Archivo,system-ui,sans-serif;letter-spacing:-.025em}
+.cp-mc::after{content:"";grid-column:2;grid-row:1;width:24px;height:24px;border-radius:50%;border:1.5px solid #a9b0c2;box-sizing:border-box;background:#fff}
+.cp-mc small{grid-column:1/-1;font-size:15px;line-height:1.4;color:#3c4354}
+.cp-mc .p{grid-column:1/-1;margin-top:6px;font-weight:600;font-variant-numeric:tabular-nums}
+.cp-mc:has(input:checked){background:radial-gradient(120% 160% at 0 0,#11244a,#060a14 70%);border-color:#0f1e3f;color:#fff}
+.cp-mc:has(input:checked) small{color:rgba(255,255,255,.82)}
+.cp-mc:has(input:checked)::after{border:7px solid #cc3150;background:#fff}
+.cp-mc:has(input:focus-visible){outline:2px solid #0f1e3f;outline-offset:3px}
+.cp-grand .cp-g{display:none}
+.cp-f .cp-aide{margin:0 0 12px;font-size:16px}
+.cp-grand+.sg{margin-top:20px}
+@media (max-width:860px){
+ .cp fieldset.cp-m{gap:10px}
+ .cp-mc{padding:15px 14px;border-radius:18px;gap:4px 8px;grid-template-rows:auto 1fr auto}
+ .cp-mc b{font-size:17px}.cp-mc small{font-size:14px}.cp-mc::after{width:20px;height:20px}.cp-mc:has(input:checked)::after{border-width:6px}
+}
+@media (max-width:359px){.cp fieldset.cp-m{grid-template-columns:minmax(0,1fr)}}
+/* très petits téléphones, page Tarifs : le nom sur toute la ligne, prix et bouton dessous */
+@media (max-width:359px){.cp-f .cp-i:not(:has(.cp-v)){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}.cp-f .cp-i:not(:has(.cp-v)) .t{grid-column:1/-1;grid-row:1}.cp-f .cp-i:not(:has(.cp-v)) .p{grid-column:1;grid-row:2}.cp-f .cp-i:not(:has(.cp-v)) .cp-a{grid-column:2;grid-row:2}.cp-f .cp-i:not(:has(.cp-v)) .cp-x{grid-column:1/-1;grid-row:3}}
+@media (min-width:1100px) and (max-width:1299.98px){.cp-as{padding-inline:14px}.cp-as .btn{padding:0 2px;font-size:14px;letter-spacing:-.02em}}

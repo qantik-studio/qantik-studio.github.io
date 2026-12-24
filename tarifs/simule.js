@@ -7,7 +7,7 @@
   const NOMS = ['Essentiel', 'Commercialisation', 'Signature'], PRIX = [3490, 4990, 7990], LOTS = [15, 30, 50], MODELES = [2, 4, 6], BATIMENTS = [1, 2, 3], ETAGES = [0, 6, 10];
   const PLUS = { page: 1, tri: 1, film: 2, drone: 2, qualite: 2, suivi: 0 }, ORDRE = ['type', 'etat', 'taille', 'dedans', 'plus'];
   const UNITE = { maisons: 'maisons', immeuble: 'logements', tour: 'lots', immeubles: 'logements', camping: 'hébergements', hotel: 'espaces', entreprise: 'espaces', quartier: 'logements' };
-  const DEPART = { maisons: [12, 2, 1], immeuble: [12, 1, 1], tour: [15, 1, 1], immeubles: [24, 1, 2], camping: [20, 2, 1], hotel: [6, 1, 1], entreprise: [6, 1, 2], quartier: [60, 1, 4] };
+  const DEPART = { maisons: [12, 2, 1], immeuble: [12, 1, 1], tour: [15, 1, 1], immeubles: [24, 1, 2], camping: [20, 2, 1], hotel: [6, 1, 1], entreprise: [6, 1, 1], quartier: [60, 1, 4] };
   const form = $('form'), etapes = Object.fromEntries(ORDRE.map(k => [k, $('[data-e=' + k + ']')])), resultat = $('.sg-r'), calme = matchMedia('(prefers-reduced-motion: reduce)');
   let ici = 0, vu = 0; // question affichée, question la plus loin déjà atteinte
 
@@ -19,6 +19,10 @@
   const rang = (n, limites) => { const i = limites.findIndex(l => n <= l); return i < 0 ? 3 : i; };
   function calcul(jusque) {
     const r = []; const demande = (niv, texte, fr) => r.push({ niv, texte, fr }), ty = val('type'); let lots = 0, sup = 0, pieces = 0, devis = false;
+    // un camping, un hôtel ou un domaine : jamais moins que Commercialisation, comme sur la page des grands projets
+    if (ty === 'camping' || ty === 'hotel') demande(1, choix('type').parentNode.querySelector('b').textContent, choix('type').dataset.n);
+    // plusieurs immeubles : deux bâtiments au moins, donc jamais Essentiel, même avant la question sur la taille
+    if (ty === 'immeubles' && jusque < 3) demande(1, choix('type').parentNode.querySelector('b').textContent, 'Plusieurs immeubles');
     if (ty === 'quartier') demande(3, choix('type').parentNode.querySelector('b').textContent, 'Un quartier');
     if (jusque > 2) {
       lots = nb('lots');
@@ -57,7 +61,7 @@
   }
   function montrerPrix() {
     px.hidden = !val('type'); if (px.hidden) return;
-    const c = calcul(Math.max(vu, ici) + 1), sur = c.niv > 2; px.classList.toggle('sg-sur', sur);
+    const c = calcul(Math.max(vu, ici) + 1), sur = c.niv > 2; $$('.sg-lm li').forEach((l, i) => l.classList.toggle('ici', i === c.niv)); px.classList.toggle('sg-sur', sur);
     $('.sg-pn').textContent = T(sur ? 'Sur mesure' : NOMS[c.niv]);
     if (sur) { cancelAnimationFrame(anim); affiche = 0; prix.textContent = T('Sur devis'); } else compter(c.total);
   }

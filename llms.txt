@@ -5,7 +5,7 @@
 ## Faits clés
 - Entreprise : Gravitik, studio de Teddy Pouypoudat, entrepreneur individuel (micro-entreprise) à Marseille, France. SIREN 981 800 279. Contact : contact@gravitik.fr.
 - Clients visés : promoteurs immobiliers, agences, architectes, hôtels et locations de vacances, industriels, garages, campings.
-- Prix de départ : Présenter (maquette 3D simple et trois images, d'après vos plans) dès 590 €, Faire le tour (extérieur en 3D à 360°, même pour un bien pas encore construit) dès 790 €, Faire visiter (visite 3D pièce par pièce, cinq vues à 360°) dès 1 290 €. Grands projets (résidence, domaine, hôtel : formules réunies, fiche par lot ou espace, jusqu'à 50) dès 3 490 €. Options à la carte dès 290 €. Visite Ultra dès 1 290 €. Suivi professionnel en option, 59 € par mois ou 590 € par an, hébergement compris ; hébergement seul sur devis. Prix nets, TVA non applicable (article 293 B du CGI).
+- Prix de départ : Présenter (maquette 3D simple et trois images, d'après vos plans) dès 590 €, Faire le tour (extérieur en 3D à 360°, même pour un bien pas encore construit) dès 790 €, Faire visiter (visite 3D pièce par pièce, cinq vues à 360°) dès 1 290 €. Grands projets (résidence, domaine, hôtel : formules réunies, fiche par lot ou espace, jusqu'à 50) dès 3 490 €. Visites 3D : Standard dès 590 €, Ultra dès 1 290 €. Autres services à la carte (images, drone, page web, tableau de bord) dès 290 €. Suivi professionnel en option, 59 € par mois ou 590 € par an, hébergement compris ; hébergement seul sur devis. Prix nets, TVA non applicable (article 293 B du CGI).
 - Déroulé : appel gratuit de 20 minutes, devis à prix fixe sous 48 heures, première version à essayer, deux séries de retouches si besoin. Délai : 5 à 7 jours ouvrés pour Présenter et pour Faire le tour, 1 à 3 semaines pour Faire visiter, 3 à 8 semaines pour les grands projets ; date écrite dans le devis.
 - Maquette d'essai gratuite : un premier aperçu simple du projet en 3D en moins de 48 heures, une par client, sans engagement.
 - Documents à fournir : des plans, des photos, un croquis, une adresse ou une simple description suffisent pour commencer.
@@ -22,7 +22,7 @@
 - [Films d'architecture en un seul plan](https://gravitik.fr/films-immersifs/) : comme un drone qui entre dans la maison, faits à partir des plans, pour vendre avant de construire.
 
 ## Studio
-- [Tarifs](https://gravitik.fr/tarifs/) : les formules, les options et leurs prix.
+- [Tarifs](https://gravitik.fr/tarifs/) : les formules, les visites 3D, les autres services et leurs prix.
   - [Présenter](https://gravitik.fr/tarifs/presenter/) : une maquette 3D et trois images, d’après vos plans ; ce qu’il faut envoyer et les étapes.
   - [Faire le tour](https://gravitik.fr/tarifs/faire-le-tour/) : votre bien en 3D vu de dehors, avec ses abords ; ce qu’il faut envoyer et les étapes.
   - [Faire visiter](https://gravitik.fr/tarifs/faire-visiter/) : une visite 3D pièce par pièce, avec vues à 360° ; ce qu’il faut envoyer et les étapes.
@@ -33,7 +33,7 @@
     - [Commercialisation](https://gravitik.fr/tarifs/grands-projets/commercialisation/) : pour vendre ; jusqu’à 30 lots ou espaces, une tour, deux bâtiments de six étages maximum ou trente maisons, page dédiée, tri des lots, disponibilités gérées par le client, un logement témoin à visiter pièce par pièce (cinq pièces au maximum, cuisine et salle de bains comprises), six images 3D, trois services au choix ; dès 4 990 €, en 4 à 6 semaines.
     - [Signature](https://gravitik.fr/tarifs/grands-projets/signature/) : pour marquer les esprits ; jusqu’à 50 lots ou espaces, une tour, trois bâtiments de dix étages maximum ou cinquante maisons, deux logements témoins à visiter (cinq pièces au maximum chacun, cuisine et salle de bains comprises), film 3D, dix images 3D (jour, crépuscule, nuit), les six services, un an de suivi ; dès 7 990 €, en 6 à 8 semaines. Le niveau adapté est fixé après échange et devis.
   - [Suivi professionnel](https://gravitik.fr/tarifs/suivi/) : l’hébergement expliqué simplement, les règles du suivi (deux modifications par mois sans report, par e-mail, les jours ouvrés) et ce qui n’est pas compris ; 59 € par mois ou 590 € par an, arrêt possible à tout moment, période en cours due.
-  - [Options](https://gravitik.fr/tarifs/options/) : chaque option expliquée, quand la choisir et son prix de départ.
+  - [Autres services](https://gravitik.fr/tarifs/options/) : chaque service expliqué, quand le choisir et son prix de départ.
 - [Questions fréquentes](https://gravitik.fr/faq/) : prix, délais, documents à fournir.
 - [L'agence](https://gravitik.fr/a-propos/) : la méthode en cinq étapes, les délais et le fondateur.
 - [Contact](https://gravitik.fr/contact/) : devis, question rapide, appel de 20 minutes offert.

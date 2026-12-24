@@ -1,6 +1,6 @@
 /* « Simulez votre grand projet » (24/12/2026) : à gauche le titre et le prix qui bouge, à droite une question à la fois. */
 .sg{position:relative;margin:28px 0 0;padding:clamp(22px,3.4vw,48px);border-radius:32px;background:radial-gradient(90% 120% at 0 0,#11244a,#060a14 62%);color:#fff;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr);gap:clamp(24px,3.4vw,56px);scroll-margin-top:calc(var(--hh,80px) + 24px)}
-.sg [hidden]{display:none!important}
+.sg[hidden],.sg [hidden]{display:none!important}
 .sg h2{margin:0;font-size:clamp(28px,3vw,44px);line-height:1.06;color:#fff}
 .sg-g>p{margin:14px 0 0;font-size:17px;line-height:1.5;color:rgba(255,255,255,.78)}
 .sg-g>p b{color:#fff;font-weight:600}
@@ -55,6 +55,20 @@
 .sg .btn.o{background:transparent;border-color:rgba(255,255,255,.4)}
 .sg .btn.o:hover{background:rgba(255,255,255,.12);color:#fff}
 .sg-ok{margin-top:18px}
+/* les trois niveaux et leurs limites, à côté des questions ; celui du projet s'allume */
+.sg-lm{margin-top:clamp(22px,2.4vw,32px)}
+.sg-lm h3{margin:0 0 12px;font-size:19px;line-height:1.25;letter-spacing:-.02em;color:#fff}
+.sg-lm ul{list-style:none;margin:0;padding:0;border-radius:18px;border:1.5px solid rgba(255,255,255,.16);overflow:hidden}
+.sg-lm li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:11px 16px;background:rgba(255,255,255,.05);transition:background .25s}
+.sg-lm li+li{border-top:1px solid rgba(255,255,255,.14)}
+.sg-lm b{font-size:16px;font-weight:600;color:#fff}
+.sg-lm span{font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sg-lm small{flex:1 0 100%;font-size:14px;line-height:1.4;color:rgba(255,255,255,.76)}
+.sg-lm li.ici{background:rgba(204,49,80,.3)}.sg-lm li.ici small{color:#fff}
+.sg-lm p{margin:12px 0 0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.72)}
+/* ordinateur : le prix tient sur une ligne, pour garder les limites à l'écran */
+@media (min-width:1181px){.sg-px{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;margin-top:22px}.sg-px .sg-pn,.sg-px .sg-pa{grid-column:1;margin:0}.sg-px b{grid-column:2;grid-row:1/3;margin:0;font-size:40px}.sg-px+.sg-lm{margin-top:20px}}
+@media (min-width:861px){.sg-lm li{padding:9px 16px}}
 /* résultat */
 .sg-k{margin:14px 0 4px;color:rgba(255,255,255,.78)}
 .sg-r h3{margin:0;font-size:clamp(34px,4vw,56px);letter-spacing:-.04em;line-height:1.02;color:#fff}
@@ -74,6 +88,7 @@
  .sg{grid-template-columns:1fr;padding:24px 16px 20px;border-radius:26px;gap:8px}
  .sg-g{display:contents}
  .sg-g h2{order:0}.sg-g>p{order:1;margin:4px 0 6px;font-size:16px}.sg-q{order:2}
+ .sg-lm{order:4;margin:22px 0 0}
  /* le prix reste visible sous la question, sur une ligne */
  .sg-px{order:3;position:sticky;bottom:10px;z-index:5;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;margin:10px 0 0;padding:12px 16px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:#0c1630}
  .sg-pn{grid-column:1;font-size:16px}.sg-pa{grid-column:1;margin:2px 0 0;font-size:13px}.sg-px b{grid-column:2;grid-row:1/3;margin:0;font-size:28px}
