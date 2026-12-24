@@ -3,8 +3,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const doigt = matchMedia('(pointer: coarse)').matches;
-  const CUBE = '<svg viewBox="19 13.5 62 72" aria-hidden="true" focusable="false"><path d="M50 15.8 78.1 32 50 48.2 21.9 32Z" fill="currentColor"/>'
-    + '<path d="M20.4 34.3 48.4 50.9V83.3L20.4 67.1Z" fill="#9DA3AE"/><path d="M51.6 50.9 79.6 34.3V67.1L51.6 83.3Z" fill="#3F7BFF"/></svg>';
+  const CUBE = '<svg viewBox="-1 -1 109.5 102" aria-hidden="true" focusable="false"><path d="M77.3 26.7 50-.61V20.61L66.7 37.3Z" fill="#CC3150"/><path d="M50-.61-.61 50H20.61L50 20.61Z" fill="#841D40"/><path d="M-.61 50 50 100.61V79.39L20.61 50Z" fill="#CC3150"/><path d="M50 100.61 108.11 42.5 71.89 57.5 50 79.39Z" fill="#841D40"/><path d="M108.11 42.5H52V57.5H71.89Z" fill="#CC3150"/></svg>';
   document.title = 'Visite 3D Ultra, le salon · Gravitik';
   document.documentElement.lang = 'fr';
 

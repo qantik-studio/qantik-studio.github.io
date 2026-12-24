@@ -9,7 +9,7 @@ body,button{font-family:var(--gk-font)}
 #art{background:radial-gradient(120% 80% at 50% 0%,#11244a 0%,#0a1128 42%,#03050a 100%)}
 #art .title{top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;padding:0 24px}
 .gk-marque{display:flex;align-items:center;gap:10px;margin-bottom:clamp(18px,4cqh,36px);color:#fff;font:700 18px/1 var(--gk-font);letter-spacing:-.01em}
-.gk-marque svg{width:30px;height:34px}
+.gk-marque svg{width:36px;height:34px}
 #art h1{font:800 clamp(30px,min(8cqh,7.4cqw),64px)/1.05 var(--gk-font);letter-spacing:-.03em;text-shadow:none;margin:0}
 .gk-sous{margin:12px 0 0;color:var(--gk-doux);font:500 clamp(14px,2.2cqh,17px)/1.4 var(--gk-font);text-align:center}
 #loader{width:min(360px,calc(100cqw - 48px));margin:clamp(26px,5cqh,44px) auto 0}
@@ -32,7 +32,7 @@ button.primary,a.button.primary{background:var(--action,linear-gradient(105deg,#
 .gk-visite #gk-haut{display:flex}
 .gk-logo{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;background:var(--pill);backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);color:#fff;text-decoration:none;font:700 15px/1 var(--gk-font)}
-.gk-logo svg{width:20px;height:23px}
+.gk-logo svg{width:25px;height:23px}
 .gk-droite{display:flex;gap:8px}
 #qk-aide-b,.gk-fermer{height:40px;border:0;border-radius:999px;cursor:pointer;font:600 14px/1 var(--gk-font)}
 #qk-aide-b{position:static;display:block;width:40px;padding:0;background:var(--pill);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
