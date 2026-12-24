@@ -160,6 +160,12 @@ class PeintreGL {
     const une = () => { const f = gl.createFramebuffer(), tex = m => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, l, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); this.reglerTexture(m, m); return t }, c = tex(gl.LINEAR), p = tex(gl.NEAREST), z = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, z); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, l, h); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, p, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, z); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); return { f, c, p, z } }
     this.cibles = { l, h, c: [une(), une()], octets: 2 * l * h * 12 }      // deux images : couleur, profondeur rangée, tampon
   }
+  /* premier dessin d'un programme, sur une image de 4 points : c'est là que la carte le prépare vraiment (120 ms relevées), autant que ce soit avant qu'on en ait besoin */
+  amorcer(P, images, distances) {
+    const gl = this.gl, g = this.cibles; this.cibles = null; this.preparerCibles(4, 4); const q = this.cibles; this.cibles = g; gl.bindFramebuffer(gl.FRAMEBUFFER, q.c[0].f); gl.viewport(0, 0, 4, 4); gl.useProgram(P.p); images.forEach((n, i) => this.lier(P.u[n], i, q.c[1].c)); distances.forEach((n, i) => this.lier(P.u[n], images.length + i, this.plat.t))
+    if (distances.length) { gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.uniform2i(P.u.uGrille, 2, 2); gl.uniform1i(P.u.uNb, 1); const r = this.grille(2, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, r.b); gl.drawElements(gl.TRIANGLES, r.n, gl.UNSIGNED_INT, 0) } else { gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND) }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); for (const c of q.c) { gl.deleteTexture(c.c); gl.deleteTexture(c.p); gl.deleteRenderbuffer(c.z); gl.deleteFramebuffer(c.f) }
+  }
   lier(u, k, t) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, k) }
   /* une vue : sa caméra, ses images, son rang parmi les vues de la place */
   vue(P, v, im, cam, V, rang) {
@@ -562,7 +568,7 @@ class Visite {
   }
   /* programmes de la carte graphique préparés juste après la première image, un par un : sinon le premier regard vers la mer retenait une image */
   prechauffer() {
-    const G = this.G, L = G.gl && G.relief ? [() => G.film ||= G.faire(S_FILM), () => G.filmP ||= G.faire(S_FILM_P), () => G.bateau ||= G.faire(S_BATEAU)] : []
+    const G = this.G, L = G.gl && G.relief ? [() => G.film ||= G.faire(S_FILM), () => G.filmP ||= G.faire(S_FILM_P), () => G.bateau ||= G.faire(S_BATEAU), () => G.amorcer(G.reliefs, ['uI0', 'uI1'], ['uProf']), () => G.amorcer(G.bateau, ['uJ', 'uS', 'uPA', 'uPB'], [])] : []
     const suite = () => { const f = L.shift(); if (!f || this.clos || G.gl.isContextLost()) return; try { f() } catch (e) { return } setTimeout(suite, 60) }; setTimeout(suite, 60)
   }
   replanifier() { if (!this.prevu && !this.clos) { this.prevu = true; queueMicrotask(() => { this.prevu = false; this.planifier() }) } }
@@ -851,6 +857,8 @@ class Visite {
     if (neuves.length) B = mieux(neuves); else { const D = new Map([[P, 0]]), F = [P]; while (F.length && !B) { F.sort((a, b) => D.get(b) - D.get(a)); const x = F.pop(); if (x !== P && !this.vus.has(x.nom)) { B = x; break } for (const l of x.liens) if (la(l.vers)) { const d = D.get(x) + Math.hypot(l.vers.p[0] - x.p[0], l.vers.p[1] - x.p[1]); if (d < (D.get(l.vers) ?? 1e9)) { D.set(l.vers, d); F.push(l.vers) } } } }
     if (!B) { B = mieux(L) } return { nom: B.nom, piece: B.piece, autre: B.piece !== P.piece }
   }
+  /* un clic au sol loin de toute place fait quand même avancer : la voisine de ce côté, sinon celle que la visite propose */
+  versClic(x, y) { const P = this.E.place, s = P && P.rond ? this.auSol(x, y) : null; if (!s || s[2] > 14) return null; const a = Math.atan2(s[1] - P.p[1], s[0] - P.p[0]) / RAD, L = P.liens.filter(l => this.aHeure(l.vers, Math.round(this.E.hb))).map(l => [Math.abs(tour360(Math.atan2(l.vers.p[1] - P.p[1], l.vers.p[0] - P.p[0]) / RAD - a)), l.vers.nom]).sort((p, q) => p[0] - q[0]); if (L.length && L[0][0] < 40) return L[0][1]; const Q = this.proposer(); return Q && Q.nom }
   /* part d'image abîmée (%, vides et surfaces étirées) à mi-chemin, dans la direction regardée : le pire des deux secteurs voisins. Au-delà du seuil, fondu */
   trousVers(l, lacet) { if (!l.trous) return 0; const n = l.trous.length, x = ((lacet / 360 * n) % n + n) % n, i = Math.floor(x); return Math.max(l.trous[i], l.trous[(i + 1) % n]) }
   enFondu(l, lacet) { return l.porte || this.trousVers(l, lacet) > (this.M.seuil ?? 2) }
@@ -895,8 +903,8 @@ class Visite {
       if (!D.has(e.pointerId)) return; D.delete(e.pointerId); if (D.size) { tap = null; return } E.tire = false; if (e.timeStamp - quand > 90) vx = vy = 0
       if (!E.place) this.caler(tap && tap.bouge ? borne(this.ferme ? vx : vx + vy, -this.n * .9, this.n * .9) : 0); else if (tap && tap.bouge && E.place.rond) { E.vl = borne(vx, -220, 220); E.vt = borne(vy, -120, 120) }
       if (tap && !tap.bouge && e.type === 'pointerup' && e.timeStamp - tap.t < 500) {
-        const x = tap.x, y = tap.y, but = this.viser(x, y)
-        if (but && this.aller(but.nom)) dernier = null
+        const x = tap.x, y = tap.y, but = this.viser(x, y), sinon = but ? null : this.versClic(x, y)
+        if (but && this.aller(but.nom) || sinon && this.aller(sinon, true)) dernier = null
         else if (dernier && e.timeStamp - dernier.t < 330 && Math.hypot(x - dernier.x, y - dernier.y) < 34) { this.zoomer(E.zb > 1.05 ? 1 : this.zoomMax(), x * this.d, y * this.d); dernier = null } else dernier = { x, y, t: e.timeStamp }
       }
       tap = null; this.animer()
