@@ -14,7 +14,7 @@
 - Les démos du site sont des exemples complets qui fonctionnent vraiment ; les noms, prix et disponibilités qui y figurent sont inventés pour la démonstration.
 
 ## Services
-- [Plan de lotissement interactif en 3D](https://gravitik.fr/plans-interactifs/) : filtrer par budget, ouvrir la fiche d'une maison avec son plan et son orientation, comparer, demander une visite.
+- [Plan de lotissement interactif en 3D](https://gravitik.fr/plans-interactifs/) : trier par budget, ouvrir la fiche d'un logement avec son plan et son orientation, demander une visite.
 - [Faire visiter un lieu en 3D](https://gravitik.fr/maquettes-3d/) : villa, hôtel, entrepôt, à manipuler sur téléphone et ordinateur.
 - [Vue éclatée 3D d'une machine](https://gravitik.fr/vues-eclatees/) : chaque pièce se détache, se nomme et se remet en place ; pour les salons, le site et la formation.
 - [Suivre son activité en 3D](https://gravitik.fr/pilotage-3d/) : garage, camping ou location en 3D, relié aux outils existants.
@@ -42,7 +42,7 @@
 - [Toutes les réalisations](https://gravitik.fr/realisations/)
 - [Mas provençal](https://gravitik.fr/realisations/mas/) : un grand mas en 3D, à 360°, avec sa cour, sa piscine, ses lavandes et ses collines.
 - [Appartement témoin](https://gravitik.fr/realisations/salon/) : un salon de 28 m² face à la mer, à parcourir d'un point de vue à l'autre.
-- [Domaine des Oliviers](https://gravitik.fr/realisations/lotissement/) : plan de lotissement interactif.
+- [Domaine du Mas](https://gravitik.fr/realisations/lotissement/) : un mas réparti en neuf logements, à choisir en 3D réaliste.
 - [Villa Soléa](https://gravitik.fr/realisations/solea/) : ouvrir le toit d'une villa de location, du jour au soir.
 - [Atlas Nord](https://gravitik.fr/realisations/atlas/) : le chemin d'une commande dans un entrepôt.
 - [Moteur 4 cylindres](https://gravitik.fr/realisations/moteur/) : vue éclatée d'un moteur.
