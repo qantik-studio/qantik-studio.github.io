@@ -1,81 +1,21 @@
-/* « Composez votre projet » (essai 22/12/2026) : on coche, le récapitulatif et le prix de départ se mettent à jour. */
+/* « Simulez votre projet » : le titre et le choix entre projet classique et grand projet ; les questions sont dans simule.css. */
 .cp{margin:72px 0 0;scroll-margin-top:calc(var(--hh,80px) + 24px)}
 .cp-h h2{margin:0;font-size:clamp(30px,4vw,48px);line-height:1.05}
 .cp-h h2 span{display:block;color:#8a8f99}
-.cp-g{display:grid;grid-template-columns:1fr 360px;gap:24px;margin-top:28px;align-items:start}
 .cp fieldset{border:0;margin:0;padding:0;min-width:0}
 .cp legend{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6b6b6b;margin:0 0 10px}
 .cp fieldset+fieldset{margin-top:22px}
-.cp-l{display:grid;gap:10px}
-.cp-i{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px solid #e7e7e7;border-radius:18px;background:#fff;cursor:pointer;transition:border-color .2s,background .2s}
-.cp-i:hover{border-color:#c9ccd3}
-.cp-i:has(input:checked){border-color:#0f1e3f;background:#f4f6fb}
-.cp-i input{position:absolute;opacity:0;pointer-events:none}
-.cp-i .t{flex:1;min-width:0}
-.cp-i .t b{display:block;font-size:16px;font-weight:600}
-.cp-i .t small{display:block;font-size:14px;color:#6b6b6b;margin-top:2px}
-.cp-i .p{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-.cp-i .c{flex:none;width:26px;height:26px;border:1.5px solid #c9ccd3;border-radius:8px;display:grid;place-items:center;background:#fff;transition:background .2s,border-color .2s}
-.cp-i input:checked~.c{background:#0f1e3f;border-color:#0f1e3f}
-.cp-i input:checked~.c::after{content:"";width:11px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
-.cp-i input:focus-visible~.c{outline:2px solid #0f1e3f;outline-offset:3px}
-.cp-i[hidden]{display:none}
-.cp-r{position:sticky;top:96px;padding:24px;border-radius:24px;background:#060a14;color:#fff}
-.cp-r h3{margin:0 0 14px;font-size:20px;color:#fff}
-.cp-r ul{list-style:none;margin:0;padding:0 0 14px;border-bottom:1px dashed rgba(255,255,255,.25);min-height:60px}
-.cp-r li{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:5px 0}
-.cp-r li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
-.cp-r .vide{color:rgba(255,255,255,.6)}
-.cp-tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px}
-.cp-tot span{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7)}
-.cp-tot b{font:500 40px/1 Geist,system-ui,sans-serif;letter-spacing:-.042em;font-variant-numeric:tabular-nums}
-.cp-mois{margin:6px 0 0;text-align:right;font-size:14px;color:rgba(255,255,255,.8)}
-.cp-r .btn{width:100%;justify-content:center;margin-top:18px;background:var(--action,linear-gradient(105deg,#841d40,#cc3150));color:#fff;border-color:#cc3150}
-.cp-r .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
-.cp-n{margin:12px 0 0;font-size:13px;line-height:1.4;color:rgba(255,255,255,.65)}
-@media (max-width:860px){.cp-g{grid-template-columns:1fr}.cp-r{position:static}}
-/* téléphone : le total et le bouton restent en bas de l'écran pendant qu'on coche ; les cases cochées suffisent comme récapitulatif */
-@media (max-width:860px){
- .cp-r{position:sticky;bottom:10px;z-index:20;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;padding:14px 16px;border-radius:20px;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
- .cp-r h3,.cp-r ul,.cp-n{display:none}
- .cp-tot{margin:0;flex-direction:column;align-items:flex-start;gap:4px}
- .cp-tot b{font-size:28px}
- .cp-mois{grid-column:1;margin:0;text-align:left;font-size:13px}
- .cp-r .btn{grid-column:2;grid-row:1/span 2;width:auto;margin:0;min-height:48px;padding:0 18px}
-}
-.cp-tot b,.cp-mois{white-space:nowrap}
-@media (max-width:860px){.cp-tot b{font-size:26px}}
-/* page allégée (22/12/2026) : la formule sur une ligne, les ajouts sur deux colonnes */
 .tarifs .l-gp{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .tarifs .l-gp:hover{text-decoration-thickness:2px}
 .page.tarifs .g-gamme{margin-top:28px}
-@media (min-width:861px){
- .cp-l{grid-template-columns:repeat(2,minmax(0,1fr))}
- .cp-f .cp-l{grid-template-columns:repeat(3,minmax(0,1fr))}
- .cp-i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-content:space-between}
- .cp-i .t{grid-column:1;grid-row:1}
- .cp-i .p{grid-column:1;grid-row:2}
- .cp-i .c{grid-column:2;grid-row:1/3;align-self:center}
-}
-/* chaque carte : la case à cocher, puis « En savoir plus » vers sa page */
-.cp-o{display:grid;grid-template-rows:1fr auto;border:1.5px solid #e7e7e7;border-radius:18px;background:#fff;transition:border-color .2s,background .2s}
-.cp-o:hover{border-color:#c9ccd3}
-.cp-o:has(input:checked){border-color:#0f1e3f;background:#f4f6fb}
-.cp-o .cp-i,.cp-o .cp-i:has(input:checked){border:0;background:none}
 .cp-sv{justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px 4px;font:500 14px/1 Geist,system-ui,sans-serif;letter-spacing:-.007em;color:#0f1e3f;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a9b0c2}
 .cp-sv:hover{text-decoration-color:currentColor}
 .cp-sv:focus-visible{outline:2px solid #0f1e3f;outline-offset:-4px;border-radius:12px}
-.cp-o .cp-i{padding-bottom:4px}
-.cp-note{margin:12px 0 0;font-size:14px;line-height:1.5;color:#3c4354}
-.cp-note a{display:inline-block;padding:6px 0;font-weight:600;color:#0f1e3f;text-decoration:underline;text-underline-offset:4px}
 /* sur l'accueil, juste après le salon (22/12/2026) */
 .cp-acc .cp{margin:0;scroll-margin-top:calc(var(--hh,80px) + 24px)}
 .cp-acc .cp-h h2{margin:0}
 .cp-acc .cp-h h2 span{color:#535b6d}
 .cp-acc legend{color:#3c4354}
-.cp-li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;margin:10px 0 0;padding:14px 18px;border-radius:18px;background:#fff;border:1.5px solid #e7e7e7;font-size:15px;color:#3c4354}
-.cp-li a{color:#0f1e3f;font-weight:600;text-decoration:underline;text-underline-offset:4px}
-@media (max-width:860px){.cp-li{padding:8px 18px}.cp-li a{display:inline-block;padding:10px 0}}
 /* accueil court (22/12/2026) : une seule grille d'exemples, puis les grands projets */
 .blk.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:28px 24px;scroll-margin-top:calc(var(--hh,80px) - 40px)}
 .blk.ex h2{margin:0;color:#fff}
@@ -97,134 +37,9 @@
 /* accueil : une petite vidéo et une phrase par formule (22/12/2026) */
 .cp-v{display:block;position:relative;overflow:hidden;border-radius:12px;background:#dfe5f2}
 .cp-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cp-x{font-size:14px;line-height:1.4;color:#3c4354}
-@media (min-width:861px){.cp-v{grid-column:1/-1;grid-row:3;aspect-ratio:16/9;margin-top:6px}.cp-x{grid-column:1/-1;grid-row:4}.cp-f .cp-i:has(.cp-v){align-content:start}}
-@media (max-width:860px){
- .cp-f .cp-i:has(.cp-v){display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 14px;padding:12px;align-items:center}
- .cp-i .cp-v{grid-column:1;grid-row:1/4;align-self:stretch;min-height:104px}
- .cp-v~.cp-x{grid-column:2/-1;grid-row:3}
- .cp-i:has(.cp-v) .t{grid-column:2;grid-row:1}.cp-i:has(.cp-v) .p{grid-column:2;grid-row:2}.cp-i:has(.cp-v) .c{grid-column:3;grid-row:1/3}
-}
-/* plusieurs formules à la fois, et « Demande sur mesure » toujours disponible (22/12/2026) */
-.cp-aide{margin:14px 0 0;font-size:17px;line-height:1.45;color:#3c4354}
-.cp-aide b{font-weight:600;color:#0b0b0b}
-.cp-a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:12px;background:#e9edf7;color:#0f1e3f;font:600 14px/1 Geist,system-ui,sans-serif;letter-spacing:-.007em;white-space:nowrap;transition:background .2s,color .2s}
-.cp-a::before{content:"Ajouter"}
-.cp-a::after{content:"";flex:none;width:12px;height:12px;background:linear-gradient(currentColor,currentColor) center/12px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 12px no-repeat}
-.cp-i:hover .cp-a{background:#dbe2f3}
-.cp-i input:checked~.cp-a{background:#0f1e3f;color:#fff}
-.cp-i input:checked~.cp-a::before{content:"Ajouté"}
-.cp-i input:checked~.cp-a::after{width:11px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;background:none;transform:translateY(-2px) rotate(-45deg)}
-.cp-i input:focus-visible~.cp-a{outline:2px solid #0f1e3f;outline-offset:3px}
-.cp-ct{display:none}
-.cp-r .btn.cp-sm{margin-top:10px;background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
-.cp-r .btn.cp-sm:hover{border-color:#fff;background:rgba(255,255,255,.08)}
-@media (min-width:861px){
- .cp-a{grid-column:2;grid-row:1/3;align-self:start}
- .cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Ajouter aussi"}
-}
-@media (max-width:860px){
- .cp-aide{font-size:16px}
- .cp-i:has(.cp-v) .cp-a{grid-column:3;grid-row:1/3}
- .cp-r{grid-template-columns:1fr auto auto;gap:4px 8px;padding:12px 14px}
- .cp-lg{display:none}.cp-ct{display:inline}
- .cp-r .btn.cp-go{grid-column:3;padding:0 16px}
- .cp-r .btn.cp-sm{grid-column:2;margin:0;padding:0 14px}
- /* rien de choisi : une consigne à la place de « – € », et seule la demande sur mesure reste */
- .cp-vide .cp-tot>*,.cp-r.cp-vide .btn.cp-go{display:none}
- .cp-vide .cp-tot::after{content:"Ajoutez un ou plusieurs services";max-width:16ch;font:600 15px/1.25 Geist,system-ui,sans-serif;color:#fff}
- .cp-r.cp-vide .btn.cp-sm{grid-column:2/4}
- .cp-vide .cp-sm .cp-lg{display:inline}.cp-vide .cp-sm .cp-ct{display:none}
-}
-/* petits téléphones : tout tient sur une ligne */
-.cp-tot span,.cp-r .btn{white-space:nowrap}
-@media (max-width:380px){
- .cp-r{padding:12px;gap:4px 6px}
- .cp-r .btn.cp-go,.cp-r .btn.cp-sm{padding:0 11px;font-size:14px}
- .cp-vide .cp-tot::after{max-width:none;font-size:13.5px;white-space:pre-line;content:"Ajoutez un ou\A plusieurs services"}
- .cp-tot span{font-size:12px;letter-spacing:.02em}.cp-tot b{font-size:24px}
- .cp-f .cp-i:has(.cp-v){grid-template-columns:84px minmax(0,1fr) auto;gap:4px 10px}
- .cp-a{padding:0 10px;gap:6px;font-size:13px}
-}
+@media (min-width:861px){.cp-v{grid-column:1/-1;grid-row:3;aspect-ratio:16/9;margin-top:6px}}
 /* accueil : halo clair, les lignes du fond ne coupent plus la consigne */
-.cp:has(.cp-v) :is(.cp-aide,.cp-aide b,legend){text-shadow:0 0 3px #eaeffa,0 0 6px #eaeffa,0 0 10px #eaeffa,0 0 14px #eaeffa}
-/* écrans moyens, tablette couchée comprise : la pastille ne recouvre plus le nom des formules */
-@media (min-width:861px) and (max-width:1099.98px){
- .cp-f .cp-l{grid-template-columns:minmax(0,1fr)}
- .cp-f .cp-i{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 16px;padding:12px 14px 12px 18px}
- .cp-f .cp-i .p{grid-column:2;grid-row:1}
- .cp-f .cp-a{grid-column:3;grid-row:1;align-self:center}
- .cp-f .cp-i:has(.cp-v){grid-template-columns:clamp(130px,17vw,176px) minmax(0,1fr) auto;padding:12px}
- .cp-i:has(.cp-v) .cp-v{grid-column:1;grid-row:1/4;margin:0;aspect-ratio:auto;align-self:stretch;min-height:104px}
- .cp-i:has(.cp-v) .t{grid-column:2;grid-row:1}
- .cp-f .cp-i:has(.cp-v) .p{grid-column:2;grid-row:2}
- .cp-i:has(.cp-v) .cp-x{grid-column:2/-1;grid-row:3}
- .cp-i:has(.cp-v) .cp-a{grid-column:3;grid-row:1/3}
-}
-/* nom seul en haut, prix et pastille dessous ; texte agrandi : la pastille passe à la ligne au lieu de couvrir le prix */
-@media (min-width:1100px) and (max-width:1399.98px){
- .cp-f .cp-i{display:flex;flex-wrap:wrap;gap:6px 4px}
- .cp-f .cp-i :is(.t,.cp-v,.cp-x){flex:1 0 100%}
- .cp-f .cp-i .p{flex:1 0 auto}
- .cp-f .cp-a{align-self:center}
-}
-@media (min-width:861px) and (max-width:959.98px),(min-width:1100px) and (max-width:1299.98px){.cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Ajouter"}}
-/* options en trois cartes, comme les formules (23/12/2026) : visite Standard ou Ultra, suivi */
-.cp-op .cp-i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
-.cp-op .cp-i .t{grid-column:1/-1;grid-row:1;align-self:start}
-.cp-op .cp-i .t small{line-height:1.4;margin-top:4px;color:#3c4354}
-.cp-op .cp-i .p{grid-column:1;grid-row:2}
-.cp-op .cp-i .c{grid-column:2;grid-row:2;align-self:center}
-@media (min-width:1100px){.cp-op .cp-l{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:861px) and (max-width:1099.98px){.cp-op .cp-l{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:1099.98px){
- /* prix à gauche, « En savoir plus » à droite sur la même ligne, la case en haut */
- .cp-op .cp-i{padding-bottom:12px}
- .cp-op .cp-i .t{grid-column:1}.cp-op .cp-i .c{grid-row:1;align-self:start}
- .cp-op .cp-i .p{min-height:32px;display:flex;align-items:center}
- .cp-op .cp-sv{justify-self:end;margin-top:-50px;padding-bottom:0;position:relative}
-}
-/* téléphone : la vidéo sur toute la largeur, pour bien voir le chemin (23/12/2026) */
-@media (max-width:860px){
- .cp-f .cp-i:has(.cp-v){grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 8px 0}
- .cp-i:has(.cp-v) .cp-v{grid-column:1/-1;grid-row:1;aspect-ratio:16/9;min-height:0;margin-bottom:8px}
- .cp-i:has(.cp-v) .t{grid-column:1;grid-row:2;padding-left:8px}.cp-i:has(.cp-v) .t b{font-size:18px}
- .cp-i:has(.cp-v) .p{grid-column:1;grid-row:3;padding-left:8px}
- .cp-i:has(.cp-v) .cp-a{grid-column:2;grid-row:2/4;margin-right:8px;min-height:44px}
- .cp-i:has(.cp-v) .cp-x{grid-column:1/-1;grid-row:4;padding:4px 8px 0}
-}
-/* le projet d’abord, puis la simulation des grands projets (24/12/2026) */
-.cp-qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.cp-qs label{display:block;min-width:0}
-.cp-qs span{display:block;margin:0 0 6px;font-size:15px;font-weight:600;color:#0b0b0b}
-.cp-qs select{width:100%;min-height:54px;padding:0 44px 0 16px;border:1.5px solid #e7e7e7;border-radius:16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1e3f' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E") right 14px center/20px no-repeat;color:#0b0b0b;font:500 16px/1.2 Geist,system-ui,sans-serif;appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;transition:border-color .2s}
-.cp-qs select:hover{border-color:#c9ccd3}
-.cp-qs select.ok{border-color:#0f1e3f;background-color:#f4f6fb}
-.cp-qs select:focus-visible{outline:2px solid #0f1e3f;outline-offset:3px}
-.cp-qa{margin:12px 0 0;font-size:15.5px;line-height:1.45;color:#3c4354}
-.cp-qa b{color:#0b0b0b;font-weight:600}
-.cp-r .cp-info{color:rgba(255,255,255,.78)}
-/* les visites 3D sont des services comme les autres ; sixième carte : nos autres services (24/12/2026) */
-.cp-as{display:flex;flex-direction:column;gap:10px;padding:16px 18px 18px;border:1.5px solid #cfd7ea;border-radius:18px;background:#e9edf7;color:#0b0b0b}
-.cp-as>b{font-size:16px;font-weight:600}
-.cp-as p{margin:0;font-size:14px;line-height:1.4;color:#3c4354}
-.cp-as ul{list-style:none;margin:0;padding:0}
-.cp-as li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #cfd7ea;font-size:15px;line-height:1.3}
-.cp-as li:last-child{border-bottom:0}
-.cp-as li span:last-child{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
-.cp-as .btn{margin-top:auto;justify-content:center;text-align:center;min-height:48px;padding:0 16px;font-size:15px;background:#fff;color:#0f1e3f;border-color:#0f1e3f}
-.cp-as .btn:hover{background:#0f1e3f;color:#fff}
-.cp-as .btn:focus-visible{outline:2px solid #0f1e3f;outline-offset:3px}
-/* page Tarifs : une phrase sans vidéo */
-.cp-f .cp-i:has(.cp-x):not(:has(.cp-v)){align-content:start}
-@media (max-width:860px){.cp-f .cp-i:has(.cp-x):not(:has(.cp-v)){flex-wrap:wrap;row-gap:4px}.cp-i:not(:has(.cp-v)) .cp-x{flex:0 0 100%}}
-/* le suivi, seul, sur une ligne */
-.cp-op .cp-l{grid-template-columns:minmax(0,1fr)}
-@media (min-width:1100px){
- .cp-op .cp-i{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 20px}
- .cp-op .cp-i .t{grid-column:1;grid-row:1}.cp-op .cp-i .p{grid-column:2;grid-row:1}.cp-op .cp-i .c{grid-column:3;grid-row:1}
-}
-@media (max-width:860px){.cp-as{padding:16px}.cp-as .btn{margin-top:4px}}
+.cp-acc .cp legend{text-shadow:0 0 3px #eaeffa,0 0 6px #eaeffa,0 0 10px #eaeffa,0 0 14px #eaeffa}
 /* « Projet classique » ou « Grand projet » : un choix, puis le bon outil juste dessous (24/12/2026) */
 .cp-m{margin:26px 0 0!important}
 .cp fieldset.cp-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -240,15 +55,9 @@
 .cp-mc:has(input:checked) small{color:rgba(255,255,255,.82)}
 .cp-mc:has(input:checked)::after{border:7px solid #cc3150;background:#fff}
 .cp-mc:has(input:focus-visible){outline:2px solid #0f1e3f;outline-offset:3px}
-.cp-grand .cp-g{display:none}
-.cp-f .cp-aide{margin:0 0 12px;font-size:16px}
-.cp-grand+.sg{margin-top:20px}
 @media (max-width:860px){
  .cp fieldset.cp-m{gap:10px}
  .cp-mc{padding:15px 14px;border-radius:18px;gap:4px 8px;grid-template-rows:auto 1fr auto}
  .cp-mc b{font-size:17px}.cp-mc small{font-size:14px}.cp-mc::after{width:20px;height:20px}.cp-mc:has(input:checked)::after{border-width:6px}
 }
 @media (max-width:359px){.cp fieldset.cp-m{grid-template-columns:minmax(0,1fr)}}
-/* très petits téléphones, page Tarifs : le nom sur toute la ligne, prix et bouton dessous */
-@media (max-width:359px){.cp-f .cp-i:not(:has(.cp-v)){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}.cp-f .cp-i:not(:has(.cp-v)) .t{grid-column:1/-1;grid-row:1}.cp-f .cp-i:not(:has(.cp-v)) .p{grid-column:1;grid-row:2}.cp-f .cp-i:not(:has(.cp-v)) .cp-a{grid-column:2;grid-row:2}.cp-f .cp-i:not(:has(.cp-v)) .cp-x{grid-column:1/-1;grid-row:3}}
-@media (min-width:1100px) and (max-width:1299.98px){.cp-as{padding-inline:14px}.cp-as .btn{padding:0 2px;font-size:14px;letter-spacing:-.02em}}

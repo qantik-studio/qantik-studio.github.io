@@ -24,7 +24,7 @@
     if (infos.length) { const p = document.createElement('p'); p.className = 'vp-i'; p.textContent = infos.map(i => i.t).join(' · '); ul.after(p); }
     if (total) { $('.vp-tot b').textContent = eur(total); $('.vp-tot').hidden = false; }
     if (mois) { $('.vp-mois').textContent = T('Puis {p} / mois', { p: eur(mois) }); $('.vp-mois').hidden = false; }
-    $('.vp-mod').textContent = T(sel.grand ? 'Modifier ma simulation' : 'Modifier ma sélection');
+    $('.vp-mod').textContent = T('Modifier ma simulation');
     const page = (/\/(tarifs\/(grands-projets\/)?)$/.exec(sel.page) || ['', ''])[1];
     $('.vp-mod').href = $('.vp-mod').getAttribute('href').replace(/#.*$/, '') + page + (sel.grand ? '#simuler' : '#compose');
   }
@@ -97,7 +97,7 @@
     const fichiers = [...f.elements.plans.files];
     if (fichiers.length > 3 || fichiers.reduce((n, x) => n + x.size, 0) > 10000000) return dire(T('Sélectionnez 3 fichiers maximum, 10 Mo au total.'), true);
     const lignes = langue ? ['Langue du client : ' + langue + '.'] : []; if (surMesure) lignes.push('Demande sur mesure.');
-    if (choix.length) lignes.push((sel.grand ? 'Ma simulation : ' : 'Ma sélection : ') + choix.map(c => c.n.replace('{x}', c.x)).join(', ') + (total ? ' (à partir de ' + eurFr(total) + (mois ? ', puis ' + mois + ' € / mois' : '') + ').' : '.'));
+    if (choix.length) lignes.push('Ma simulation : ' + choix.map(c => c.n.replace('{x}', c.x)).join(', ') + (total ? ' (à partir de ' + eurFr(total) + (mois ? ', puis ' + mois + ' € / mois' : '') + ').' : '.'));
     if (choix.length && infos.length) lignes.push('Mon projet : ' + infos.map(i => i.n).join(', ') + '.');
     const rdv = rappel() ? long(d0, 'fr-FR') + ' à ' + hhFr(h0) : '';
     lignes.push(rdv ? 'Rappel souhaité : ' + rdv + ' (heure de Paris).' : 'Réponse souhaitée par e-mail.');
@@ -112,7 +112,7 @@
     try {
       const r = await fetch(f.action, { method: 'POST', body: data, headers: { 'X-Gravitik': 'devis' } }), o = await r.json();
       if (!r.ok || !o.ref || !o.sent) return dire((!langue && o.error) || T('Demande non envoyée. Vérifiez les champs.'), true);
-      try { sessionStorage.removeItem('gk-projet'); sessionStorage.removeItem('gk-simu'); localStorage.setItem('rl-fait', '1'); } catch (x) {}
+      try { sessionStorage.removeItem('gk-projet'); sessionStorage.removeItem('gk-simu'); sessionStorage.removeItem('gk-classique'); localStorage.setItem('rl-fait', '1'); } catch (x) {}
       f.reset(); // les coordonnées ne doivent pas réapparaître si on revient en arrière
       const fin = $('.vp-fin'); fin.querySelector('p').textContent = rdv ? T('Rappel demandé : {j} à {h}, heure de Paris.', { j: long(d0), h: hh(h0) }) : T('On vous répond par e-mail sous 48 heures, avec un prix fixe.');
       fin.querySelector('small').textContent = T('Référence') + ' ' + o.ref; $('.vp-p h1').textContent = T('Merci.'); $('.vp-p > .l').hidden = true; f.hidden = true; $('.vp-mod').hidden = true; fin.hidden = false; fin.focus(); fin.scrollIntoView({ block: 'center' });

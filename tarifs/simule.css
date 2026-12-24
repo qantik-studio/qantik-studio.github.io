@@ -1,4 +1,4 @@
-/* « Simulez votre grand projet » (24/12/2026) : à gauche le titre et le prix qui bouge, à droite une question à la fois. */
+/* « Simulez votre projet » (24/12/2026) : à gauche le titre et le prix qui bouge, à droite une question à la fois. */
 .sg{position:relative;margin:28px 0 0;padding:clamp(22px,3.4vw,48px);border-radius:32px;background:radial-gradient(90% 120% at 0 0,#11244a,#060a14 62%);color:#fff;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr);gap:clamp(24px,3.4vw,56px);scroll-margin-top:calc(var(--hh,80px) + 24px)}
 .sg[hidden],.sg [hidden]{display:none!important}
 .sg h2{margin:0;font-size:clamp(28px,3vw,44px);line-height:1.06;color:#fff}
@@ -104,5 +104,68 @@
  /* la flèche « haut de page » ne mord pas sur « Continuer » */
  html:has(.sg:focus-within) .haut{opacity:0;pointer-events:none}
 }
+/* ---- projet classique (24/12/2026) : même panneau, les services en cartes avec leur vidéo ---- */
+.cp+.sg{margin-top:20px}
+.sg-cl .sg-c b{hyphens:manual}
+.sg-l2{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}.sg-ns:has(>:not([hidden]))+.sg-l2{margin-top:12px}
+.sg-vers{margin:18px 0 0;line-height:1.5;color:rgba(255,255,255,.82)}
+.sg-vers a,.sg .cp-sv{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.5)}
+.sg-vers a{display:inline-block;padding:10px 0;margin:-10px 0}
+.sg-vers a:hover,.sg .cp-sv:hover{text-decoration-color:currentColor}
+.sg-vers a:focus-visible,.sg .cp-sv:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sg-os{align-items:stretch}
+.sg-o{display:grid;grid-template-rows:1fr auto;border-radius:20px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.16);transition:background .2s,border-color .2s}
+.sg-o:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4)}
+.sg-o:has(input:checked){background:rgba(204,49,80,.2);border-color:#cc3150}
+.sg-o .sg-c,.sg-o .sg-c:hover,.sg-o .sg-c:has(input:checked){border:0;background:none}
+.sg-o .sg-c{padding:10px 10px 4px;gap:2px}
+.sg-o .sg-c:active{transform:none}
+.sg-o .cp-v{aspect-ratio:16/9;margin:0 0 10px;border-radius:13px;background:#0c1428}
+.sg-o .sg-c>:not(.cp-v,input){margin-inline:6px}
+.sg-f{font-size:13.5px;font-style:normal;line-height:1.3;color:rgba(255,255,255,.72)}
+.sg-p{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.sg-o .sg-c small{margin-top:4px}
+.sg-o .sg-c::after{top:18px!important;right:18px!important;background-color:rgba(6,10,20,.55)}
+.sg-o .sg-c:has(:checked)::after{background-color:#cc3150}
+.sg-o .cp-sv{padding:0 16px 4px}
+.sg-as{display:flex;flex-direction:column;padding:16px;border-radius:20px;border:1.5px solid rgba(255,255,255,.16)}
+.sg-as>b{margin-bottom:6px;font-size:16.5px;font-weight:600}
+.sg-cc{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid rgba(255,255,255,.14);font-size:15px;line-height:1.3;cursor:pointer}
+.sg-cc span:last-child{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sg-cc input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border-radius:8px;border:1.5px solid rgba(255,255,255,.45);cursor:pointer}
+.sg-cc input:checked{border-color:#cc3150;background:#cc3150 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat}
+.sg-cc input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sg-as .btn{margin-top:auto;min-height:48px;padding:0 4px;font-size:14.5px;letter-spacing:-.015em;text-align:center}
+.sg-as .sg-cc:last-of-type{margin-bottom:14px}
+.sg-ok:disabled{opacity:.45;cursor:default}
+.sg-n label small{display:block;margin-top:3px;font-size:14px;font-weight:400;line-height:1.4;color:rgba(255,255,255,.76)}
+/* à gauche : les prix de départ, puis ce qu'on a choisi */
+.sg-vl{list-style:none;margin:18px 0 0;padding:14px 0 0;border-top:1px dashed rgba(255,255,255,.25)}
+.sg-vl li{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:15.5px;line-height:1.35}
+.sg-vl span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sg .btn.sg-sm{width:100%;margin-top:20px;min-height:48px}
+/* résultat : ce qu'on reçoit, service par service */
+.sg-cl .sg-r h3{font-size:clamp(30px,3.2vw,44px)}
+.sg-rc{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.sg-rc li{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);line-height:1.5;color:rgba(255,255,255,.86)}
+.sg-rc b{display:block;font-weight:600;color:#fff}
+.sg-rc .cp-sv{display:inline-block;min-height:0;padding:6px 0;font-size:15px;line-height:1.4}
+.sg-re{font:600 16px/1 Geist,system-ui,sans-serif}
+@media (max-width:1180px){.sg-os{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+ .sg-vl{order:4;margin-top:16px}.sg .btn.sg-sm{order:5;margin-top:14px}
+ .sg-os{grid-template-columns:minmax(0,1fr)}
+ /* le titre de la section est juste au-dessus : on arrive tout de suite aux questions */
+ .sg-cl h2{display:none}.sg-cl .sg-g>p{margin-top:0}
+ /* rien de coché : pas de bouton grisé posé sur les cartes */
+ .sg-cl .sg-ok:disabled{display:none}
+ .sg-os .sg-o .sg-c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px}
+ .sg-os .sg-o :is(.cp-v,.sg-f,small){grid-column:1/-1}.sg-os .sg-o .cp-v{aspect-ratio:2/1}.sg-os .sg-o .sg-p{align-self:end}
+ .sg-os .sg-o .sg-c,.sg-os .sg-o .sg-c:has([type=checkbox]){padding:8px 8px 2px}
+ .sg-o .sg-c b{font-size:18px}
+ .sg-l2 .sg-c{padding:13px 16px}.sg-l2 .sg-c:has([type=checkbox]){padding-right:56px}
+}
+/* tablette : deux cartes par ligne */
+@media (min-width:600px) and (max-width:860px){.sg-os{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:359px){.sg-n{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.sg-b i,.sg-c{transition:none}}

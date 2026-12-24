@@ -1,32 +1,8 @@
 /* Pages traduites seulement (23/12/2026) : mots écrits par le CSS, et réglages pour les mots plus longs que le français.
    Chargé après style.css dans /en/, /es/, /de/ et /it/ (outils/langues/genere.mjs). */
-html:lang(en) .cp-a::before{content:"Add"}
-html:lang(en) .cp-i input:checked~.cp-a::before{content:"Added"}
-@media (min-width:861px){html:lang(en) .cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Also add"}}
-@media (min-width:861px) and (max-width:959.98px),(min-width:1100px) and (max-width:1399.98px){html:lang(en) .cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Add"}}
-@media (max-width:860px){html:lang(en) .cp-vide .cp-tot::after{content:"Add one or more services"}}
-@media (max-width:380px){html:lang(en) .cp-vide .cp-tot::after{content:"Add one or\A more services"}}
 html:lang(en) .fi-som::before{content:"Go to:"}
-html:lang(es) .cp-a::before{content:"Añadir"}
-html:lang(es) .cp-i input:checked~.cp-a::before{content:"Añadido"}
-@media (min-width:861px){html:lang(es) .cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Añadir también"}}
-@media (min-width:861px) and (max-width:959.98px),(min-width:1100px) and (max-width:1399.98px){html:lang(es) .cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Añadir"}}
-@media (max-width:860px){html:lang(es) .cp-vide .cp-tot::after{content:"Añada uno o varios servicios"}}
-@media (max-width:380px){html:lang(es) .cp-vide .cp-tot::after{content:"Añada uno o\A varios servicios"}}
 html:lang(es) .fi-som::before{content:"Ir a:"}
-html:lang(de) .cp-a::before{content:"Wählen"}
-html:lang(de) .cp-i input:checked~.cp-a::before{content:"Gewählt"}
-@media (min-width:861px){html:lang(de) .cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Auch wählen"}}
-@media (min-width:861px) and (max-width:959.98px),(min-width:1100px) and (max-width:1399.98px){html:lang(de) .cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Wählen"}}
-@media (max-width:860px){html:lang(de) .cp-vide .cp-tot::after{content:"Eine oder mehrere Leistungen wählen"}}
-@media (max-width:380px){html:lang(de) .cp-vide .cp-tot::after{content:"Leistungen\A auswählen"}}
 html:lang(de) .fi-som::before{content:"Gehe zu:"}
-html:lang(it) .cp-a::before{content:"Aggiungi"}
-html:lang(it) .cp-i input:checked~.cp-a::before{content:"Aggiunto"}
-@media (min-width:861px){html:lang(it) .cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Aggiungi anche"}}
-@media (min-width:861px) and (max-width:959.98px),(min-width:1100px) and (max-width:1399.98px){html:lang(it) .cp-f:has(input:checked) .cp-i input:not(:checked)~.cp-a::before{content:"Aggiungi"}}
-@media (max-width:860px){html:lang(it) .cp-vide .cp-tot::after{content:"Aggiungete uno o più servizi"}}
-@media (max-width:380px){html:lang(it) .cp-vide .cp-tot::after{content:"Aggiungete uno o\A più servizi"}}
 html:lang(it) .fi-som::before{content:"Vai a:"}
 .ech-n{margin:-14px 0 20px;font:400 15px/1.4 Geist,system-ui,sans-serif;color:rgba(255,255,255,.74)}
 @media (min-width:901px) and (max-width:1060px){html:lang(it) .fb .cta,html:lang(de) .fb .cta{padding:0 10px;font-size:13.5px}html:lang(it) .fl a,html:lang(de) .fl a{padding:0 6px}}
