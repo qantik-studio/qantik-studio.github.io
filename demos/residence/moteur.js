@@ -461,7 +461,7 @@ class Visite {
     const V = W.film, fin = V.n - 1, net = i => !V.haut || V.a2(V.haut, i)
     if (W.etape === 'tourner') {                               // départ net : les premières images attendent leur belle version, une demi-seconde au plus
       const s = W.auto || 1, b = borne(W.r + s * (V.g * 2 - 1), 0, fin), prete = V.prete(Math.min(W.r, b), Math.max(W.r, b)); this.alleger(V, this.film(this.C.film), W.voile && W.voile.film); W.t = Math.min(1, W.t + dt / W.duree); E.a = E.but = W.de + W.d * doux(W.t); E._a = 0
-      if (W.t >= 1 && prete && (net(W.r) && net(borne(W.r + s * (V.g - 1), 0, fin)) || (W.guet = (W.guet || 0) + dt) > .5)) { W.etape = 'film'; E.a = E.but = this.index(E.a); V.manque = !net(W.r); V.fonte = V.manque ? 0 : 1; if (W.la) { W.la = false; W.attente = 0; this.rendre() } else W.discret = !W.auto } else if (W.t >= 1) { if (!W.auto) this.patienter(true, dt); else if (!prete && (W.attente = (W.attente || 0) + dt) > 1.5) return this.renoncer() }
+      if (W.t >= 1 && prete && (net(W.r) && net(borne(W.r + s * (V.g - 1), 0, fin)) || (W.guet = (W.guet || 0) + dt) > .5)) { W.etape = 'film'; E.a = E.but = this.index(E.a); V.manque = !net(W.r); V.fonte = V.manque ? 0 : 1; if (W.la) { W.la = false; W.attente = 0; this.dire('vol', true) } W.discret = !W.auto } else if (W.t >= 1) { if (!W.auto) this.patienter(true, dt); else if (!prete && (W.attente = (W.attente || 0) + dt) > 1.5) return this.renoncer() }
       V.suivre(W.r, s * 20); return 2
     }
     const de = W.r, tenu = this.doigts.size > 0; W.loin = Math.max(W.loin || 0, de)
