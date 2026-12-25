@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <link rel="icon" href="data:,">
 <link rel="preload" as="fetch" crossorigin href="/gravitik-visites/residence/j2/tour_012.jour.base.webp" media="(min-aspect-ratio:1/1)">
-<link rel="preload" as="fetch" crossorigin href="d2/htour_012.jour.base.webp" media="(max-aspect-ratio:1/1)">
+<link rel="preload" as="fetch" crossorigin href="/gravitik-visites/residence/j2/htour_012.jour.base.webp" media="(max-aspect-ratio:1/1)">
 <style>
 @font-face{font-family:Archivo;font-weight:500 700;font-display:swap;src:url(/fonts/archivo-latin-wght-normal.woff2) format("woff2")}
 @font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(/fonts/geist-latin-wght-normal.woff2) format("woff2")}
@@ -68,7 +68,7 @@ body.heures #actions{bottom:calc(var(--pied) + 84px)}
 <script src="moteur.js?v=ca91fd6d"></script>
 <script>
 /* un seul jeu d'images ; le téléphone en charge moins. ?telephone=1 pour l'essayer sur ordinateur */
-(() => { const q = new URLSearchParams(location.search), t = q.has('telephone') ? q.get('telephone') === '1' : matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820, s = document.createElement('script'); window.JEU = { telephone: t, dossier: 'd2' }; s.src = JEU.dossier + '/visite.js?v=28d846b6'; s.onload = () => demarrer(); document.head.appendChild(s) })()
+(() => { const q = new URLSearchParams(location.search), t = q.has('telephone') ? q.get('telephone') === '1' : matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820, s = document.createElement('script'); window.JEU = { telephone: t, dossier: 'd2' }; s.src = JEU.dossier + '/visite.js?v=fa542991'; s.onload = () => demarrer(); document.head.appendChild(s) })()
 function demarrer() {
 'use strict'
 const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), toile = $('#toile'), M = Visite.lireManifeste()
