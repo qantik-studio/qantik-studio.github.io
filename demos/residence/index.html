@@ -65,7 +65,7 @@ body.heures #actions{bottom:calc(var(--pied) + 84px)}
   <svg id="course" tabindex="0" role="slider" aria-label="Heure du jour"><defs><radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="#ffe7a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs><path class="fond"/><path class="fait"/><circle class="halo" r="26" fill="url(#halo)"/><circle class="astre" r="9" fill="#fff"/><circle class="bord" r="17"/><text></text><circle class="prise" r="30"/></svg>
   <div id="actions"><button id="dehors" type="button" hidden>Revenir dehors</button><button id="jardin" type="button" hidden>Jardin</button><button id="entrer" class="fort" type="button" hidden>Entrer</button><button id="avancer" class="fort" type="button" hidden>Avancer</button></div>
 </div>
-<script src="moteur.js?v=2c7a04a0"></script>
+<script src="moteur.js?v=ca91fd6d"></script>
 <script>
 /* un seul jeu d'images ; le téléphone en charge moins. ?telephone=1 pour l'essayer sur ordinateur */
 (() => { const q = new URLSearchParams(location.search), t = q.has('telephone') ? q.get('telephone') === '1' : matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820, s = document.createElement('script'); window.JEU = { telephone: t, dossier: 'd2' }; s.src = JEU.dossier + '/visite.js?v=28d846b6'; s.onload = () => demarrer(); document.head.appendChild(s) })()

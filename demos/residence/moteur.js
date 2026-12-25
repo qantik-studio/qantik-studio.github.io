@@ -157,6 +157,13 @@ class PeintreGL {
     for (const [m, t] of [[0, x.y], [1, x.c]]) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, l >> m, h >> m); gl.uniform1f(P.u.uMode, m); gl.drawArrays(gl.TRIANGLES, 0, 3) }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); return x
   }
+  /* compare deux images déjà sur la carte. La réponse arrive un peu plus tard, sans jamais bloquer le dessin */
+  comparer(a, b, fin) {
+    const gl = this.gl, P = this.temoin ||= this.faire(S_TEMOIN); if (!this.cible4) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 4, 4); this.reglerTexture(gl.NEAREST, gl.NEAREST); this.cible4 = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.cible4); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0) }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.cible4); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, 4, 4); gl.useProgram(P.p); this.lier(P.u.uA, 0, a); this.lier(P.u.uB, 1, b); gl.drawArrays(gl.TRIANGLES, 0, 3)
+    const q = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, q); gl.bufferData(gl.PIXEL_PACK_BUFFER, 64, gl.STREAM_READ); gl.readPixels(0, 0, 4, 4, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); let n = 0
+    const lire = () => { if (gl.isContextLost()) return; const s = gl.clientWaitSync(f, 0, 0); if (s === gl.TIMEOUT_EXPIRED && ++n < 100) return setTimeout(lire, 16); gl.deleteSync(f); const o = new Uint8Array(64); if (s !== gl.WAIT_FAILED && n < 100) { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, q); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, o); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null) } gl.deleteBuffer(q); let m = 0; for (let k = 0; k < 64; k += 4) m = Math.max(m, o[k]); fin(m) }; setTimeout(lire, 8)
+  }
   /* images de film rendues par un parcours, reprises par le suivant : rien à créer ni à effacer sur la carte pendant un passage */
   rendre(l, h, T) { const k = l + 'x' + h, B = this.bassin ||= new Map(); if (!B.has(k)) B.set(k, []); B.get(k).push(...T) }
   reprendre(l, h) { const b = this.bassin && this.bassin.get(l + 'x' + h); return b && b.pop() }
@@ -248,6 +255,11 @@ void main() { vec2 b = smoothstep(vec2(0.), vec2(.16), min(vUv, 1. - vUv)); floa
 const S_FILM_P = [S_FILM[0].replace('out vec2 vUv;', 'out vec2 vUv; out float vW;').replace('vUv = uv;', 'vUv = uv; vW = w;'),
 TETE + `uniform float uProche; in float vW; layout(location = 0) out vec4 oC; layout(location = 1) out vec4 oP; void main() { float p = clamp(vW * uProche, 0., 1.) * 255.; oC = vec4(0.); oP = vec4(floor(p) / 255., fract(p), 1., 1.); }`]
 /* rangement et relecture d'une image de film : paliers de la vidéo (BT.709, 16 à 235) */
+/* une image nette abîmée au décodage (bas de l'image noir, vu une fois le 25/12) : écart de clarté moyen avec l'image légère du même endroit, sur 16 cases */
+const S_TEMOIN = [`#version 300 es
+void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0., 1.); }`, `#version 300 es
+precision highp float; uniform sampler2D uA, uB; out vec4 o;
+void main(){ vec2 c = floor(gl_FragCoord.xy); float a = 0., b = 0.; for (int i = 0; i < 144; i++) { vec2 u = (c + (vec2(float(i % 12), float(i / 12)) + .5) / 12.) / 4.; a += textureLod(uA, u, 0.).r; b += textureLod(uB, u, 0.).r; } o = vec4(abs(a - b) / 144., 0., 0., 1.); }`]
 const S_SERRER = [S_POSER[0], TETE + `uniform highp sampler2D uA; uniform float uMode; in vec2 vE; out vec4 o;
 void main() { vec3 c = uMode > .5 ? texture(uA, vE).rgb : texelFetch(uA, ivec2(gl_FragCoord.xy), 0).rgb; float y = dot(c, vec3(.2126, .7152, .0722)); o = uMode > .5 ? vec4((128. + 224. * vec2((c.b - y) / 1.8556, (c.r - y) / 1.5748)) / 255., 0., 1.) : vec4((16. + 219. * y) / 255., 0., 0., 1.); }`]
 class Film {
@@ -313,7 +325,16 @@ class Film {
     let t = c.tex.size < c.max && this.G.reprendre(c.l, c.h); if (!t && c.tex.size >= c.max) { let pire = -1, d0 = -1; const utiles = new Set(this.voulus(c)); for (const k of c.tex.keys()) { const d = Math.abs(this.ecart(k, this.a)) * (this.ecart(k, this.a) * this.v < 0 ? 1.5 : 1) + (utiles.has(Math.floor(k / this.g)) ? 0 : 1e4); if (d > d0 && !(c.cles && k % this.g === 0)) { d0 = d; pire = k } } t = c.tex.get(pire); c.tex.delete(pire) }
     let ok = false; if (!this.G.parToile) try { t = this.G.serrer(t, f, c.l, c.h); ok = true } catch (e) { this.G.parToile = true }
     if (!ok) { const o = c.toile ||= Object.assign(document.createElement('canvas'), { width: c.l, height: c.h }); (c.x ||= o.getContext('2d', { alpha: false })).drawImage(f, 0, 0, c.l, c.h); t = this.G.serrer(t, o, c.l, c.h) }      // navigateur qui n'envoie pas une image vidéo directement à la carte
-    c.tex.set(i, t); this.pretes = (this.pretes || 0) + 1; this.reveil()
+    c.tex.set(i, t); this.pretes = (this.pretes || 0) + 1; this.reveil(); if (c === this.haut) this.verifier(c, i, t)
+  }
+  /* image nette qui ne ressemble pas à sa version légère : on jette le paquet et on le décode de nouveau, avec un décodeur neuf. Deux fois au plus par image */
+  verifier(c, i, t) {
+    const L = this.bas, l = L && L !== c && L.tex.get(i); if (!l) return; this.vus = (this.vus || 0) + 1
+    this.G.comparer(t.y, l.y, e => {
+      this.ecartMax = Math.max(this.ecartMax || 0, e < 16 ? e : 0); if (e < 16 || this.mort || c.tex.get(i) !== t || L.tex.get(i) !== l) return; const E = this.essais ||= new Map(), n = E.get(i) || 0; if (n > 1) return; E.set(i, n + 1); this.abimees = (this.abimees || 0) + 1
+      const k = Math.floor(i / this.g) * this.g, jeter = (C, s) => { for (let q = k; q < k + this.g; q += s) { const x = C.tex.get(q); if (x) { C.tex.delete(q); this.G.rendre(C.l, C.h, [x]) } } const d = C.d; C.d = null; C.tache = null; for (const f of C.file.splice(0)) f.close(); try { d && d.state !== 'closed' && d.close() } catch (x) {} }
+      jeter(c, 1); if (n) jeter(L, L.pas); this.vivre(); this.reveil()
+    })
   }
   /* groupes voulus, du plus pressé au moins pressé : ici, puis devant selon la vitesse, puis juste derrière */
   voulus(c) {
@@ -405,7 +426,7 @@ class Film {
   }
   fermer() { this.mort = true; for (const c of this.couches) { for (const f of c.file.splice(0)) f.close(); try { if (c.d && c.d.state !== 'closed') c.d.close() } catch (e) {} c.d = null } }
   oublier() { for (const c of this.couches) c.tex.clear(); this.prof = null; this.profs = []; this.profEnRoute = false }      // carte graphique perdue : les textures n'existent plus
-  bilan() { return { recuMo: +(this.recu / 1e6).toFixed(1), enRoute: this.enRoute, textures: this.couches.map(c => c.nom + ' ' + c.tex.size + '/' + c.max + ', fichiers ' + c.blocs.size + '/' + c.fichiers.length), erreurs: this.erreurs, nette: this.nette, vite: +(this.o.vite / this.n).toFixed(2), cran: this.cran, vu: this.vu, cles: this.haut ? [...this.haut.tex.keys()].filter(i => i % this.g === 0).length + '/' + this.haut.cles : '', plages: !this.sansPlage, carteMo: +(this.couches.reduce((s, c) => s + c.tex.size * c.octets, 0) / 1e6).toFixed(0) } }
+  bilan() { return { recuMo: +(this.recu / 1e6).toFixed(1), enRoute: this.enRoute, textures: this.couches.map(c => c.nom + ' ' + c.tex.size + '/' + c.max + ', fichiers ' + c.blocs.size + '/' + c.fichiers.length), erreurs: this.erreurs, nette: this.nette, vite: +(this.o.vite / this.n).toFixed(2), cran: this.cran, vu: this.vu, vus: this.vus || 0, abimees: this.abimees || 0, ecartMax: this.ecartMax || 0, cles: this.haut ? [...this.haut.tex.keys()].filter(i => i % this.g === 0).length + '/' + this.haut.cles : '', plages: !this.sansPlage, carteMo: +(this.couches.reduce((s, c) => s + c.tex.size * c.octets, 0) / 1e6).toFixed(0) } }
 }
 /* repli sans WebGL2 : les mêmes images, simplement fondues */
 class Peintre2D {
