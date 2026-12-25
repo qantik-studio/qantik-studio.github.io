@@ -39,7 +39,7 @@ h1{font:600 34px/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.02em}
 #course text{font:600 17px/1 Archivo,system-ui,sans-serif;fill:var(--blanc);letter-spacing:-.01em;text-anchor:middle}
 :root{--pied:max(28px,env(safe-area-inset-bottom))}
 #actions{position:absolute;left:0;right:0;bottom:var(--pied);display:flex;justify-content:center;gap:10px;pointer-events:none;transition:opacity .45s}
-button{border:0;border-radius:999px;color:var(--blanc);cursor:pointer;pointer-events:auto;font:600 17px/1 Geist,system-ui,sans-serif;padding:17px 28px;min-width:128px;white-space:nowrap;background:rgba(6,10,20,.72);transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .25s;animation:venir .5s cubic-bezier(.2,.8,.2,1) both}
+button{border:0;border-radius:999px;touch-action:none;color:var(--blanc);cursor:pointer;pointer-events:auto;font:600 17px/1 Geist,system-ui,sans-serif;padding:17px 28px;min-width:128px;white-space:nowrap;background:rgba(6,10,20,.72);transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .25s;animation:venir .5s cubic-bezier(.2,.8,.2,1) both}
 button.fort{color:#fff;background:linear-gradient(100deg,var(--bordeaux),var(--accent))}
 button:active{transform:scale(.96)}button[hidden]{display:none}
 @media (hover:hover){button:hover{filter:brightness(1.14)}}
@@ -48,8 +48,9 @@ button:active{transform:scale(.96)}button[hidden]{display:none}
 body.vol #bas,body.vol #voile,body.vol #actions,body.vol #course{opacity:0}body.vol #actions button{pointer-events:none}
 body.heures #actions{bottom:calc(var(--pied) + 74px)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media (max-width:900px) and (min-aspect-ratio:1/1){:root{--pied:max(16px,env(safe-area-inset-bottom))}#bas{max-width:calc(50% - 150px)}#aide{font-size:14px;margin-top:5px}h1{font-size:24px}#mention{font-size:12px;margin-top:4px}button{padding:14px 20px;font-size:15px;min-width:104px}#course{width:240px;margin-left:-120px;bottom:max(8px,env(safe-area-inset-bottom))}body.heures #actions{bottom:calc(var(--pied) + 66px)}}
+@media (max-width:900px) and (min-aspect-ratio:1/1){:root{--pied:max(16px,env(safe-area-inset-bottom))}#bas{max-width:calc(50% - 184px)}#aide{font-size:14px;margin-top:5px}h1{font-size:24px}#mention{font-size:12px;margin-top:4px}button{padding:14px 20px;font-size:15px;min-width:104px}#course{width:240px;margin-left:-120px;bottom:max(8px,env(safe-area-inset-bottom))}body.heures #actions{bottom:calc(var(--pied) + 66px)}}
 @media (max-aspect-ratio:1/1){:root{--pied:max(26px,env(safe-area-inset-bottom))}#bas{left:22px;right:22px;max-width:none;text-align:center;bottom:calc(var(--pied) + 72px)}h1{font-size:30px}#actions{left:22px;right:22px}button{flex:0 1 auto;padding:17px 24px}#course{left:50%;width:min(320px,calc(100% - 44px));margin-left:calc(min(320px,100% - 44px) / -2);bottom:calc(var(--pied) + 62px)}body.heures #actions{bottom:var(--pied)}body.heures #bas{bottom:calc(var(--pied) + 160px)}body.dedans #bas{bottom:auto;top:max(26px,env(safe-area-inset-top))}body.dedans #voile{height:min(170px,24%);background:linear-gradient(to top,rgba(6,10,20,.6),rgba(6,10,20,0))}body.dedans #voile::before{content:'';position:fixed;inset:0 0 auto;height:min(200px,26%);pointer-events:none;background:linear-gradient(to bottom,rgba(6,10,20,.66),rgba(6,10,20,0))}#voile{height:min(340px,46%)}}
+@media (max-width:400px) and (max-aspect-ratio:1/1){button{padding:17px 18px}}@media (max-width:350px) and (max-aspect-ratio:1/1){#actions{left:14px;right:14px;gap:8px}button{padding:16px 13px;font-size:16px;min-width:0}#aide{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 </head>
@@ -59,11 +60,11 @@ body.heures #actions{bottom:calc(var(--pied) + 74px)}
   <canvas id="toile" tabindex="0" role="application" aria-label="Visite de la résidence. Flèches pour tourner, plus et moins pour s’approcher."></canvas>
   <svg id="anneaux" aria-hidden="true"></svg>
   <div id="voile"></div>
-  <div id="bas"><h1>Résidence</h1><p id="aide">Glissez pour tourner.</p><p id="mention"></p></div>
+  <div id="bas"><h1>Résidence</h1><p id="aide" aria-live="polite">Glissez pour tourner.</p><p id="mention"></p></div>
   <svg id="course" tabindex="0" role="slider" aria-label="Heure du jour"><defs><radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="#ffe7a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs><path class="fond"/><path class="fait"/><circle class="halo" r="26" fill="url(#halo)"/><circle class="astre" r="9" fill="#fff"/><circle class="bord" r="17"/><text></text><circle class="prise" r="30"/></svg>
   <div id="actions"><button id="dehors" type="button" hidden>Revenir dehors</button><button id="jardin" type="button" hidden>Jardin</button><button id="entrer" class="fort" type="button" hidden>Entrer</button><button id="avancer" class="fort" type="button" hidden>Avancer</button></div>
 </div>
-<script src="moteur.js?v=94d8195d"></script>
+<script src="moteur.js?v=f65b18ca"></script>
 <script>
 /* un seul jeu d'images ; le téléphone en charge moins. ?telephone=1 pour l'essayer sur ordinateur */
 (() => { const q = new URLSearchParams(location.search), t = q.has('telephone') ? q.get('telephone') === '1' : matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820, s = document.createElement('script'); window.JEU = { telephone: t, dossier: 'd2' }; s.src = JEU.dossier + '/visite.js?v=9e72b1ca'; s.onload = () => demarrer(); document.head.appendChild(s) })()
@@ -82,24 +83,35 @@ let touche = false, minuteur = 0
 const aide = t => { const a = $('#aide'); if (a.textContent !== t) a.textContent = t; a.style.opacity = 1; clearTimeout(minuteur) }
 const effacer = () => { clearTimeout(minuteur); minuteur = setTimeout(() => { $('#aide').style.opacity = 0 }, 2600) }
 const PIECES = { sejour: 'Séjour', terrasse: 'Terrasse', chambre: 'Chambre', bains: 'Salle de bains' }
-let ou = ''; const VERS = { sejour: 'Vers le séjour', terrasse: 'Vers la terrasse', chambre: 'Vers la chambre', bains: 'Vers la salle de bains' }, AIDES = { tour: () => 'Glissez pour tourner.' + (V.heuresIci() > 1 ? ' Tirez le soleil.' : ''), dedans: () => tactile ? 'Touchez un rond pour y aller.' : 'Cliquez au sol pour avancer.', balade: () => tactile ? 'Glissez vers le haut pour avancer.' : 'Avancez avec la molette.' }
-let propose = null, allure = false
+let ou = ''; const NOM = toile.getAttribute('aria-label'), VERS = { sejour: 'Vers le séjour', terrasse: 'Vers la terrasse', chambre: 'Vers la chambre', bains: 'Vers la salle de bains' }, AIDES = { tour: () => 'Glissez pour tourner.' + (V.heuresIci() > 1 ? ' Tirez le soleil.' : ''), dedans: () => tactile ? 'Touchez un rond pour y aller.' : 'Cliquez au sol pour avancer.', balade: () => tactile ? 'Glissez vers le haut pour avancer.' : 'Avancez avec la molette.', descente: () => tactile ? 'Glissez vers le haut pour descendre.' : 'Descendez avec la molette.', attente: () => 'Le jardin arrive.' }
+let propose = null, allure = false, sort = false
 const lieu = e => {
-  const o = e.dedans ? 'dedans' : e.parcours; document.body.classList.toggle('dedans', e.dedans); document.body.classList.toggle('heures', V.heuresIci() > 1); $('#jardin').classList.toggle('fort', !M.entree); $('#jardin').textContent = M.entree ? 'Jardin' : 'Entrer dans le jardin'; $('#dehors').textContent = e.dedans ? 'Revenir dehors' : 'Vue d’ensemble'; $('h1').textContent = e.dedans ? PIECES[e.piece] || 'Appartement' : o === 'balade' ? 'Jardin' : 'Résidence'
+  const o = e.dedans ? 'dedans' : e.attend ? 'attente' : e.descente ? 'descente' : e.parcours; document.body.classList.toggle('dedans', e.dedans); document.body.classList.toggle('heures', V.heuresIci() > 1); $('#jardin').classList.toggle('fort', !M.entree); $('#jardin').textContent = M.entree ? 'Jardin' : 'Entrer dans le jardin'; $('#dehors').textContent = e.dedans ? 'Revenir dehors' : 'Vue d’ensemble'; $('h1').textContent = e.dedans ? PIECES[e.piece] || 'Appartement' : o === 'balade' || o === 'descente' || o === 'attente' ? 'Jardin' : 'Résidence'
   $('#entrer').hidden = o !== 'tour' || !M.entree; $('#jardin').hidden = o !== 'tour' || !M.balade; $('#dehors').hidden = o === 'tour'; S.style.display = V.heuresIci() > 1 ? '' : 'none'; suggerer()
-  if (o !== ou) { ou = o; touche = false; aide(AIDES[o]()) }
+  if (sort !== (e.dedans && e.attend)) { sort = !sort; if (sort) { touche = false; aide('La maison arrive.') } else if (o === ou) effacer() }
+  if (o !== ou) { ou = o; touche = false; aide(AIDES[o]()); V.toile.setAttribute('aria-label', o === 'descente' ? 'Descente vers le jardin. Flèche droite pour descendre, flèche gauche pour remonter.' : NOM) }
 }
 /* le bouton du bas dit où l'on peut aller : toujours sur téléphone, et dans le jardin */
 function suggerer() {
-  const e = V.etat(), b = $('#avancer'); propose = e.dedans && tactile ? V.proposer() : null; const t = propose ? (propose.autre ? VERS[propose.piece] || 'Avancer' : 'Avancer') : !e.dedans && e.parcours === 'balade' ? (allure ? 'Pause' : 'Avancer') : ''
+  const e = V.etat(), b = $('#avancer'); propose = e.dedans && tactile ? V.proposer() : null; const t = propose ? (propose.autre ? VERS[propose.piece] || 'Avancer' : 'Avancer') : e.attend ? '' : e.descente ? 'Descendre' : !e.dedans && e.parcours === 'balade' ? (allure ? 'Pause' : 'Avancer') : ''
   b.hidden = !t; if (t && b.textContent !== t) b.textContent = t
 }
-$('#entrer').addEventListener('click', e => { V.entrer(); if (!e.detail) V.toile.focus() })
-$('#jardin').addEventListener('click', e => { V.changer('balade'); if (!e.detail) V.toile.focus() })
-$('#avancer').addEventListener('click', () => { if (V.etat().dedans) { if (propose) V.aller(propose.nom, true) } else V.marcher(!allure); touche = true; effacer() })
+$('#entrer').addEventListener('click', () => { V.entrer(); V.toile.focus({ preventScroll: true }) })
+$('#jardin').addEventListener('click', () => { V.changer('balade'); V.toile.focus({ preventScroll: true }) })
+$('#avancer').addEventListener('click', x => { if (x.detail) V.toile.focus({ preventScroll: true }); const e = V.etat(); if (e.dedans) { if (propose) V.aller(propose.nom, true) } else if (e.descente) V.descendre(); else V.marcher(!allure); touche = true; effacer() })
 const revenir = () => { if (V.etat().dedans) V.sortir(); else V.changer('tour') }
-$('#dehors').addEventListener('click', e => { revenir(); if (!e.detail) V.toile.focus() })
+$('#dehors').addEventListener('click', () => { revenir(); V.toile.focus({ preventScroll: true }) })
 addEventListener('keydown', e => { if (e.key === 'Escape') revenir() })
+/* la souris reste souvent sur le bouton qu'on vient de cliquer : la molette y agit comme sur l'image */
+$('#actions').addEventListener('wheel', e => { e.preventDefault(); V.toile.dispatchEvent(new WheelEvent('wheel', e)) }, { passive: false })
+/* un balayage part souvent d'un bouton, là où le pouce repose : passé quelques millimètres, il conduit l'image */
+let parti = null, passe = false
+$('#actions').addEventListener('pointerdown', e => { passe = false; parti = e.pointerType === 'mouse' ? null : e })
+$('#actions').addEventListener('pointermove', e => {
+  if (!parti || e.pointerType !== 'touch' && !e.buttons || e.pointerId !== parti.pointerId || Math.hypot(e.clientX - parti.clientX, e.clientY - parti.clientY) < 16) return; const de = parti; parti = null; passe = true; try { V.toile.setPointerCapture(e.pointerId) } catch (x) {}
+  for (const [nom, p] of [['pointerdown', de], ['pointermove', e]]) { const x = new PointerEvent(nom, { pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: p.clientX, clientY: p.clientY, buttons: 1 }); Object.defineProperty(x, 'timeStamp', { value: p.timeStamp }); V.toile.dispatchEvent(x) }      // l'appui à son vrai départ et à son heure, puis le chemin déjà fait : ni toucher du sol, ni élan exagéré
+})
+$('#actions').addEventListener('click', e => { if (passe && e.detail) e.stopPropagation() }, true)      // le bouton d'où il est parti ne répond pas
 
 /* ronds au sol : les endroits voisins, avec le nom de la pièce si on en change. Sur ordinateur, un rond suit le curseur */
 const NS = 'http://www.w3.org/2000/svg', svg = $('#anneaux'); let vise = null, souris = null
