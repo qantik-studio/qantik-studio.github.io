@@ -7,7 +7,7 @@
 <title>Résidence, visite libre</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <link rel="icon" href="data:,">
-<link rel="preload" as="fetch" crossorigin href="d2/tour_012.jour.base.webp" media="(min-aspect-ratio:1/1)">
+<link rel="preload" as="fetch" crossorigin href="/gravitik-visites/residence/j2/tour_012.jour.base.webp" media="(min-aspect-ratio:1/1)">
 <link rel="preload" as="fetch" crossorigin href="d2/htour_012.jour.base.webp" media="(max-aspect-ratio:1/1)">
 <style>
 @font-face{font-family:Archivo;font-weight:500 700;font-display:swap;src:url(/fonts/archivo-latin-wght-normal.woff2) format("woff2")}
@@ -46,9 +46,10 @@ button:active{transform:scale(.96)}button[hidden]{display:none}
 @keyframes venir{from{opacity:0;transform:translateY(10px)}}
 #bas,#voile,#course{transition:opacity .45s}
 body.vol #bas,body.vol #voile,body.vol #actions,body.vol #course{opacity:0}body.vol #actions button{pointer-events:none}
-body.heures #actions{bottom:calc(var(--pied) + 74px)}
+body.seule #actions,body.seule #course{opacity:0}body.seule #actions button,body.seule #course .prise,body.vol #course .prise{pointer-events:none}
+body.heures #actions{bottom:calc(var(--pied) + 84px)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media (max-width:900px) and (min-aspect-ratio:1/1){:root{--pied:max(16px,env(safe-area-inset-bottom))}#bas{max-width:calc(50% - 184px)}#aide{font-size:14px;margin-top:5px}h1{font-size:24px}#mention{font-size:12px;margin-top:4px}button{padding:14px 20px;font-size:15px;min-width:104px}#course{width:240px;margin-left:-120px;bottom:max(8px,env(safe-area-inset-bottom))}body.heures #actions{bottom:calc(var(--pied) + 66px)}}
+@media (max-width:900px) and (min-aspect-ratio:1/1){:root{--pied:max(16px,env(safe-area-inset-bottom))}#bas{max-width:calc(50% - 184px)}#aide{font-size:14px;margin-top:5px}h1{font-size:24px}#mention{font-size:12px;margin-top:4px}button{padding:14px 20px;font-size:15px;min-width:104px}#course{width:240px;margin-left:-120px;bottom:max(8px,env(safe-area-inset-bottom))}body.heures #actions{bottom:calc(var(--pied) + 74px)}}
 @media (max-aspect-ratio:1/1){:root{--pied:max(26px,env(safe-area-inset-bottom))}#bas{left:22px;right:22px;max-width:none;text-align:center;bottom:calc(var(--pied) + 72px)}h1{font-size:30px}#actions{left:22px;right:22px}button{flex:0 1 auto;padding:17px 24px}#course{left:50%;width:min(320px,calc(100% - 44px));margin-left:calc(min(320px,100% - 44px) / -2);bottom:calc(var(--pied) + 62px)}body.heures #actions{bottom:var(--pied)}body.heures #bas{bottom:calc(var(--pied) + 160px)}body.dedans #bas{bottom:auto;top:max(26px,env(safe-area-inset-top))}body.dedans #voile{height:min(170px,24%);background:linear-gradient(to top,rgba(6,10,20,.6),rgba(6,10,20,0))}body.dedans #voile::before{content:'';position:fixed;inset:0 0 auto;height:min(200px,26%);pointer-events:none;background:linear-gradient(to bottom,rgba(6,10,20,.66),rgba(6,10,20,0))}#voile{height:min(340px,46%)}}
 @media (max-width:400px) and (max-aspect-ratio:1/1){button{padding:17px 18px}}@media (max-width:350px) and (max-aspect-ratio:1/1){#actions{left:14px;right:14px;gap:8px}button{padding:16px 13px;font-size:16px;min-width:0}#aide{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
@@ -64,16 +65,16 @@ body.heures #actions{bottom:calc(var(--pied) + 74px)}
   <svg id="course" tabindex="0" role="slider" aria-label="Heure du jour"><defs><radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="#ffe7a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs><path class="fond"/><path class="fait"/><circle class="halo" r="26" fill="url(#halo)"/><circle class="astre" r="9" fill="#fff"/><circle class="bord" r="17"/><text></text><circle class="prise" r="30"/></svg>
   <div id="actions"><button id="dehors" type="button" hidden>Revenir dehors</button><button id="jardin" type="button" hidden>Jardin</button><button id="entrer" class="fort" type="button" hidden>Entrer</button><button id="avancer" class="fort" type="button" hidden>Avancer</button></div>
 </div>
-<script src="moteur.js?v=c8300932"></script>
+<script src="moteur.js?v=2c7a04a0"></script>
 <script>
 /* un seul jeu d'images ; le téléphone en charge moins. ?telephone=1 pour l'essayer sur ordinateur */
-(() => { const q = new URLSearchParams(location.search), t = q.has('telephone') ? q.get('telephone') === '1' : matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820, s = document.createElement('script'); window.JEU = { telephone: t, dossier: 'd2' }; s.src = JEU.dossier + '/visite.js?v=9e72b1ca'; s.onload = () => demarrer(); document.head.appendChild(s) })()
+(() => { const q = new URLSearchParams(location.search), t = q.has('telephone') ? q.get('telephone') === '1' : matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820, s = document.createElement('script'); window.JEU = { telephone: t, dossier: 'd2' }; s.src = JEU.dossier + '/visite.js?v=28d846b6'; s.onload = () => demarrer(); document.head.appendChild(s) })()
 function demarrer() {
 'use strict'
 const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), toile = $('#toile'), M = Visite.lireManifeste()
-/* options de contrôle dans l'adresse : ?repli=1 ?film=0 ?telephone=1 ?ouverture=0 ?echelle=1 ?memoire=60 (Mo) ?depart=orbite_020 */
+/* options de contrôle dans l'adresse : ?repli=1 ?film=0 ?telephone=1 ?ouverture=0 ?seule=0 ?echelle=1 ?memoire=60 (Mo) ?depart=orbite_020 */
 const o = { dossier: JEU.dossier, telephone: JEU.telephone }, tactile = JEU.telephone || matchMedia('(pointer:coarse)').matches
-if (q.has('repli')) o.repli = true; if (q.get('ouverture') === '0') o.ouverture = false; if (q.get('film') === '0') o.film = false
+if (q.has('repli')) o.repli = true; if (q.get('ouverture') === '0') o.ouverture = false; if (q.get('seule') === '0') o.seule = false; if (q.get('film') === '0') o.film = false
 if (q.has('echelle')) o.echelle = +q.get('echelle'); if (q.has('memoire')) o.memoire = +q.get('memoire') * 1e6; if (q.has('plafond')) o.plafond = +q.get('plafond') * 1e6; if (q.has('depart')) o.point = q.get('depart')
 const V = window.visite = Visite.ouvrir(toile, o)
 $('#mention').textContent = M.mention || ''
@@ -86,7 +87,7 @@ const PIECES = { sejour: 'Séjour', terrasse: 'Terrasse', chambre: 'Chambre', ba
 let ou = ''; const NOM = toile.getAttribute('aria-label'), VERS = { sejour: 'Vers le séjour', terrasse: 'Vers la terrasse', chambre: 'Vers la chambre', bains: 'Vers la salle de bains' }, AIDES = { tour: () => 'Glissez pour tourner.' + (V.heuresIci() > 1 ? ' Tirez le soleil.' : ''), dedans: () => tactile ? 'Touchez un rond pour y aller.' : 'Cliquez au sol pour avancer.', balade: () => tactile ? 'Glissez vers le haut pour avancer.' : 'Avancez avec la molette.', descente: () => tactile ? 'Glissez vers le haut pour descendre.' : 'Descendez avec la molette.', attente: () => 'Le jardin arrive.' }
 let propose = null, allure = false, sort = false
 const lieu = e => {
-  const o = e.dedans ? 'dedans' : e.attend ? 'attente' : e.descente ? 'descente' : e.parcours; document.body.classList.toggle('dedans', e.dedans); document.body.classList.toggle('heures', V.heuresIci() > 1); $('#jardin').classList.toggle('fort', !M.entree); $('#jardin').textContent = M.entree ? 'Jardin' : 'Entrer dans le jardin'; $('#dehors').textContent = e.dedans ? 'Revenir dehors' : 'Vue d’ensemble'; $('h1').textContent = e.dedans ? PIECES[e.piece] || 'Appartement' : o === 'balade' || o === 'descente' || o === 'attente' ? 'Jardin' : 'Résidence'
+  const o = e.dedans ? 'dedans' : e.attend ? 'attente' : e.descente ? 'descente' : e.parcours; document.body.classList.toggle('dedans', e.dedans); document.body.classList.toggle('seule', e.seule); document.body.classList.toggle('heures', V.heuresIci() > 1); $('#jardin').classList.toggle('fort', !M.entree); $('#jardin').textContent = M.entree ? 'Jardin' : 'Entrer dans le jardin'; $('#dehors').textContent = e.dedans ? 'Revenir dehors' : 'Vue d’ensemble'; $('h1').textContent = e.dedans ? PIECES[e.piece] || 'Appartement' : o === 'balade' || o === 'descente' || o === 'attente' ? 'Jardin' : 'Résidence'
   $('#entrer').hidden = o !== 'tour' || !M.entree; $('#jardin').hidden = o !== 'tour' || !M.balade; $('#dehors').hidden = o === 'tour'; S.style.display = V.heuresIci() > 1 ? '' : 'none'; suggerer()
   if (sort !== (e.dedans && e.attend)) { sort = !sort; if (sort) { touche = false; aide('La maison arrive.') } else if (o === ou) effacer() }
   if (o !== ou) { ou = o; touche = false; aide(AIDES[o]()); V.toile.setAttribute('aria-label', o === 'descente' ? 'Descente vers le jardin. Flèche droite pour descendre, flèche gauche pour remonter.' : NOM) }
