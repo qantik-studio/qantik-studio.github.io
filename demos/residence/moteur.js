@@ -157,12 +157,11 @@ class PeintreGL {
     for (const [m, t] of [[0, x.y], [1, x.c]]) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, l >> m, h >> m); gl.uniform1f(P.u.uMode, m); gl.drawArrays(gl.TRIANGLES, 0, 3) }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); return x
   }
-  /* compare deux images déjà sur la carte. La réponse arrive un peu plus tard, sans jamais bloquer le dessin */
+  /* compare deux images déjà sur la carte : le programme ne dessine que là où elles diffèrent vraiment, et la carte dit si quelque chose a été dessiné. Relire l'image elle-même faisait attendre la page 10 à 39 ms */
   comparer(a, b, fin) {
     const gl = this.gl, P = this.temoin ||= this.faire(S_TEMOIN); if (!this.cible4) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 4, 4); this.reglerTexture(gl.NEAREST, gl.NEAREST); this.cible4 = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.cible4); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0) }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.cible4); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, 4, 4); gl.useProgram(P.p); this.lier(P.u.uA, 0, a); this.lier(P.u.uB, 1, b); gl.drawArrays(gl.TRIANGLES, 0, 3)
-    const q = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, q); gl.bufferData(gl.PIXEL_PACK_BUFFER, 64, gl.STREAM_READ); gl.readPixels(0, 0, 4, 4, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); let n = 0
-    const lire = () => { if (gl.isContextLost()) return; const s = gl.clientWaitSync(f, 0, 0); if (s === gl.TIMEOUT_EXPIRED && ++n < 100) return setTimeout(lire, 16); gl.deleteSync(f); const o = new Uint8Array(64); if (s !== gl.WAIT_FAILED && n < 100) { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, q); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, o); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null) } gl.deleteBuffer(q); let m = 0; for (let k = 0; k < 64; k += 4) m = Math.max(m, o[k]); fin(m) }; setTimeout(lire, 8)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.cible4); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, 4, 4); gl.useProgram(P.p); this.lier(P.u.uA, 0, a); this.lier(P.u.uB, 1, b); const q = gl.createQuery(); gl.beginQuery(gl.ANY_SAMPLES_PASSED, q); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.endQuery(gl.ANY_SAMPLES_PASSED); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.flush(); let n = 0
+    const lire = () => { if (gl.isContextLost()) return; if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) { if (++n < 200) return setTimeout(lire, 16); gl.deleteQuery(q); return } const mal = !!gl.getQueryParameter(q, gl.QUERY_RESULT); gl.deleteQuery(q); fin(mal) }; setTimeout(lire, 8)
   }
   /* images de film rendues par un parcours, reprises par le suivant : rien à créer ni à effacer sur la carte pendant un passage */
   rendre(l, h, T) { const k = l + 'x' + h, B = this.bassin ||= new Map(); if (!B.has(k)) B.set(k, []); B.get(k).push(...T) }
@@ -183,6 +182,13 @@ class PeintreGL {
     const gl = this.gl, g = this.cibles; this.cibles = null; this.preparerCibles(4, 4); const q = this.cibles; this.cibles = g; gl.bindFramebuffer(gl.FRAMEBUFFER, q.c[0].f); gl.viewport(0, 0, 4, 4); gl.useProgram(P.p); images.forEach((n, i) => this.lier(P.u[n], i, q.c[1].c)); distances.forEach((n, i) => this.lier(P.u[n], images.length + i, this.plat.t))
     if (distances.length) { gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.uniform2i(P.u.uGrille, 2, 2); gl.uniform1i(P.u.uNb, 1); const r = this.grille(2, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, r.b); gl.drawElements(gl.TRIANGLES, r.n, gl.UNSIGNED_INT, 0) } else { gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND) }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); for (const c of q.c) { gl.deleteTexture(c.c); gl.deleteTexture(c.p); gl.deleteRenderbuffer(c.z); gl.deleteFramebuffer(c.f) }
+  }
+  /* même chose pour un programme de film : une seule image de sortie, comme l'écran */
+  amorcerFilm(P, images) {
+    const gl = this.gl, neuve = () => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 4, 4); this.reglerTexture(gl.LINEAR, gl.LINEAR); return t }, t = neuve(), s = neuve(), z = gl.createRenderbuffer(), f = gl.createFramebuffer(), g = this.grille(2, 2)
+    gl.bindRenderbuffer(gl.RENDERBUFFER, z); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, 4, 4); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, z)
+    gl.viewport(0, 0, 4, 4); gl.useProgram(P.p); images.forEach((n, i) => this.lier(P.u[n], i, s)); this.lier(P.u.uProf, images.length, this.plat.t); gl.uniform2i(P.u.uGrille, 2, 2); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.b); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteTexture(t); gl.deleteTexture(s); gl.deleteRenderbuffer(z); gl.deleteFramebuffer(f)
   }
   lier(u, k, t) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, k) }
   /* une vue : sa caméra, ses images, son rang parmi les vues de la place */
@@ -251,6 +257,15 @@ void main() {
 }`,
 TETE + `uniform highp sampler2D uI, uC; uniform float uVif; uniform vec2 uPx; uniform float uOp; uniform vec2 uBord; uniform vec3 uFond; in vec2 vUv; in float vVu; out vec4 o;
 void main() { vec2 b = smoothstep(vec2(0.), vec2(.16), min(vUv, 1. - vUv)); float l = texture(uI, vUv).r; if (uVif > .01) l = clamp(l + uVif * (l - .25 * (texture(uI, vUv + vec2(uPx.x, 0.)).r + texture(uI, vUv - vec2(uPx.x, 0.)).r + texture(uI, vUv + vec2(0., uPx.y)).r + texture(uI, vUv - vec2(0., uPx.y)).r)), 0., 1.); float y = (l * 255. - 16.) / 219.; vec2 k = (texture(uC, vUv).rg * 255. - 128.) / 224.; vec3 c = vec3(y + 1.5748 * k.y, 0., y + 1.8556 * k.x); c.g = (y - .2126 * c.r - .0722 * c.b) / .7152; o = vec4(mix(uFond, clamp(c, 0., 1.), mix(1., b.x, uBord.x) * mix(1., b.y, uBord.y)), uOp * vVu); }`]
+/* changement d'heure : la seconde heure ne vient pas partout à la fois. Ce qui s'assombrit suit une ombre qui traverse le terrain ; les lampes s'éclairent à la fin, chacune à son moment. uHeure : avancement, part de l'image voisine, rang de cette image, lampes ou non */
+const S_FILM_H = [S_FILM[0].replace('out vec2 vUv;', 'out vec2 vUv; out vec3 vM; uniform vec3 uOu;').replace('vUv = uv;', 'vUv = uv; vM = uOu + uT * vec3(1., (uv.x * 2. - 1.) * uDemi.x, (1. - uv.y * 2.) * uDemi.y) / max(w, .004);'),
+S_FILM[1].replace('in vec2 vUv;', `uniform highp sampler2D uDe, uVers; uniform vec4 uHeure; uniform vec3 uFront; in vec3 vM; in vec2 vUv;
+float doux5(highp sampler2D s) { vec2 p = 1.5 / vec2(textureSize(s, 0)); return .2 * (texture(s, vUv).r + texture(s, vUv + p).r + texture(s, vUv - p).r + texture(s, vUv + vec2(p.x, -p.y)).r + texture(s, vUv - vec2(p.x, -p.y)).r); }
+float venue() {
+  float t = uHeure.x, tt = smoothstep(0., 1., t), clair = smoothstep(.015, .09, doux5(uVers) - doux5(uDe)), f = clamp(.5 + dot(vM.xy, uFront.xy) - uFront.z, 0., 1.);
+  float ombre = mix(smoothstep(0., 1., (t * 1.42 - f) / .42), tt, .45), lampe = uHeure.w > .5 ? smoothstep(0., .28, t - .62 - .06 * sin(vM.x * .9 + 1.) * cos(vM.y * .8 + vM.z * 1.3)) : tt, o = mix(ombre, lampe, clair);
+  return uHeure.z < .5 ? o : uHeure.z < 1.5 ? o * (1. - uHeure.y) / max(1. - o * uHeure.y, 1e-4) : o * uHeure.y;
+}`).replace('uOp * vVu', 'min(uOp, venue()) * vVu')]
 /* le même film, en profondeur : petite image qui sert à cacher les bateaux derrière les arbres et la maison pendant qu'on tourne */
 const S_FILM_P = [S_FILM[0].replace('out vec2 vUv;', 'out vec2 vUv; out float vW;').replace('vUv = uv;', 'vUv = uv; vW = w;'),
 TETE + `uniform float uProche; in float vW; layout(location = 0) out vec4 oC; layout(location = 1) out vec4 oP; void main() { float p = clamp(vW * uProche, 0., 1.) * 255.; oC = vec4(0.); oP = vec4(floor(p) / 255., fract(p), 1., 1.); }`]
@@ -259,7 +274,7 @@ TETE + `uniform float uProche; in float vW; layout(location = 0) out vec4 oC; la
 const S_TEMOIN = [`#version 300 es
 void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0., 1.); }`, `#version 300 es
 precision highp float; uniform sampler2D uA, uB; out vec4 o;
-void main(){ vec2 c = floor(gl_FragCoord.xy); float a = 0., b = 0.; for (int i = 0; i < 144; i++) { vec2 u = (c + (vec2(float(i % 12), float(i / 12)) + .5) / 12.) / 4.; a += textureLod(uA, u, 0.).r; b += textureLod(uB, u, 0.).r; } o = vec4(abs(a - b) / 144., 0., 0., 1.); }`]
+void main(){ vec2 c = floor(gl_FragCoord.xy); float a = 0., b = 0.; for (int i = 0; i < 144; i++) { vec2 u = (c + (vec2(float(i % 12), float(i / 12)) + .5) / 12.) / 4.; a += textureLod(uA, u, 0.).r; b += textureLod(uB, u, 0.).r; } if (abs(a - b) / 144. < 15.5 / 255.) discard; o = vec4(1.); }`]
 const S_SERRER = [S_POSER[0], TETE + `uniform highp sampler2D uA; uniform float uMode; in vec2 vE; out vec4 o;
 void main() { vec3 c = uMode > .5 ? texture(uA, vE).rgb : texelFetch(uA, ivec2(gl_FragCoord.xy), 0).rgb; float y = dot(c, vec3(.2126, .7152, .0722)); o = uMode > .5 ? vec4((128. + 224. * vec2((c.b - y) / 1.8556, (c.r - y) / 1.5748)) / 255., 0., 1.) : vec4((16. + 219. * y) / 255., 0., 0., 1.); }`]
 class Film {
@@ -330,9 +345,9 @@ class Film {
   /* image nette qui ne ressemble pas à sa version légère : on jette le paquet et on le décode de nouveau, avec un décodeur neuf. Deux fois au plus par image */
   verifier(c, i, t) {
     const L = this.bas, l = L && L !== c && L.tex.get(i); if (!l) return; this.vus = (this.vus || 0) + 1
-    this.G.comparer(t.y, l.y, e => {
-      this.ecartMax = Math.max(this.ecartMax || 0, e < 16 ? e : 0); if (e < 16 || this.mort || c.tex.get(i) !== t || L.tex.get(i) !== l) return; const E = this.essais ||= new Map(), n = E.get(i) || 0; if (n > 1) return; E.set(i, n + 1); this.abimees = (this.abimees || 0) + 1
-      const k = Math.floor(i / this.g) * this.g, jeter = (C, s) => { for (let q = k; q < k + this.g; q += s) { const x = C.tex.get(q); if (x) { C.tex.delete(q); this.G.rendre(C.l, C.h, [x]) } } const d = C.d; C.d = null; C.tache = null; for (const f of C.file.splice(0)) f.close(); try { d && d.state !== 'closed' && d.close() } catch (x) {} }
+    this.G.comparer(t.y, l.y, mal => {
+      if (!mal || this.mort || c.tex.get(i) !== t || L.tex.get(i) !== l) return; const E = this.essais ||= new Map(), n = E.get(i) || 0; if (n > 1) return; E.set(i, n + 1); this.abimees = (this.abimees || 0) + 1
+      const k = Math.floor(i / this.g) * this.g, jeter = (C, s) => { for (let q = k; q < k + this.g; q += s) { const x = C.tex.get(q); if (x) { C.tex.delete(q); this.G.rendre(C.l, C.h, [x]) } } const d = C.d; C.d = null; C.tache = null; for (const f of C.file.splice(0)) f.close(); if (d) d.jete = true; try { d && d.state !== 'closed' && d.close() } catch (x) {} }
       jeter(c, 1); if (n) jeter(L, L.pas); this.vivre(); this.reveil()
     })
   }
@@ -348,18 +363,18 @@ class Film {
     if (c.tache || this.mort) return; const g = this.g, leger = this.leger(c), saut = leger ? 2 : c.pas; if (c === this.haut && Math.abs(this.v) > this.o.vite) return this.cercler(c)
     for (const k of this.voulus(c)) {
       const a = k * g, b = Math.min(this.n, a + g); let manque = false; for (let i = a; i < b; i += saut) if (!c.tex.has(i)) manque = true; if (!manque || c.file.some(f => { const i = Math.round(f.timestamp / 1000); return i >= a && i < b })) continue; const q = a / c.pas, B = c.blocs.get(Math.floor(q / c.par)); if (!B) continue
-      if (this.o.doux && this.o.doux()) { const m = performance.now(); if (m < (this.G.porte || 0)) return; this.G.porte = m + (c === this.haut ? 40 : 24) }      // pendant un vol, deux films se préparent : un paquet d'images à la fois, sinon l'écran saute
+      if (this.o.doux && this.o.doux(this, c)) { const m = performance.now(); if (m < (this.G.porte || 0)) return; this.G.porte = m + (c === this.haut ? 40 : 24) }      // pendant un vol, deux films se préparent : un paquet d'images à la fois, sinon l'écran saute
       const M = []; for (let x = 0; x < Math.ceil((b - a) / c.pas); x++) { const o = c.ordre ? c.ordre[x] : x; if (leger && o % 2) continue; M.push({ type: x ? 'delta' : 'key', timestamp: (a + o * c.pas) * 1000, data: B.subarray(c.debut[q + x], c.debut[q + x] + c.images[q + x]) }) } return this.lancer(c, M)
     }
     this.cercler(c)
   }
   lancer(c, M) {
     let d; try { d = this.decodeur(c); for (const m of M) d.decode(new EncodedVideoChunk(m)) } catch (e) { c.d = null; this.tomber(e); return }
-    const t = c.tache = d.flush().then(() => { if (c.tache === t) { c.tache = null; if (++this.bons > 30) { this.bons = 0; this.erreurs = 0 } this.vivre() } }, e => { if (c.tache === t) c.tache = null; if (c.d === d) c.d = null; if (!this.mort) this.tomber(e) }); this.veiller(c, t)
+    const t = c.tache = d.flush().then(() => { if (c.tache === t) { c.tache = null; if (++this.bons > 30) { this.bons = 0; this.erreurs = 0 } this.vivre() } }, e => { if (d.jete) return; if (c.tache === t) c.tache = null; if (c.d === d) c.d = null; if (!this.mort) this.tomber(e) }); this.veiller(c, t)      // jete : décodeur fermé exprès par la vérification, ce n'est pas une panne
   }
   /* images clés du tour entier, décodées une seule fois puis gardées : même très vite, une vraie image nette est toujours à 3 degrés au plus. D'abord celles qui arrivent devant */
   cercler(c) {
-    if (!c.cles || this.o.doux && this.o.doux()) return; const n = this.n, s = this.v < 0 ? -1 : 1, d = this.a + this.v * .06, L = []
+    if (!c.cles || this.o.doux && this.o.doux(this, c)) return; const n = this.n, s = this.v < 0 ? -1 : 1, d = this.a + this.v * .06, L = []
     for (let k = 0; k < c.cles; k++) { const i = k * this.g; if (c.tex.has(i) || c.file.some(f => Math.round(f.timestamp / 1000) === i)) continue; const B = c.blocs.get(Math.floor(i / c.par)), data = B ? B.subarray(c.debut[i], c.debut[i] + c.images[i]) : c.tetes.get(k); if (data) L.push([(((i - d) * s) % n + n) % n, { type: 'key', timestamp: i * 1000, data }]) }
     if (L.length) this.lancer(c, L.sort((x, y) => x[0] - y[0]).slice(0, Math.abs(this.v) > this.o.vite ? 8 : 4).map(x => x[1]))
   }
@@ -407,16 +422,17 @@ class Film {
   }
   /* trous : vrai = laisse transparent ce que cette image ne voyait pas (surface étirée derrière un arbre, un mur) */
   une(c, i, cam, op, Q, trous) {
-    const G = this.G, gl = G.gl, P = Q || G.film || (G.film = G.faire(S_FILM)), u = P.u, K = this.cam(i), Z = this.profs[i % this.parts], q = Math.floor(i / this.parts), tx = Math.tan(K.c / 2 * RAD); gl.useProgram(P.p); if (!Q) { const x = c.tex.get(i); G.lier(u.uI, 0, x.y); G.lier(u.uC, 2, x.c) } G.lier(u.uProf, 1, Z.t)
+    const G = this.G, gl = G.gl, V = !Q && this.venue, i0 = V && this.index(Math.round(i / this.bas.pas) * this.bas.pas), de = V && V.de.bas.tex.get(i0), vers = V && this.bas.tex.get(i0), P = Q || (de && vers ? G.filmH ||= G.faire(S_FILM_H) : G.film || (G.film = G.faire(S_FILM))), u = P.u, K = this.cam(i), Z = this.profs[i % this.parts], q = Math.floor(i / this.parts), tx = Math.tan(K.c / 2 * RAD); gl.useProgram(P.p); if (!Q) { const x = c.tex.get(i); G.lier(u.uI, 0, x.y); G.lier(u.uC, 2, x.c) } G.lier(u.uProf, 1, Z.t)
     gl.uniform2i(u.uGrille, Z.gl, Z.gh); gl.uniform2i(u.uCase, (q % Z.C) * Z.gl, Math.floor(q / Z.C) * Z.gh); gl.uniform1f(u.uEch, Z.ech); gl.uniformMatrix3fv(u.uT, false, axes(K.l, K.t)); gl.uniformMatrix3fv(u.uTc, false, cam.T); gl.uniform3f(u.uDC, K.p[0] - cam.p[0], K.p[1] - cam.p[1], K.p[2] - cam.p[2])
-    gl.uniform2f(u.uDemi, tx, tx * c.h / c.l); gl.uniform2f(u.uDemiC, cam.tx, cam.ty); gl.uniform4fv(u.uCadre, cam.cadre); if (!Q) { gl.uniform1f(u.uTrous, +trous || 0); gl.uniform2f(u.uAire, 2 * tx / (Z.gl - 1), 2 * tx * c.h / c.l / (Z.gh - 1)); gl.uniform1f(u.uOp, op); gl.uniform1f(u.uVif, this.vif || 0); gl.uniform2f(u.uPx, 1 / c.l, 1 / c.h); gl.uniform2fv(u.uBord, cam.bord || [0, 0]); gl.uniform3fv(u.uFond, G.fond) }
+    gl.uniform2f(u.uDemi, tx, tx * c.h / c.l); gl.uniform2f(u.uDemiC, cam.tx, cam.ty); gl.uniform4fv(u.uCadre, cam.cadre); if (!Q) { gl.uniform1f(u.uTrous, +trous || 0); gl.uniform2f(u.uAire, 2 * tx / (Z.gl - 1), 2 * tx * c.h / c.l / (Z.gh - 1)); gl.uniform1f(u.uOp, op); if (P === G.filmH) { G.lier(u.uDe, 3, de.y); G.lier(u.uVers, 4, vers.y); gl.uniform3f(u.uOu, ...K.p); gl.uniform4f(u.uHeure, V.t, V.part || 0, V.rang || 0, +V.lampes); gl.uniform3fv(u.uFront, V.front); if (op < 1) gl.uniform1f(u.uOp, 1) } gl.uniform1f(u.uVif, this.vif || 0); gl.uniform2f(u.uPx, 1 / c.l, 1 / c.h); gl.uniform2fv(u.uBord, cam.bord || [0, 0]); gl.uniform3fv(u.uFond, G.fond) }
     const g = G.grille(Z.gl, Z.gh); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.b); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0)
   }
   /* deux images voisines : chacune comble ce que l'autre ne voyait pas, et ce qui est devant cache ce qui est derrière */
   paire(c, a, cam, op) {
     const gl = this.G.gl, R = this.appui(c, a), f = R[2], cle = R[3], [i, j] = cle && f < .5 ? [R[1], R[0]] : R, t = cle ? 1 : lisse(.12, .88, f), neuf = () => { gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT) }; gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); neuf(); this.vif = c === this.haut ? .4 * t * (1 - t) : 0      // deux photos fondues s'adoucissent : on rend juste ce qui se perd, pour que la netteté ne batte pas à chaque photo
     const calque = (k, o, trous) => { if (o <= 0) return; if (o < 1) { gl.colorMask(false, false, false, false); this.une(c, k, cam, 1); gl.colorMask(true, true, true, true) } this.une(c, k, cam, o, null, trous) }      // le relief d'abord : une seule couche de couleur par point
-    if (i === j) calque(i, op); else if (op < 1) { calque(i, op * (1 - t) / (1 - op * t)); neuf(); calque(j, op * t) } else { const b = cle && this.appui(this.bas, a); if (b) this.une(this.bas, b[b[2] < .5 ? 0 : 1], cam, 1); else calque(j, 1); neuf(); calque(i, 1, cle ? 2 : 1); if (t > 0) { neuf(); calque(j, cle ? 1 : Math.min(t, .9999), cle ? 2 : 1) } } this.vif = 0; this.vu = cle ? this.g : c === this.haut ? 1 : 0      // clé : la plus proche tient l'image, l'autre bouche ses trous, l'image légère reste dessous. Aucun fondu, donc aucun flou, et jamais de noir
+    const V = this.venue; if (V) { V.part = t; V.rang = 0 }
+    if (i === j) calque(i, op); else if (op < 1) { if (V) V.rang = 1; calque(i, op * (1 - t) / (1 - op * t)); neuf(); if (V) V.rang = 2; calque(j, op * t) } else { const b = cle && this.appui(this.bas, a); if (b) this.une(this.bas, b[b[2] < .5 ? 0 : 1], cam, 1); else calque(j, 1); neuf(); calque(i, 1, cle ? 2 : 1); if (t > 0) { neuf(); calque(j, cle ? 1 : Math.min(t, .9999), cle ? 2 : 1) } } this.vif = 0; this.vu = cle ? this.g : c === this.haut ? 1 : 0      // clé : la plus proche tient l'image, l'autre bouche ses trous, l'image légère reste dessous. Aucun fondu, donc aucun flou, et jamais de noir
     gl.disable(gl.DEPTH_TEST)
   }
   dessiner(a, cam, L, H, dt) {
@@ -426,7 +442,7 @@ class Film {
   }
   fermer() { this.mort = true; for (const c of this.couches) { for (const f of c.file.splice(0)) f.close(); try { if (c.d && c.d.state !== 'closed') c.d.close() } catch (e) {} c.d = null } }
   oublier() { for (const c of this.couches) c.tex.clear(); this.prof = null; this.profs = []; this.profEnRoute = false }      // carte graphique perdue : les textures n'existent plus
-  bilan() { return { recuMo: +(this.recu / 1e6).toFixed(1), enRoute: this.enRoute, textures: this.couches.map(c => c.nom + ' ' + c.tex.size + '/' + c.max + ', fichiers ' + c.blocs.size + '/' + c.fichiers.length), erreurs: this.erreurs, nette: this.nette, vite: +(this.o.vite / this.n).toFixed(2), cran: this.cran, vu: this.vu, vus: this.vus || 0, abimees: this.abimees || 0, ecartMax: this.ecartMax || 0, cles: this.haut ? [...this.haut.tex.keys()].filter(i => i % this.g === 0).length + '/' + this.haut.cles : '', plages: !this.sansPlage, carteMo: +(this.couches.reduce((s, c) => s + c.tex.size * c.octets, 0) / 1e6).toFixed(0) } }
+  bilan() { return { recuMo: +(this.recu / 1e6).toFixed(1), enRoute: this.enRoute, textures: this.couches.map(c => c.nom + ' ' + c.tex.size + '/' + c.max + ', fichiers ' + c.blocs.size + '/' + c.fichiers.length), erreurs: this.erreurs, nette: this.nette, vite: +(this.o.vite / this.n).toFixed(2), cran: this.cran, vu: this.vu, vus: this.vus || 0, abimees: this.abimees || 0, cles: this.haut ? [...this.haut.tex.keys()].filter(i => i % this.g === 0).length + '/' + this.haut.cles : '', plages: !this.sansPlage, carteMo: +(this.couches.reduce((s, c) => s + c.tex.size * c.octets, 0) / 1e6).toFixed(0) } }
 }
 /* repli sans WebGL2 : les mêmes images, simplement fondues */
 class Peintre2D {
@@ -473,6 +489,8 @@ class Visite {
     const d = this.points[o.point || M.depart], i = d && d.C && this.tour !== d.C.points ? (d.C.nom === 'tour' ? borne(d.C.points.indexOf(d), 0, this.n - 1) : 0) : this.tour.indexOf(d); if (i >= 0) this.E.a = this.E.but = i; else this.E.place = d
     this.ech = o.echelle || 1; this.lents = 0; this.aise = 0; this.patience = 2.5; this.images = 0
     try { if (o.repli) throw new Error('repli demandé'); this.G = new PeintreGL(toile) } catch (e) { this.sansRelief = e.message; if (e.message !== 'repli demandé' && toile.getContext('webgl2')) { const t = toile.cloneNode(false); toile.replaceWith(t); if (o.gestes === toile) o.gestes = t; this.toile = toile = t } this.G = new Peintre2D(toile) }
+    /* sens de l'ombre du soir sur le terrain (vers la colline boisée, éclairée en dernier), étalée sur 110 m autour de la maison */
+    const Fm = M.films && Object.entries(M.films).find(([k]) => k.startsWith('tour.')), moy = d => { const q = Fm[1].p, n = q.length / 3; let s = 0; for (let k = 0; k < n; k++) s += q[k * 3 + d]; return s / n }, sens = [.81 / 110, -.59 / 110]; this.front = Fm ? [...sens, moy(0) * sens[0] + moy(1) * sens[1]] : [0, 0, 0]
     this.sansHeure = new Set(); this.films = new Map(); this.avecFilm = !!M.films && this.G.relief && o.film !== false && Film.possible(); if (!this.avecFilm) this.sansDebout()
     if (o.ouverture && !this.calme && i >= 0 && this.n > 12) { this.E.elan = Math.min(8, this.n / 12); this.E.a = this.E.but = this.index(i - this.E.elan) }
     this.G.finesse = o.finesse || (o.telephone ? 2 : 1); this.budgeter(); this.gestes(); this.mesurer(); const s = { signal: this.fini.signal }; addEventListener('resize', () => this.mesurer(), s)
@@ -489,7 +507,7 @@ class Visite {
   /* ---------------- films : de vraies images serrées pour le mouvement. Sans décodeur vidéo, ou s'il tombe en panne, le calcul d'avant reprend */
   film(nom, k = Math.round(this.E.h)) {
     if (!this.avecFilm || !nom) return null; const q = borne(k, 0, this.M.heures.length - 1), cle = nom + '.' + this.M.heures[q].cle, D = this.M.films[cle]; if (!D) return null; let F = this.films.get(cle)
-    if (!F) { F = new Film(this.G, ranger(this.o.dossier, cle), cle, D, { telephone: this.o.telephone, vite: nom.includes('-') || nom.includes('descente') ? 1e9 : D.n * (this.o.telephone ? .5 : .6), leger: D.n * .12, doux: () => !!this.E.vol, vol: () => this.E.vol && this.E.vol.film, attendu: X => { const E = this.E, F = !E.vol && !E.place && this.films.get(this.C.film + '.' + this.M.heures[Math.round(E.h)].cle); return !!F && F !== X && !F.mort && (!F.prof || F.flou()) } }); F.economie = this.o.telephone; F.reveil = () => this.animer(); if (q && nom + '.' + this.M.heures[0].cle in this.M.films) F.jumeau = () => this.film(nom, 0); F.fin = e => { this.erreurs.push('film : ' + (e && e.message || e)); if (q) return this.perdreHeure(q); const W = this.E.vol; this.avecFilm = false; this.E.vol = null; if (this.E.marche && this.E.marche.film) this.E.marche = null; this.E.passe = null; this.sansDebout(); this.budgeter(); this.planifier(); this.animer(); this.dire('erreur', 'film'); if (W) { const but = W.auto < 0 ? 'tour' : 'balade'; this.rendre(); if (this.C.nom !== but) this.changer(but) } }; F.doter((this.o.telephone ? 240e6 : 480e6) * (D.ferme ? 1 : nom.includes('-') ? .25 : .5)); this.films.set(cle, F) }
+    if (!F) { F = new Film(this.G, ranger(this.o.dossier, cle), cle, D, { telephone: this.o.telephone, vite: nom.includes('-') || nom.includes('descente') ? 1e9 : D.n * (this.o.telephone ? .5 : .6), leger: D.n * .12, doux: (F, c) => !!this.E.vol || Math.abs(this.vf || 0) < D.n * .12 && this.sansHate(F, c), vol: () => this.E.vol && this.E.vol.film, attendu: X => { const E = this.E, F = !E.vol && !E.place && this.films.get(this.C.film + '.' + this.M.heures[Math.round(E.h)].cle); return !!F && F !== X && !F.mort && (!F.prof || F.flou()) } }); F.economie = this.o.telephone; F.reveil = () => this.animer(); if (q && nom + '.' + this.M.heures[0].cle in this.M.films) F.jumeau = () => this.film(nom, 0); F.fin = e => { this.erreurs.push('film : ' + (e && e.message || e)); if (q) return this.perdreHeure(q); const W = this.E.vol; this.avecFilm = false; this.E.vol = null; if (this.E.marche && this.E.marche.film) this.E.marche = null; this.E.passe = null; this.sansDebout(); this.budgeter(); this.planifier(); this.animer(); this.dire('erreur', 'film'); if (W) { const but = W.auto < 0 ? 'tour' : 'balade'; this.rendre(); if (this.C.nom !== but) this.changer(but) } }; F.doter((this.o.telephone ? 240e6 : 480e6) * (D.ferme ? 1 : nom.includes('-') ? .25 : .5)); this.films.set(cle, F) }
     return F
   }
   /* une heure qui ne se charge pas : on revient au jour, la visite continue */
@@ -504,6 +522,8 @@ class Visite {
     let g = Math.floor(E.h + 1e-4), t = E.h - g; if (t < 1e-4) { t = 0; if (E.hb < E.h) { g--; t = 1 } } if (g < 0 || g + 1 >= this.M.heures.length) return null
     const A = this.film(this.C.film, g), B = this.film(this.C.film, g + 1); return A && B ? { A, B, t, k: g } : null
   }
+  /* passage d'heure : le paquet d'images de l'endroit regardé se décode tout de suite, les autres un par un, sans hâte. Tout d'un coup, la carte sautait des images au départ */
+  sansHate(F, c) { if (!this.heures2()) return false; const a = this.rangFilm(this.E.a); return F.a2(c, a) || !c.blocs.has(Math.floor(F.index(Math.round(a)) / c.pas / c.par)) }
   /* mémoire de la carte pour un film ; moitié pendant qu'une autre heure se prépare */
   part(F, q = 1) { if (F.dote === q) return; F.dote = q; F.doter((this.o.telephone ? 240e6 : 480e6) * (F.ferme ? 1 : F.cle.includes('-') ? .25 : .5) * q) }
   /* trajet filmé entre deux places voisines, s'il existe : de vraies images, dans le sens de la marche */
@@ -738,7 +758,7 @@ class Visite {
   }
   /* programmes de la carte graphique préparés juste après la première image, un par un : sinon le premier regard vers la mer retenait une image */
   prechauffer() {
-    const G = this.G, L = G.gl && G.relief ? [() => G.film ||= G.faire(S_FILM), () => G.filmP ||= G.faire(S_FILM_P), () => G.bateau ||= G.faire(S_BATEAU), () => G.amorcer(G.reliefs, ['uI0', 'uI1'], ['uProf']), () => G.amorcer(G.bateau, ['uJ', 'uS', 'uPA', 'uPB'], [])] : []
+    const G = this.G, L = G.gl && G.relief ? [() => G.film ||= G.faire(S_FILM), () => { if (this.M.heures.length > 1) G.filmH ||= G.faire(S_FILM_H) }, () => { if (G.filmH && G.plat) G.amorcerFilm(G.filmH, ['uI', 'uC', 'uDe', 'uVers']) }, () => G.filmP ||= G.faire(S_FILM_P), () => G.bateau ||= G.faire(S_BATEAU), () => G.amorcer(G.reliefs, ['uI0', 'uI1'], ['uProf']), () => G.amorcer(G.bateau, ['uJ', 'uS', 'uPA', 'uPB'], [])] : []
     const suite = () => { const f = L.shift(); if (!f || this.clos || G.gl.isContextLost()) return; try { f() } catch (e) { return } setTimeout(suite, 60) }; setTimeout(suite, 60)
   }
   replanifier() { if (!this.prevu && !this.clos) { this.prevu = true; queueMicrotask(() => { this.prevu = false; this.planifier() }) } }
@@ -834,7 +854,7 @@ class Visite {
       return { genre: 'relief', a: this.peintes(P, cam), b: this.peintes(B, cam), cam, t: m.u, proche: .25, trous: this.trous }
     }
     if (E.vol && E.vol.etape === 'film') { const { a, cam } = this.camVol(); return { genre: 'film', film: E.vol.film, a, cam, voile: E.vol.voile } }
-    const D2 = this.heures2(); if (D2) { const a = this.rangFilm(E.a), { A, B, t } = D2, pa = A.peut(a), pb = B.peut(a); if (pa && pb || pa && t < .5 || pb && t >= .5) { const X = pa && (pb || t < .5) ? A : B, cam = this.camFilm(X, a); return { genre: 'film', film: X, a, cam, net: null, voile: X === A && pb && t > 0 ? { film: B, a, cam, o: t } : null } } }
+    const D2 = this.heures2(); if (D2) { const a = this.rangFilm(E.a), { A, B, t } = D2, pa = A.peut(a), pb = B.peut(a); if (pa && pb || pa && t < .5 || pb && t >= .5) { const X = pa && (pb || t < .5) ? A : B, cam = this.camFilm(X, a); return { genre: 'film', film: X, a, cam, net: null, voile: X === A && pb && t > 0 ? { film: B, a, cam, o: t, de: A, k: D2.k } : null } } }
     const F = this.film(this.C.film); if (F && Math.abs(E.h - Math.round(E.h)) < 1e-4) {
       const a = this.rangFilm(E.a), pose = Math.abs(E.a - Math.round(E.a)) < 1e-3, v = this.vueProche(), nette = pose && this.tex(v, Math.round(E.h), true), base = pose && this.tex(v, Math.round(E.h), false)
       if (F.peut(a) || (!base && !nette && F.proche(a))) return { genre: 'film', film: F, a, cam: this.camFilm(F, a), net: nette ? { v, im: { a: nette.tex, b: null, m: 0 } } : null, voile: E.pose && { ...E.pose, cam: this.camFilm(F, a) } }
@@ -892,7 +912,7 @@ class Visite {
     if (E.fondu) { E.fondu.t += dt / (this.calme ? .2 : E.fondu.duree); const f = E.fondu, u = lisse(0, 1, f.t); f.de.z = mele(f.de.z0, f.de.z1, u); f.vers.z = mele(f.vers.z0, f.vers.z1, u); if (f.de.ancre) { const c = this.cadrePlat(f.de.point.vues[0], f.de.z), a = f.de.ancre; f.de.px = a.x - a.u * c.s; f.de.py = a.y - a.v * c.h } if (f.vers.ancre) { const c = this.cadrePlat(f.vers.point.vues[0], f.vers.z), a = f.vers.ancre; f.vers.px = a.x - a.u * c.s; f.vers.py = a.y - a.v * c.h } if (f.t >= 1) { E.fondu = null; this.dire('lieu', this.etat()) } bouge = true }
     // heure : l'image n'avance que si la suivante est prête
     const D2 = this.heures2(); if (D2 && D2.A.peut(this.rangFilm(E.a)) && D2.B.peut(this.rangFilm(E.a))) {
-      const ecart = E.hb - E.h, pas = E.tireHeure ? Math.abs(ecart) * (1 - Math.exp(-dt * 16)) : dt / (this.calme ? .2 : 1.1); E.h = Math.abs(ecart) <= Math.max(pas, .002) ? E.hb : E.h + Math.sign(ecart) * pas; vit = true
+      const ecart = E.hb - E.h, pas = E.tireHeure ? Math.abs(ecart) * (1 - Math.exp(-dt * 16)) : dt / (this.calme ? .2 : 1.9); E.h = Math.abs(ecart) <= Math.max(pas, .002) ? E.hb : E.h + Math.sign(ecart) * pas; vit = true
     } else if (D2) vit = true
     else if (E.h !== E.hb && !E.vol) {
       const n = this.M.heures.length - 1, entier = Math.round(E.h); if (Math.abs(E.h - entier) < 1e-4) E.h = borne(entier, 0, n)      // 0,9999999 vaut 1 : sinon on cherchait une heure de trop
@@ -954,7 +974,7 @@ class Visite {
     G.bateaux(L, cam, this.L, this.H, t, proche, soir && soir !== jour ? [jour, soir] : [jour], h - k, this.vie || 0); this.mer = montre
   }
   /* une image de film posée en transparence : départ et arrivée se fondent dans la photo fixe */
-  voiler(W) { const gl = this.G.gl, c = W.film.haut && W.film.a2(W.film.haut, W.a) ? W.film.haut : W.film.a2(W.film.bas, W.a) ? W.film.bas : null; if (c) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); W.film.paire(c, W.a, W.cam, lisse(0, 1, W.o)); gl.disable(gl.BLEND) } }
+  voiler(W) { const gl = this.G.gl, c = W.film.haut && W.film.a2(W.film.haut, W.a) ? W.film.haut : W.film.a2(W.film.bas, W.a) ? W.film.bas : null; if (c) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); const H = this.M.heures; W.film.venue = W.de ? { de: W.de, t: W.o, lampes: H[W.k + 1].h >= 20, front: this.front } : null; W.film.paire(c, W.a, W.cam, W.de ? borne(lisse(0, 1, W.o), .0001, .9999) : lisse(0, 1, W.o)); W.film.venue = null; gl.disable(gl.BLEND) } }
   /* toile effacée et image demandée pas encore arrivée : la photo la plus proche déjà sur la carte */
   secours() {
     const E = this.E; if (E.place) return null; const [g, d] = this.autour(E.a), i = g === null ? d : d === null || E.a - g <= d - E.a ? g : d; if (i === null) return null
