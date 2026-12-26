@@ -106,7 +106,8 @@ function suggerer() {
 $('#entrer').addEventListener('click', () => { V.entrer(); V.toile.focus({ preventScroll: true }) })
 $('#jardin').addEventListener('click', () => { V.changer('balade'); V.toile.focus({ preventScroll: true }) })
 $('#avancer').addEventListener('click', x => { if (x.detail) V.toile.focus({ preventScroll: true }); const e = V.etat(); if (e.dedans) { if (propose) V.aller(propose.nom, true) } else if (e.descente) V.descendre(); else V.marcher(!allure); touche = true; effacer() })
-const revenir = () => { if (V.etat().dedans) V.sortir(); else V.changer('tour') }
+const du3d = location.hash === '#appartement'   // ouvert depuis le tour en 3D : « Revenir dehors » y retourne
+const revenir = () => { if (du3d && V.etat().dedans) location.href = '/gravitik-visites/residence-3d/'; else if (V.etat().dedans) V.sortir(); else V.changer('tour') }
 $('#dehors').addEventListener('click', () => { revenir(); V.toile.focus({ preventScroll: true }) })
 addEventListener('keydown', e => { if (e.key === 'Escape') revenir() })
 /* la souris reste souvent sur le bouton qu'on vient de cliquer : la molette y agit comme sur l'image */
@@ -158,6 +159,7 @@ for (const n of ['pointerup', 'pointercancel']) c('.prise').addEventListener(n, 
 S.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); V.heure(Math.round(V.E.hb) + d) } })
 V.sur('lieu', lieu).sur('vol', x => document.body.classList.toggle('vol', x)).sur('allure', x => { allure = x; suggerer() }).sur('touche', () => { if (!touche) { touche = true; effacer() } }).sur('premiere', () => V.toile.classList.add('la')).sur('heure', soleil).sur('dessin', () => { soleil(); if (ou === 'dedans') { if (!V.E.marche && !V.E.attente && !V.E.fondu) suggerer(); anneaux() } else if (svg.children.length) anneaux() })
 addEventListener('resize', () => { cle = ''; soleil(); anneaux() }); lieu(V.etat()); soleil()
+if (du3d) V.entrer()
 }
 </script>
 </body>
